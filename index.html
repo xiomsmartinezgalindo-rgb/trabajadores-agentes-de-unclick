@@ -194,7 +194,7 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
   </div>
   <div class="counts" id="counts"></div>
 </header>
-<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que no apruebas, no. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
+<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que descartas se quita y no se ejecuta. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
 <div class="conn" id="conn"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
 <dialog id="sdlg"><form id="sf" method="dialog">
   <h2 id="sh">Enviar por WhatsApp</h2>
@@ -433,7 +433,9 @@ function setGer(){
   const al=A.flatMap(a=>a.rep.al.filter(x=>!skip(x)).slice(0,1).map(t=>`${a.name}: ${t}`)).slice(0,5);
   const f=(id,i)=>st.A.find(a=>a.id===id)?.rep?.k?.[i];
   const k=[f('sup',0),f('sup',1),f('fin',1),f('cie',1)].filter(Boolean);
-  if(st.botTop)pri.unshift({id:'cie',name:'Renata',role:'Analista del bot',t:st.botTop});pri.length=Math.min(pri.length,6);
+  let top=st.botTop;const rE=calc.meta?.roasE;
+  if(top&&/^Subir el presupuesto/.test(top)&&rE!=null&&isFinite(rE)&&rE<GOAL.roas)top=`No subir el gasto total todavía: las campañas CBOWSP rinden (ROAS ${(st.botRoas||0).toFixed(1).replace('.',',')}), pero el ROAS de toda la tienda hoy va en ${rE.toFixed(1).replace('.',',')}. Pasar presupuesto de las campañas que no traen pedidos a las CBOWSP.`;
+  if(top)pri.unshift({id:'cie',name:'Renata',role:'Analista del bot',t:top});pri.length=Math.min(pri.length,6);
   st.pri=pri;
   g.rep={res:pri.length?`Revisé los reportes de los ${A.length} agentes. Hoy hay ${al.length} temas que atender; lo más urgente: ${pri[0].t.charAt(0).toLowerCase()+pri[0].t.slice(1)} (${pri[0].name}).`:'Revisé los reportes: no hay nada urgente hoy.',k,al:al.length?al:['Sin alertas por ahora'],ac:pri.length?pri.map(p=>`${p.name}: ${p.t}`):['Seguir con el plan del día']};
 }
@@ -441,11 +443,15 @@ function renderPlan(){
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
   $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#ff5a36">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div></div>
-  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b" data-unrej="${i}">Deshacer</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">No aprobar</button></span>`}</li>`}).join('')}</ol>
-  ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button><span class="pn">Aprobar pasa la tarea al agente. No aprobar la descarta y no se ejecuta nada. Estas tareas (presupuestos de Meta, ajustes del bot) las haces tú o tu equipo: MIA no tiene cómo cambiarlas sola.</span></div>`:''}`;
+  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol>
+  ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" style="color:#ffd2c4" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
+  ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button><span class="pn">Aprobar ejecuta lo que la oficina puede hacer en MIA (por ejemplo, abrir los mensajes listos para enviarlos) y el resto queda como tarea del agente. Descartar la quita de la lista y no se ejecuta nada. Presupuestos y anuncios de Meta los cambias tú: MIA no puede tocarlos.</span></div>`:''}`;
 }
-function reject(p){const key=p.id+'|'+p.t;st.rej=st.rej||[];if(st.rej.includes(key)||(st.asg||[]).includes(key))return;st.rej.push(key);const a=st.A.find(x=>x.id===p.id);log(`No aprobaste: ${p.t}${a?` (${a.name})`:''}. No se ejecuta.`)}
+function reject(p){const key=p.id+'|'+p.t;st.rej=st.rej||[];if(st.rej.includes(key)||(st.asg||[]).includes(key))return;st.rej.push(key);const a=st.A.find(x=>x.id===p.id);log(`Descartaste: ${p.t}${a?` (${a.name})`:''}. No se ejecuta.`)}
 function unreject(p){const key=p.id+'|'+p.t;st.rej=(st.rej||[]).filter(k=>k!==key)}
+function execPlan(p){const x=nrm(p.t);let a=null;
+  if(/escrib\w*.*calientes/.test(x))a=st.A.find(q=>q.id==='cie');else if(/escrib\w*.*(reprogram|no contest)/.test(x))a=st.A.find(q=>q.id==='ate');
+  if(a&&a.rep?.list?.length){st.sel=a.id;st.tab='rep';render();openSend(a,null)}}
 function assign(p){
   const a=st.A.find(x=>x.id===p.id),key=p.id+'|'+p.t;st.asg=st.asg||[];
   if(!a||st.asg.includes(key)||(st.rej||[]).includes(key))return;
@@ -541,7 +547,7 @@ function render(){
   const s=status(a),c=SC[s][1];
   $('info').innerHTML=`<button class="back" data-act="back">← Todo el equipo</button>
   <div class="who"><span class="av" style="background:${a.shirt}">${esc(a.name[0])}</span><div><h2>${esc(a.name)}</h2><p>${esc(a.role)} · ${esc(RM[a.room].n)}</p></div></div>
-  <p class="empty" style="font-size:13px;margin:8px 0 0">${esc(a.name)} no cambia nada sin tu aprobación. Lo que marques con «No aprobar» no se ejecuta.</p>
+  <p class="empty" style="font-size:13px;margin:8px 0 0">${esc(a.name)} no cambia nada sin tu aprobación. Lo que descartas se quita y no se ejecuta.</p>
   <div style="margin-top:10px"><span class="pill" style="--c:${c}"><span class="dot" style="background:${c}"></span>${SC[s][0]}</span></div>
   <div class="tabs" role="tablist"><button role="tab" data-act="tab" data-t="rep" aria-selected="${st.tab==='rep'}">Reporte del día</button><button role="tab" data-act="tab" data-t="tar" aria-selected="${st.tab==='tar'}">Tareas</button></div>
   ${st.tab==='rep'?report(a):`${a.task?`<div class="task" style="--c:${c}"><p>${esc(a.task.t)}</p><div class="prog"><i style="width:${Math.round(a.task.p)}%"></i></div>
@@ -556,9 +562,9 @@ function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p
   <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
   <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
   ${(()=>{const O=typeof ordFor==='function'?ordFor(a):[];if(!O.length)return '';const now=Date.now();return `<h3>Órdenes que le diste</h3><ul>${O.map(o=>{const late=o.estado==='esperando'&&o.due<now,e=late?'atrasado':o.estado;return `<li>${o.kind==='ingreso'?`${o.qty} u de ${esc(o.pname||o.prodT||'producto')}, ${esc(o.cuando)}`:esc(o.txt)} <span class="est e-${e}">${ESTX[e]}</span></li>`}).join('')}</ul>`})()}
-  <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),no=(st.rej||[]).includes(key),can=!skip(x)&&a.id!=='ger';return `<li class="ac ${no?'rej':''}">${esc(x)}${!can?'':ok?'<button class="b sm" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b sm" data-act="unr" data-i="${i}">Deshacer</button>`:`<button class="b sm p" data-act="apa" data-i="${i}">Aprobar</button><button class="b sm" data-act="rja" data-i="${i}">No aprobar</button>`}</li>`}).join('')}</ul>
+  <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),no=(st.rej||[]).includes(key),can=!skip(x)&&a.id!=='ger';if(no)return '';return `<li class="ac">${esc(x)}${!can?'':ok?'<button class="b sm" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b sm" data-act="unr" data-i="${i}">Deshacer</button>`:`<button class="b sm p" data-act="apa" data-i="${i}">Aprobar</button><button class="b sm" data-act="rja" data-i="${i}">Descartar</button>`}</li>`}).join('')}</ul>
   ${(()=>{const L=p.list||(a.id==='ate'&&!live?DEMO_LIST:null);if(!L)return '';const done=sentSet();
-    return `<h3>Mensajes listos para WhatsApp (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">«Aprobar y enviar» te muestra el mensaje para que lo revises y, cuando confirmas, sale por WhatsApp desde tu número de MIA. «No aprobar» lo descarta y no se envía.</p>${L.filter(x=>x.tel).length>1?`<div class="row" style="margin:0 0 6px"><button class="b" data-act="sall">Aprobar y enviar todos los pendientes</button></div>`:''}${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),sent=apSet().has(key),no=lsSet('unclick-rechazados').has(key),url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok||sent?'sent':''} ${no?'rej':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${sent?' <span class="okp">Enviado</span>':''}${no?' <span class="nop">No aprobado · no se envía</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${sent?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Ver chat en MIA</a>`:''):no?`<button class="b" data-act="unm" data-k="${esc(key)}">Deshacer</button>`:`<button class="b p" data-act="apr" data-i="${i}">Aprobar y enviar</button><button class="b" data-act="rjm" data-i="${i}" data-k="${esc(key)}">No aprobar</button><button class="b" data-act="cpy" data-i="${i}">Copiar</button>`}</li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
+    return `<h3>Mensajes listos para WhatsApp (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">«Aprobar y enviar» te muestra el mensaje para que lo revises y, cuando confirmas, sale por WhatsApp desde tu número de MIA. «Descartar» lo quita de la lista y no se envía.</p>${L.filter(x=>x.tel).length>1?`<div class="row" style="margin:0 0 6px"><button class="b" data-act="sall">Aprobar y enviar todos los pendientes</button></div>`:''}${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),sent=apSet().has(key),no=lsSet('unclick-rechazados').has(key);if(no)return '';const _u=0,url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok||sent?'sent':''} ${no?'rej':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${sent?' <span class="okp">Enviado</span>':''}${no?' <span class="nop">No aprobado · no se envía</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${sent?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Ver chat en MIA</a>`:''):no?`<button class="b" data-act="unm" data-k="${esc(key)}">Deshacer</button>`:`<button class="b p" data-act="apr" data-i="${i}">Aprobar y enviar</button><button class="b" data-act="rjm" data-i="${i}" data-k="${esc(key)}">Descartar</button><button class="b" data-act="cpy" data-i="${i}">Copiar</button>`}</li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
   <p class="empty" style="margin-top:12px;font-size:13px">Reporte de ejemplo · ${today()}</p></div>`}
 function lsSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch{return new Set()}}
 function lsSave(k,S){try{localStorage.setItem(k,JSON.stringify([...S].slice(-500)))}catch{}}
@@ -575,7 +581,7 @@ $('info').addEventListener('click',e=>{
   const a=st.A.find(x=>x.id===st.sel),act=b.dataset.act;
   if(act==='back'){st.sel=null}
   else if(act==='tab'){st.tab=b.dataset.t}
-  else if(act==='apa'){assign({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
+  else if(act==='apa'){const p={id:a.id,t:a.rep.ac[+b.dataset.i]};assign(p);renderPlan();execPlan(p)}
   else if(act==='rja'){reject({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
   else if(act==='unr'){unreject({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
   else if(act==='rjm'){const S=lsSet('unclick-rechazados');S.add(b.dataset.k);lsSave('unclick-rechazados',S);const x=(a.rep.list||DEMO_LIST)[+b.dataset.i];log(`No aprobaste el mensaje para ${x.nombre||x.tel}. No se envía.`)}
@@ -860,7 +866,7 @@ function banal(R){
   if(sinAds.length)mal.push(`${sinAds.length} día(s) casi sin anuncios ni leads (${sinAds.map(x=>x.f).join(', ')}): son ventas perdidas.`);
   if(debajo.length)mal.push(`ROAS bajo ${GOAL.roas} el ${debajo.map(x=>x.f).join(', ')}.`);
   if(T.ped>T.ven)mal.push(`${T.ped-T.ven} pedidos creados no se confirmaron (${P1(T.ped-T.ven,T.ped)}).`);
-  if(roas>=GOAL.roas)hacer.push(`Subir el presupuesto de las campañas CBOWSP de forma escalonada (+20% cada 2 días) mientras el CPA siga debajo de ${S2(cpaMax)}. Para ${GOAL.base} ventas al día harían falta unos ${S0(gastoMeta)} diarios (hoy ${S0(gastoDia)}).`);
+  if(roas>=GOAL.roas)hacer.push(`Subir el presupuesto de las campañas CBOWSP de forma escalonada (+20% cada 2 días) mientras el CPA siga debajo de ${S2(cpaMax)}. ${gastoMeta>0?`Para ${GOAL.base} ventas al día harían falta unos ${S0(gastoMeta)} diarios (hoy ${S0(gastoDia)}).`:''}`.trim());
   else hacer.push('No escalar presupuesto: primero bajar el CPA cambiando anuncios o el guion del bot.');
   if(weak.l==='Responden y dicen su zona')hacer.push('Que el bot pregunte la zona (Lima o provincia) en el segundo mensaje, con botones, para no perder a los que responden.');
   else if(weak.l==='Leads que responden')hacer.push('Cambiar el primer mensaje del bot: una pregunta corta con opciones en vez de un texto largo.');
@@ -877,7 +883,7 @@ function renderBot(R,real){
   const a=banal(R);
   $('bana').innerHTML=[['Lo que va bien',a.bien],['Lo que preocupa',a.mal],['Qué hacer',a.hacer]].map(([h,l])=>`<div><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
   $('bnote').textContent=real?`Datos reales de MIA: ${R[0].f} a ${R[R.length-1].f}, hora de tu tienda. El último día está en curso. Interesados es aproximado (busca la zona en los mensajes).`:'Datos de ejemplo. Conéctate con MIA para ver los tuyos.';
-  st.botTop=a.hacer[0];
+  st.botTop=a.hacer[0];st.botRoas=a.roas;
 }
 $('bcopy').addEventListener('click',async()=>{
   if(!BR)return;const tsv=[BCOLS,...BR.map(x=>bline(x).cells),bline(btot(BR)).cells].map(r=>r.join('\t')).join('\n');
@@ -1041,10 +1047,10 @@ function renderOrd(){
   const now=Date.now(),L=INV||DEMO_INV;
   $('ol').innerHTML=ORD.slice(0,8).map(o=>{const a=AGN(o.ag),late=o.estado==='esperando'&&o.due&&o.due<now,e=late?'atrasado':o.estado;
     let act='';
-    if(o.estado==='propuesta')act=`<button class="b p" data-o="ok" data-id="${o.id}">${o.kind==='ingreso'?'Aprobar (anotar)':o.kind==='tarea'?'Aprobar':'Aprobar y ejecutar'}</button><button class="b" data-o="no" data-id="${o.id}">No aprobar</button>`;
+    if(o.estado==='propuesta')act=`<button class="b p" data-o="ok" data-id="${o.id}">${o.kind==='ingreso'?'Aprobar (anotar)':o.kind==='tarea'?'Aprobar':'Aprobar y ejecutar'}</button><button class="b" data-o="del" data-id="${o.id}">Descartar</button>`;
     else if(o.estado==='esperando')act=`${o.pid||!INV?'':`<select data-o="prod" data-id="${o.id}" aria-label="Producto"><option value="">Elige el producto…</option>${L.map(p=>`<option value="${esc(p.producto_id)}" ${p.producto_id===o.pid?'selected':''}>${esc(p.nombre)} (stock ${n(p.stock)})</option>`).join('')}</select>`}<label class="om">Llegaron <input type="number" min="1" value="${o.qty}" data-o="qty" data-id="${o.id}"> u</label><button class="b p" data-o="lleg" data-id="${o.id}">Llegó: registrar en MIA</button><button class="b" data-o="no" data-id="${o.id}">Ya no viene</button>`;
     else if(o.estado==='rechazada')act=`<button class="b" data-o="undo" data-id="${o.id}">Deshacer</button>`;
-    else if(o.estado==='error')act=`<button class="b" data-o="ok" data-id="${o.id}">Reintentar</button><button class="b" data-o="no" data-id="${o.id}">Descartar</button>`;
+    else if(o.estado==='error')act=`<button class="b" data-o="ok" data-id="${o.id}">Reintentar</button><button class="b" data-o="del" data-id="${o.id}">Descartar</button>`;
     return `<li><div class="oh"><span class="ot">${esc(a.name)}</span><span class="est e-${e}">${ESTX[e]}</span><span class="om">«${esc(o.txt)}»</span></div><div>${descOrd(o)}${o.res?`<div class="om">${esc(o.res)}</div>`:''}</div>${act?`<div class="row">${act}</div>`:''}</li>`}).join('');
 }
 function ask(t,body,ok){return new Promise(res=>{$('ah').textContent=t;$('ab').innerHTML=body;$('aerr').hidden=true;$('ago').textContent=ok||'Aprobar y ejecutar';$('ago').disabled=false;$('ago').hidden=false;
@@ -1095,7 +1101,7 @@ $('ol').addEventListener('change',e=>{const el=e.target.closest('[data-o]');if(!
   if(el.dataset.o==='qty')o.qty=Math.max(1,Math.round(+el.value||o.qty));saveOrd();renderOrd()});
 $('ol').addEventListener('click',async e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=ORD.find(x=>x.id===b.dataset.id);if(!o)return;
   const k=b.dataset.o;b.disabled=true;
-  try{if(k==='ok')await runOrd(o);else if(k==='no'){o.estado='rechazada';o.res='No se ejecutó nada.';log(`No aprobaste la orden: ${o.txt}`)}else if(k==='undo'){o.estado='propuesta';o.res=''}else if(k==='lleg')await llego(o)}
+  try{if(k==='ok')await runOrd(o);else if(k==='no'){o.estado='rechazada';o.res='No se ejecutó nada.';log(`No aprobaste la orden: ${o.txt}`)}else if(k==='del'){ORD=ORD.filter(x=>x!==o);log(`Descartaste la orden: ${o.txt}. No se ejecutó nada.`)}else if(k==='undo'){o.estado='propuesta';o.res=''}else if(k==='lleg')await llego(o)}
   catch(err){console.error(err);o.estado='error';o.res='No se pudo: '+(err.message||err)}
   saveOrd();renderOrd();render()});
 function ordFor(a){return ORD.filter(o=>o.ag===a.id&&!['rechazada'].includes(o.estado)).slice(0,5)}
@@ -1103,10 +1109,11 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(e.target.closest('[data-showrej]')){st.showRej=!st.showRej;renderPlan();return}
   const rj=e.target.closest('[data-rej]');if(rj){reject(st.pri[+rj.dataset.rej]);renderPlan();render();return}
   const ur=e.target.closest('[data-unrej]');if(ur){unreject(st.pri[+ur.dataset.unrej]);renderPlan();render();return}
   const b=e.target.closest('[data-asg]');if(!b)return;
-  if(b.dataset.asg==='all')(st.pri||[]).forEach(assign);else assign(st.pri[+b.dataset.asg]);
+  if(b.dataset.asg==='all')(st.pri||[]).filter(p=>!(st.rej||[]).includes(p.id+'|'+p.t)).forEach(assign);else{const p=st.pri[+b.dataset.asg];assign(p);execPlan(p)}
   renderPlan();render();
 });
 $('scene').addEventListener('scroll',()=>{$('swipe').style.visibility='hidden'},{once:true});
