@@ -129,17 +129,18 @@ dialog input{width:100%}
 .pn{color:#cfe3d8;font-size:14px;align-self:center}
 .say{pointer-events:none}
 .scroll{overflow-x:auto;max-width:100%}
-.dash{margin:0 max(3vw,16px) 16px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--grid:light-dark(#ece6da,#363a44);position:relative}
-.dh h2{margin:0;font-size:22px;font-weight:900}.dh p{margin:4px 0 12px;color:var(--soft)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
-.tile{background:light-dark(#f6f2ea,#2b2e37);border-radius:14px;padding:12px 14px}
+.dash{margin:0 max(3vw,16px) 16px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--grid:light-dark(#ece6da,#363a44);position:relative}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}.dh h2{margin:0;font-size:20px;font-weight:900}.dh p{margin:2px 0 8px;color:var(--soft);font-size:14px}
+.xmsg{margin:0 0 8px;font-weight:700;font-size:14px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px}
+.tile{background:light-dark(#f6f2ea,#2b2e37);border-radius:12px;padding:8px 11px}
 .tile small{display:block;color:var(--soft);font-weight:800;font-size:13px}
-.tile b{display:block;font-size:30px;font-weight:900;line-height:1.15}
+.tile b{display:block;font-size:22px;font-weight:900;line-height:1.15}
 .tile em{font-style:normal;font-size:13px;font-weight:700;color:var(--soft)}
 .tile em.ok{color:light-dark(#0f7a3d,#4cc67a)}.tile em.bad{color:light-dark(#c2341f,#ff7a66)}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
-figure{margin:0;background:light-dark(#fbf9f5,#25272f);border:1px solid var(--line);border-radius:14px;padding:12px}
-figcaption{font-weight:900;font-size:15px;margin-bottom:4px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:8px}
+figure{margin:0;background:light-dark(#fbf9f5,#25272f);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+figcaption{font-weight:900;font-size:14px;margin-bottom:2px;line-height:1.3}
 figure svg{width:100%;min-width:0;display:block}
 .lg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);font-weight:700;margin-bottom:2px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -164,6 +165,9 @@ a.b{display:inline-flex;align-items:center;text-decoration:none}
 span.b{display:inline-flex;align-items:center;opacity:.5}
 .ck{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:44px}
 .ck input{width:20px;height:20px;min-height:0;flex:none}
+.dact{display:flex;flex-wrap:wrap;gap:8px}
+.b.sm{min-height:34px;padding:0 10px;font-size:13px;margin-left:8px;vertical-align:middle}
+.okp{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:#0f7a3d;border-radius:999px;padding:1px 8px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -188,12 +192,12 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
 </dialog>
 <section class="plan" id="plan" aria-label="Plan del gerente"></section>
 <section class="dash" id="dash" aria-labelledby="dth">
-  <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div></div>
+  <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
   <div class="tiles" id="tiles"></div>
   <div class="charts">
-    <figure><figcaption>Pedidos por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Pedidos creados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="210"></svg></figure>
-    <figure><figcaption>ROAS por día (venta confirmada ÷ gasto en Meta)</figcaption><svg id="ch2" height="210"></svg></figure>
-    <figure><figcaption>Gasto en Meta y venta confirmada por día</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Venta confirmada</span><span><i style="background:var(--s2)"></i>Gasto en Meta</span></div><svg id="ch3" height="210"></svg></figure>
+    <figure><figcaption>Pedidos por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Pedidos creados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="150"></svg></figure>
+    <figure><figcaption>ROAS por día (venta confirmada ÷ gasto en Meta)</figcaption><svg id="ch2" height="150"></svg></figure>
+    <figure><figcaption>Gasto en Meta y venta confirmada por día</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Venta confirmada</span><span><i style="background:var(--s2)"></i>Gasto en Meta</span></div><svg id="ch3" height="150"></svg></figure>
   </div>
   <details><summary>Ver los datos en tabla</summary><div class="scroll"><table id="dtab"></table></div></details>
   <div class="tip" id="tip" hidden></div>
@@ -216,9 +220,9 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
 <section class="botr" id="botr" aria-labelledby="bth">
   <div class="bhead">
     <div><h2 id="bth">Reporte diario del bot · análisis de Martín</h2><p id="bsub">Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.</p></div>
-    <button class="b p" id="bcopy" type="button">Copiar para Google Sheets</button>
+    <div class="dact"><button class="b" id="bcopy" type="button">Copiar para Google Sheets</button><button class="b p xl" type="button">Descargar Excel</button></div>
   </div>
-  <div class="scroll"><table id="btab"></table></div>
+  <p class="xmsg" hidden></p><div class="scroll"><table id="btab"></table></div>
   <div class="ana" id="bana"></div>
   <p class="empty" id="bnote" style="font-size:13px;margin-top:10px">Datos de ejemplo. Conéctate con MIA para ver los tuyos.</p>
 </section>
@@ -513,10 +517,11 @@ function today(){return new Date().toLocaleDateString('es-PE',{weekday:'long',da
 function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p.res)}</p>
   <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
   <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
-  <h3>Recomienda hacer</h3><ul>${p.ac.map(x=>`<li class="ac">${esc(x)}</li>`).join('')}</ul>
+  <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),can=!skip(x)&&a.id!=='ger';return `<li class="ac">${esc(x)}${can?`<button class="b sm ${ok?'':'p'}" data-act="apa" data-i="${i}" ${ok?'disabled':''}>${ok?'Aprobada':'Aprobar'}</button>`:''}</li>`}).join('')}</ul>
   ${(()=>{const L=p.list||(a.id==='ate'&&!live?DEMO_LIST:null);if(!L)return '';const done=sentSet();
-    return `<h3>Mensajes listos para que los envíes (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">${esc(a.name)} no envía nada: abre el chat en MIA, revisa el mensaje y envíalo tú.</p>${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key);return `<li class="${ok?'sent':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small><p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${x.tel?`<a class="b p" href="https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}" target="_blank" rel="noreferrer">Abrir chat en MIA</a>`:`<span class="b" aria-disabled="true">Ejemplo</span>`}<button class="b" data-act="cpy" data-i="${i}">Copiar mensaje</button><label class="ck"><input type="checkbox" data-act="snt" data-k="${esc(key)}" ${ok?'checked':''}> Ya le escribí</label></div></li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
+    return `<h3>Mensajes listos para que los envíes (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">${esc(a.name)} no envía nada. Al aprobar, el mensaje se copia y se abre el chat del cliente en MIA para que lo pegues y lo envíes tú.</p>${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),ap=apSet().has(key),url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok?'sent':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${ap?' <span class="okp">Aprobado</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${ap?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Abrir chat en MIA</a>`:''):(url?`<a class="b p" data-act="apr" data-i="${i}" data-k="${esc(key)}" href="${url}" target="_blank" rel="noreferrer">Aprobar</a>`:`<button class="b p" data-act="apr" data-i="${i}" data-k="${esc(key)}">Aprobar (ejemplo)</button>`)}<button class="b" data-act="cpy" data-i="${i}">Copiar mensaje</button><label class="ck"><input type="checkbox" data-act="snt" data-k="${esc(key)}" ${ok?'checked':''}> Ya le escribí</label></div></li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
   <p class="empty" style="margin-top:12px;font-size:13px">Reporte de ejemplo · ${today()}</p></div>`}
+function apSet(){try{return new Set(JSON.parse(localStorage.getItem('unclick-aprobados')||'[]'))}catch{return new Set()}}
 function sentSet(){try{return new Set(JSON.parse(localStorage.getItem('unclick-enviados')||'[]'))}catch{return new Set()}}
 function select(id){st.sel=id;render();}
 
@@ -529,6 +534,8 @@ $('info').addEventListener('click',e=>{
   const a=st.A.find(x=>x.id===st.sel),act=b.dataset.act;
   if(act==='back'){st.sel=null}
   else if(act==='tab'){st.tab=b.dataset.t}
+  else if(act==='apa'){assign({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
+  else if(act==='apr'){const S=apSet();S.add(b.dataset.k);try{localStorage.setItem('unclick-aprobados',JSON.stringify([...S].slice(-500)))}catch{};const L=a.rep.list||DEMO_LIST,x=L[+b.dataset.i];log(`Aprobaste el mensaje para ${x.nombre||x.tel}`);navigator.clipboard?.writeText(x.msg).catch(()=>{});setTimeout(render,50);return}
   else if(act==='cpy'){const L=a.rep.list||DEMO_LIST,x=L[+b.dataset.i];navigator.clipboard.writeText(x.msg).then(()=>{b.textContent='Copiado'},()=>{b.textContent='No se pudo copiar'});return}
   else if(act==='snt'){const S=sentSet();b.checked?S.add(b.dataset.k):S.delete(b.dataset.k);try{localStorage.setItem('unclick-enviados',JSON.stringify([...S].slice(-500)))}catch{};return}
   else if(act==='ok'){log(`Aprobaste: ${a.task.t}`);finish(a)}
@@ -861,7 +868,7 @@ function wallScreens(){
 }
 function path(x,y,w,h){const r=Math.min(4,w/2,h);return h<=0?'':`M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`}
 function chart(id,keys,o){
-  const svg=$(id);if(!svg||!DD)return;const W0=svg.clientWidth||340,H0=210,L=44,R=12,Tp=12,B=26,n0=DD.length;
+  const svg=$(id);if(!svg||!DD)return;const W0=svg.clientWidth||300,H0=150,L=40,R=10,Tp=10,B=22,n0=DD.length;
   const vals=DD.flatMap(d=>keys.map(k=>d[k.k]).concat(o.tick?[d[o.tick]]:[])).filter(v=>v!=null);
   let mx=Math.max(...vals,o.ref?o.ref*1.2:0,1);const p10=Math.pow(10,Math.floor(Math.log10(mx))),st=[1,2,5,10].map(m=>m*p10/2).find(v=>Math.ceil(mx/v)<=4)||p10;mx=Math.ceil(mx/st)*st;
   const Y=v=>Tp+(H0-Tp-B)*(1-v/mx),gw=(W0-L-R)/n0;let s='';
@@ -891,6 +898,29 @@ $('dash').addEventListener('pointermove',e=>{
   tip.hidden=false;const x=e.clientX-box.left+14,y=e.clientY-box.top+14;tip.style.left=Math.min(x,box.width-230)+'px';tip.style.top=y+'px';
 });
 $('dash').addEventListener('pointerleave',()=>$('tip').hidden=true);
+
+/* ---------- Descargar Excel ---------- */
+const XLIB='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');t.src=XLIB;t.onload=ok;t.onerror=()=>ko(new Error('no se pudo cargar el generador de Excel'));document.head.appendChild(t)})}
+function xmsg(t){document.querySelectorAll('.xmsg').forEach(e=>{e.textContent=t;e.hidden=!t})}
+async function excel(){
+  if(inArtifact()){xmsg('Dentro de Claude no se permiten descargas. Abre tu link de GitHub para descargar el Excel.');return}
+  xmsg('Preparando el Excel…');
+  try{
+    await loadX();const X=window.XLSX,wb=X.utils.book_new(),r2=v=>v==null?null:Math.round(v*100)/100;
+    const add=(name,rows,cols)=>{const ws=X.utils.aoa_to_sheet(rows);if(cols)ws['!cols']=cols.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,name)};
+    if(DD)add('Dashboard',[['Día','Pedidos','Meta','Confirmados','Venta confirmada (S/)','Gasto Meta (S/)','ROAS'],...DD.map(d=>[d.f,d.ped,d.meta,d.conf,r2(d.venta),r2(d.gasto),r2(d.roas)])],[12,10,8,12,20,16,8]);
+    if(BR){const T=btot(BR),row=x=>[x.f,x.leads,x.resp,x.leads?r2(x.resp/x.leads):0,x.int,x.ped,x.ven,x.leads?r2(x.ven/x.leads):0,x.bot,x.ase,r2(x.gasto),r2(x.venta),x.leads?r2(x.gasto/x.leads):0,x.ven?r2(x.gasto/x.ven):0,x.gasto?r2(x.venta/x.gasto):0];
+      add('Reporte del bot',[BCOLS,...BR.map(row),row(T)],[12,...Array(14).fill(13)]);
+      const A=banal(BR);add('Análisis del gerente',[['Lo que va bien'],...A.bien.map(x=>[x]),[],['Lo que preocupa'],...A.mal.map(x=>[x]),[],['Qué hacer'],...A.hacer.map(x=>[x])],[120]);}
+    add('Reportes de agentes',[['Agente','Cargo','Resumen','Indicadores','Alertas','Recomendaciones'],...st.A.filter(a=>a.rep).map(a=>[a.name,a.role,a.rep.res,(a.rep.k||[]).map(k=>`${k[0]}: ${k[1]}${k[2]?' ('+k[2]+')':''}`).join(' | '),a.rep.al.join(' | '),a.rep.ac.join(' | ')])],[12,24,60,60,60,60]);
+    const M=st.A.flatMap(a=>(a.rep.list||[]).map(x=>[a.name,x.nombre,x.codigo||'',x.tel,x.estado,x.msg]));
+    if(M.length)add('Mensajes listos',[['Agente','Cliente','Pedido','Teléfono','Estado','Mensaje'],...M],[10,22,10,14,22,90]);
+    const d=new Date(),f=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    X.writeFile(wb,`oficina-unclick-${f}.xlsx`);xmsg('');
+  }catch(e){console.error(e);xmsg('No se pudo crear el Excel: '+(e.message||e))}
+}
+document.querySelectorAll('.xl').forEach(b=>b.addEventListener('click',excel));
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const b=e.target.closest('[data-asg]');if(!b)return;
