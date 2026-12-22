@@ -1215,7 +1215,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222173853';
+const APPV='20261222175621';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1315,7 +1315,7 @@ $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre==
 
 
 /* ---------- Central en Supabase: sincroniza aparatos y manda avisos con la app cerrada ---------- */
-let CENTRAL=(()=>{try{return localStorage.getItem('unclick-central')||''}catch{return ''}})()||'{{CENTRAL_URL}}';
+let CENTRAL=(()=>{try{return localStorage.getItem('unclick-central')||''}catch{return ''}})()||'https://ngwbfzmjkdsupqpskebw.supabase.co/functions/v1/oficina';
 const hasCentral=()=>/^https:\/\//.test(CENTRAL)&&live&&sb;
 const SYNC=['unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
 const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
