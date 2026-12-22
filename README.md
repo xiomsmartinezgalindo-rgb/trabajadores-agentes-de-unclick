@@ -4,8 +4,9 @@
 
 ## Qué hace
 
-- Muestra un plano de la oficina con 11 agentes: Supervisora de ventas, Analista de cierre de ventas, Confirmadora de pedidos, Analista de riesgo, Atención al cliente, Recompra/CRM, Trafficker analista, Creadora de contenido, Coordinador logístico, Jefa de inventario y Analista financiero.
+- Muestra un plano de la oficina con 12 agentes: Gerente general, Supervisora de ventas, Analista del bot, Confirmadora de pedidos, Analista de riesgo, Atención al cliente, Recompra/CRM, Trafficker analista, Creadora de contenido, Coordinador logístico, Jefa de inventario y Analista financiero.
 - Al hacer clic en un agente se abre su **reporte del día** (resumen, cifras clave, alertas y recomendaciones) y sus **tareas** (asignar, aprobar, pedir cambios, mandar a descansar).
+- Arriba, el **Plan del gerente** junta los reportes de todos y ordena las prioridades del día; cada una se puede asignar al agente con un clic.
 - Los botones de abajo filtran por área.
 
 ## Cómo abrirla

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oficina Unclick</title>
-<meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, cierre por WhatsApp, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
+<meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, gerencia, cierre por WhatsApp, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +90,18 @@ dialog form{display:block;margin:0}
 dialog label{display:block;font-weight:800;font-size:15px;margin:12px 0 4px}
 dialog input{width:100%}
 .lerr{color:#d23a2a;font-weight:700;margin:10px 0 0}
+.plan{margin:0 max(3vw,16px) 16px;padding:18px;border-radius:20px;background:#0b3d2e;color:#f1f7f3}
+.ph{display:flex;gap:12px;align-items:flex-start}
+.plan h2{margin:0;font-size:22px;font-weight:900;line-height:1.2}
+.plan p{margin:4px 0 0;color:#cfe3d8;max-width:90ch}
+.plan ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.plan li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.plan .pt{flex:1 1 180px;font-weight:700}
+.who2{font:inherit;font-weight:900;background:#fff;color:#0b3d2e;border:0;border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+.who2 small{font-weight:700;color:#4b6b5d}
+.plan .b{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:40px}
+.plan .b.p{background:var(--acc);border-color:var(--acc)}
+.plan .b:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -111,6 +123,7 @@ dialog input{width:100%}
     <div class="row"><button class="b p" type="submit" id="lsub">Entrar</button><button class="b" type="button" id="lcan">Cancelar</button></div>
   </form>
 </dialog>
+<section class="plan" id="plan" aria-label="Plan del gerente"></section>
 <main>
   <section class="stage">
     <div class="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
@@ -135,7 +148,7 @@ const RM={
   equipo:{n:'Dirección',c:'#d8d1ff',e:'#ada2ee',x:900,y:100},
   logistica:{n:'Logística e inventario',c:'#c4ecd4',e:'#8fcfaa',x:30,y:440},
   finanzas:{n:'Finanzas',c:'#c6ecee',e:'#8ccfd3',x:320,y:440},
-  reunion:{n:'Sala de reuniones',c:'#ffd6b8',e:'#ecac80',x:610,y:440},
+  reunion:{n:'Gerencia y reuniones',c:'#ffd6b8',e:'#ecac80',x:610,y:440},
   descanso:{n:'Descanso',c:'#ece5d8',e:'#cbbfa8',x:900,y:440}
 };
 const W=270,H=280,CY=410;
@@ -145,7 +158,8 @@ const R=(res,k,al,ac)=>({res,k,al,ac});
 const seed=[
  ['sup','Sandra','Supervisora de ventas','equipo',0,'#1d2030','#d9a77f','#2a2a2a',T('Armar el plan de ventas de mañana',55,true),['Revisar metas con el equipo'],['Repartió 18 tareas del día'],
   R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos (136 de ayer + 10%): faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
- ['cie','Renata','Analista de cierre de ventas','equipo',1,'#b4235a','#e9b994','#1b1b1b',T('Revisar 23 chats calientes que no cerraron',40,true),['Proponer 3 respuestas nuevas para el bot'],['Recuperó 7 ventas por chat'],
+ ['ger','Martín','Gerente general','reunion',0,'#0b3d2e','#d8a47c','#2a1a10',T('Coordinar al equipo y priorizar el día',30,false),['Revisar el avance de la meta a mediodía'],['Juntó los reportes de 11 agentes'],null],
+ ['cie','Renata','Analista del bot','equipo',1,'#b4235a','#e9b994','#1b1b1b',T('Revisar 23 chats calientes que no cerraron',40,true),['Proponer 3 respuestas nuevas para el bot'],['Recuperó 7 ventas por chat'],
   R('El bot y las asesoras cerraron 121 de 186 conversaciones de hoy (65%). Quedan 23 clientes calientes sin pedido.',[['Conversaciones hoy','186',''],['Cerradas en pedido','121','65%'],['Calientes sin cerrar','23','intención alta'],['Pasadas a asesora','9','el bot no supo responder']],['23 clientes con intención alta no hicieron pedido','La pregunta que más frena la compra es el costo de envío a provincia'],['Que una asesora escriba hoy a los 23 calientes','Agregar al bot la respuesta de envío a provincia con precio exacto'])],
  ['con','Valeria','Confirmadora de pedidos','pedidos',0,'#2f6bff','#f1c7a1','#3a2418',T('Llamar a 21 clientes que no respondieron',45,false),['Reprogramar entregas del sábado'],['Confirmó 112 pedidos'],
   R('Confirmé 112 de 148 pedidos. El bot hizo la mayoría; yo llamé a los dudosos.',[['Confirmados','112','76%'],['Sin respuesta','21','14%'],['Cancelados','15','10%'],['Tiempo de confirmación','38 min','promedio']],['21 pedidos siguen sin responder desde la mañana'],['Insistir por llamada a los sin respuesta','Ofrecer cambio de fecha en vez de cancelar'])],
@@ -167,7 +181,7 @@ const seed=[
   R('Ganancia del día S/ 1,946 (28.5% de margen) después de producto, envíos y publicidad.',[['Ventas entregadas','S/ 6,840',''],['Ganancia neta','S/ 1,946','28.5%'],['Por cobrar a couriers','S/ 4,210',''],['Costo de rechazos','S/ 120','']],['Olva debe S/ 4,210 de 3 liquidaciones','No incluye gastos fijos del mes'],['Cobrar la liquidación de Olva esta semana','Subir el precio del combo en S/ 5 para cubrir envío'])]
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const seat=(room,i)=>{const r=RM[room];return i===0?{x:r.x+80,y:r.y+132}:{x:r.x+190,y:r.y+222}};
+const seat=(room,i)=>{const r=RM[room];if(room==='reunion')return{x:r.x+135,y:r.y+82};return i===0?{x:r.x+80,y:r.y+132}:{x:r.x+190,y:r.y+222}};
 const LS=[[960,560],[1030,560],[1100,560],[990,640],[1070,640],[1140,640]].map(([x,y])=>({x,y}));
 const MS=[[668,585],[822,585],[720,632],[775,632]].map(([x,y])=>({x,y}));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -192,10 +206,10 @@ function scene(){
   for(const [id,r] of Object.entries(RM)){
     s+=`<g data-room="${id}" class="room"><rect class="rug" x="${r.x}" y="${r.y}" width="${W}" height="${H}" rx="22" fill="${r.c}" stroke="${r.e}" stroke-width="4"/>`;
     s+=`<text x="${r.x+18}" y="${r.y+H-16}" font-size="18" font-weight="900" fill="#1d2030" opacity=".8">${r.n}</text>`;
-    [0,1].forEach(i=>{if(seed.some(a=>a[3]===id&&a[4]===i))s+=desk(seat(id,i),id,i)});
+    [0,1].forEach(i=>{if(id!=='reunion'&&seed.some(a=>a[3]===id&&a[4]===i))s+=desk(seat(id,i),id,i)});
     if(id==='equipo')s+=plant(r.x+40,r.y+222)+`<rect x="${r.x+152}" y="${r.y+22}" width="96" height="58" rx="6" fill="#20242e"/><rect x="${r.x+157}" y="${r.y+27}" width="86" height="42" rx="3" fill="#f7f7f4"/><path d="M${r.x+164} ${r.y+60}l14-10 12 6 16-14 22 6" stroke="#ff5a36" stroke-width="3" fill="none"/>`;
     if(id==='finanzas')s+=plant(r.x+230,r.y+150);
-    if(id==='reunion')s+=`<rect x="${r.x+79}" y="${r.y+146}" width="116" height="10" rx="5" fill="rgba(0,0,0,.12)"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="60" rx="20" fill="#b98a5a"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="10" rx="5" fill="#cfa173"/>`+[[50,130],[220,130],[110,180],[165,180]].map(([dx,dy])=>`<circle cx="${r.x+dx}" cy="${r.y+dy}" r="12" fill="#3d4250"/>`).join('')+`<rect x="${r.x+70}" y="${r.y+24}" width="130" height="46" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="${r.x+82}" y="${r.y+52}" font-size="14" font-weight="800" fill="#1d2030">Reporte diario</text>`;
+    if(id==='reunion')s+=`<rect x="${r.x+79}" y="${r.y+146}" width="116" height="10" rx="5" fill="rgba(0,0,0,.12)"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="60" rx="20" fill="#b98a5a"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="10" rx="5" fill="#cfa173"/>`+[[50,130],[220,130],[110,180],[165,180]].map(([dx,dy])=>`<circle cx="${r.x+dx}" cy="${r.y+dy}" r="12" fill="#3d4250"/>`).join('')+`<rect x="${r.x+184}" y="${r.y+14}" width="78" height="40" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="${r.x+192}" y="${r.y+39}" font-size="12" font-weight="800" fill="#1d2030">Plan del día</text>`;
     if(id==='descanso'){
       s+=`<rect x="${r.x+30}" y="${r.y+160}" width="210" height="70" rx="22" fill="#e86c4f"/><rect x="${r.x+30}" y="${r.y+150}" width="210" height="30" rx="14" fill="#f08566"/><rect x="${r.x+30}" y="${r.y+160}" width="22" height="70" rx="10" fill="#cf5638"/><rect x="${r.x+218}" y="${r.y+160}" width="22" height="70" rx="10" fill="#cf5638"/>`;
       s+=`<rect x="${r.x+26}" y="${r.y+26}" width="48" height="64" rx="8" fill="#3d4250"/><rect x="${r.x+34}" y="${r.y+36}" width="32" height="14" rx="3" fill="#9fe3ff"/><rect x="${r.x+42}" y="${r.y+64}" width="16" height="16" rx="3" fill="#fff"/><text x="${r.x+26}" y="${r.y+108}" font-size="13" font-weight="800" fill="#5c6070">Café</text>`;
@@ -248,24 +262,49 @@ function next(a){
 }
 function finish(a){a.done.unshift(a.task.t);a.done=a.done.slice(0,6);log(`${a.name} terminó: ${a.task.t}`);next(a)}
 
+const ORDER=['sup','cie','con','tra','rie','inv','log','ate','fin','crm','cre'];
+const skip=x=>x==='Seguir con el plan del día'||x==='Sin alertas por ahora'||/^No incluye/.test(x);
+function setGer(){
+  const g=st.A.find(a=>a.id==='ger');if(!g)return;
+  const A=ORDER.map(id=>st.A.find(a=>a.id===id)).filter(a=>a&&a.rep);
+  const pri=A.flatMap(a=>a.rep.ac.filter(x=>!skip(x)).slice(0,1).map(t=>({id:a.id,name:a.name,role:a.role,t}))).slice(0,6);
+  const al=A.flatMap(a=>a.rep.al.filter(x=>!skip(x)).slice(0,1).map(t=>`${a.name}: ${t}`)).slice(0,5);
+  const f=(id,i)=>st.A.find(a=>a.id===id)?.rep?.k?.[i];
+  const k=[f('sup',0),f('sup',1),f('fin',1),f('cie',1)].filter(Boolean);
+  st.pri=pri;
+  g.rep={res:pri.length?`Revisé los reportes de los ${A.length} agentes. Hoy hay ${al.length} temas que atender; lo más urgente: ${pri[0].t.charAt(0).toLowerCase()+pri[0].t.slice(1)} (${pri[0].name}).`:'Revisé los reportes: no hay nada urgente hoy.',k,al:al.length?al:['Sin alertas por ahora'],ac:pri.length?pri.map(p=>`${p.name}: ${p.t}`):['Seguir con el plan del día']};
+}
+function renderPlan(){
+  const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
+  const asg=new Set(st.asg||[]);
+  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#ff5a36">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div></div>
+  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key);return `<li><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span><button class="b ${done?'':'p'}" data-asg="${i}" ${done?'disabled':''}>${done?'Asignada':'Asignar'}</button></li>`}).join('')}</ol>
+  ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Asignar todas</button></div>`:''}`;
+}
+function assign(p){
+  const a=st.A.find(x=>x.id===p.id),key=p.id+'|'+p.t;st.asg=st.asg||[];
+  if(!a||st.asg.includes(key))return;
+  st.asg.push(key);a.queue.push(p.t);log(`Martín le asignó a ${a.name}: ${p.t}`);if(!a.task)next(a);
+}
 function mk([id,name,role,room,s,shirt,skin,hair,task,queue,done,rep]){return {id,name,role,room,s,shirt,skin,hair,task,queue,done,rep,pos:home({room,s}),path:[],dest:'home',mu:0}}
 function boot(d){
   if(d&&d.A){st=d;st.tab=st.tab||'rep';st.A.forEach(a=>{a.rep=a.rep||seed.find(x=>x[0]===a.id)?.[11];const pt=a.dest==='lounge'?LS[a.spot||0]:home(a);a.pos={...pt};a.path=[];if(a.dest==='meet')a.dest='home';a.mu=0});seed.filter(x=>!st.A.some(a=>a.id===x[0])).forEach(x=>st.A.push(mk(x)))}
   else{
     st.A=seed.map(mk);
     st.A.forEach(a=>{if(!a.task){a.dest='lounge';a.spot=freeSpot(a,LS,'lounge');a.pos={...LS[a.spot]}}});
-    log('Sandra repartió las tareas del día');log('Los 11 agentes entregaron su reporte del día');
+    log('Sandra repartió las tareas del día');log('Los 12 agentes entregaron su reporte del día');
   }
+  setGer();
   scene();
   $('ags').innerHTML=st.A.map(agentSVG).join('');
   st.A.forEach(a=>a.el=$('ag-'+a.id));
   $('nt').value=st.draft||'';
-  chips();render();
+  chips();render();renderPlan();
   setInterval(tick,1000);
   requestAnimationFrame(loop);
   autoLive();
 }
-window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab}));
+window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab,asg:st.asg||[]}));
 
 let last=0,meetAt=Date.now()+9000;
 function loop(t){
@@ -273,7 +312,7 @@ function loop(t){
   for(const a of st.A){
     if(a.path.length){const p=a.path[0],dx=p.x-a.pos.x,dy=p.y-a.pos.y,dd=Math.hypot(dx,dy),sp=120*dt;
       if(dd<=sp){a.pos={...p};a.path.shift()}else{a.pos.x+=dx/dd*sp;a.pos.y+=dy/dd*sp}}
-    else if(a.dest==='meet'){if(!a.mu)a.mu=now+6000;else if(now>a.mu){a.mu=0;toHome(a);log(`${a.name} salió de la reunión con Sandra`)}}
+    else if(a.dest==='meet'){if(!a.mu)a.mu=now+6000;else if(now>a.mu){a.mu=0;toHome(a);log(`${a.name} salió de la reunión con Martín`)}}
     const s=status(a),bob=(!reduce&&s==='trabajando'&&!a.path.length)?Math.sin(t/260+a.s*2)*1.3:0;
     const walk=a.path.length&&!reduce?Math.abs(Math.sin(t/90))*-3:0;
     a.el.setAttribute('transform',`translate(${a.pos.x.toFixed(1)},${a.pos.y.toFixed(1)})`);
@@ -292,8 +331,8 @@ function tick(){
     }
   }
   if(Date.now()>meetAt){meetAt=Date.now()+16000;
-    const c=st.A.filter(a=>a.id!=='sup'&&status(a)==='trabajando'&&!a.path.length);
-    if(c.length){const a=c[Math.floor(Math.random()*c.length)];a.spot=freeSpot(a,MS,'meet');go(a,'meet',MS[a.spot]);log(`${a.name} fue a reunirse con Sandra`)}}
+    const c=st.A.filter(a=>!['sup','ger'].includes(a.id)&&status(a)==='trabajando'&&!a.path.length);
+    if(c.length){const a=c[Math.floor(Math.random()*c.length)];a.spot=freeSpot(a,MS,'meet');go(a,'meet',MS[a.spot]);log(`${a.name} fue a reunirse con Martín`)}}
   render();
 }
 
@@ -512,7 +551,8 @@ async function refresh(){
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
   $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
-  log('Los agentes leyeron tus datos reales de MIA');render();
+  setGer();st.asg=[];
+  log('Los agentes leyeron tus datos reales de MIA');render();renderPlan();
 }
 function fail(e){console.error(e);setConn('No se pudo conectar: '+esc(e.message||String(e)))}
 $('conn').addEventListener('click',async e=>{
@@ -534,6 +574,12 @@ $('lf').addEventListener('submit',async e=>{
 });
 function autoLive(){if(!inArtifact())loadLib().then(client).then(c=>c.auth.getSession()).then(({data})=>{if(data.session)return goLive()}).catch(()=>{})}
 
+$('plan').addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const b=e.target.closest('[data-asg]');if(!b)return;
+  if(b.dataset.asg==='all')(st.pri||[]).forEach(assign);else assign(st.pri[+b.dataset.asg]);
+  renderPlan();render();
+});
 const h=window.claude?.hot;
 h?.ready?h.ready(boot):boot(h?.data??null);
 }
