@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#fbe4f0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1117,6 +1118,15 @@ $('ol').addEventListener('click',async e=>{const b=e.target.closest('button[data
 function ordFor(a){return ORD.filter(o=>o.ag===a.id&&!['rechazada'].includes(o.estado)).slice(0,5)}
 setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==='esperando'&&o.due<now&&!o.avisado){o.avisado=1;ch=true;log(`Rosa: el ingreso de ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando}) todavía no se registra.`)}});if(ch){saveOrd();renderOrd();render()}},30000);
 renderOrd();
+
+/* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
+const APPV='20261222084515';
+async function checkUpdate(){
+  if(inArtifact()||location.protocol==='file:')return;
+  try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
+    if(m&&m[1]!==APPV&&m[1]!=='__APPV__'){const k='unclick-upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1])}}}catch{}
+}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,5*60e3);
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(e.target.closest('[data-showrej]')){st.showRej=!st.showRej;renderPlan();return}

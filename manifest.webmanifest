@@ -2,7 +2,7 @@
   "name": "Oficina Unclick",
   "short_name": "Unclick",
   "description": "Tu equipo de agentes IA con reportes diarios de MIA y Meta.",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff6f9",
