@@ -156,6 +156,14 @@ figure svg{width:100%;min-width:0;display:block}
   .counts .cnt{padding:4px 12px}.counts .cnt b{font-size:17px}
   .plan p{font-size:15px}
 }
+.ml li{padding:10px 0;border-bottom:1px solid var(--line)}
+.ml li p{margin:4px 0 0;font-size:15px;background:light-dark(#f6f2ea,#2b2e37);border-radius:10px;padding:8px 10px}
+.ml li small{color:var(--soft)}
+.ml li.sent b{text-decoration:line-through;color:var(--soft)}
+a.b{display:inline-flex;align-items:center;text-decoration:none}
+span.b{display:inline-flex;align-items:center;opacity:.5}
+.ck{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:44px}
+.ck input{width:20px;height:20px;min-height:0;flex:none}
 </style>
 </head>
 <body>
@@ -232,6 +240,7 @@ const W=270,H=280,CY=410;
 const SC={trabajando:['Trabajando','var(--work)','#2f6bff'],revisar:['Espera tu OK','var(--rev)','#f5a300'],reunion:['En reunión','var(--meet)','#0aa5a5'],descansando:['Descansando','var(--rest)','#9aa0ab']};
 const T=(t,p,r)=>({t,p,r});
 const R=(res,k,al,ac)=>({res,k,al,ac});
+const DEMO_LIST=[{nombre:'Carla Rojas',codigo:'#1043',tel:'',estado:'No contestó al motorizado',det:'Los Olivos',msg:'Hola Carla, hoy el motorizado intentó entregarte tu pedido #1043 y no pudimos comunicarnos. ¿A qué hora te queda mejor recibirlo?'},{nombre:'Jorge Paredes',codigo:'#1051',tel:'',estado:'Reprogramado',det:'Surco',msg:'Hola Jorge, te escribimos por tu pedido #1051. Queremos confirmar la nueva entrega. ¿Te queda bien mañana? Si prefieres otro día, dinos y lo coordinamos.'}];
 const seed=[
  ['sup','Sandra','Supervisora de ventas','equipo',0,'#1d2030','#d9a77f','#2a2a2a',T('Armar el plan de ventas de mañana',55,true),['Revisar metas con el equipo'],['Repartió 18 tareas del día'],
   R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos (136 de ayer + 10%): faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
@@ -505,7 +514,10 @@ function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p
   <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
   <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
   <h3>Recomienda hacer</h3><ul>${p.ac.map(x=>`<li class="ac">${esc(x)}</li>`).join('')}</ul>
+  ${(()=>{const L=p.list||(a.id==='ate'&&!live?DEMO_LIST:null);if(!L)return '';const done=sentSet();
+    return `<h3>Mensajes listos para que los envíes (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">${esc(a.name)} no envía nada: abre el chat en MIA, revisa el mensaje y envíalo tú.</p>${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key);return `<li class="${ok?'sent':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small><p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${x.tel?`<a class="b p" href="https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}" target="_blank" rel="noreferrer">Abrir chat en MIA</a>`:`<span class="b" aria-disabled="true">Ejemplo</span>`}<button class="b" data-act="cpy" data-i="${i}">Copiar mensaje</button><label class="ck"><input type="checkbox" data-act="snt" data-k="${esc(key)}" ${ok?'checked':''}> Ya le escribí</label></div></li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
   <p class="empty" style="margin-top:12px;font-size:13px">Reporte de ejemplo · ${today()}</p></div>`}
+function sentSet(){try{return new Set(JSON.parse(localStorage.getItem('unclick-enviados')||'[]'))}catch{return new Set()}}
 function select(id){st.sel=id;render();}
 
 svg.addEventListener('click',e=>{const g=e.target.closest('.ag');if(g)select(g.dataset.id)});
@@ -517,6 +529,8 @@ $('info').addEventListener('click',e=>{
   const a=st.A.find(x=>x.id===st.sel),act=b.dataset.act;
   if(act==='back'){st.sel=null}
   else if(act==='tab'){st.tab=b.dataset.t}
+  else if(act==='cpy'){const L=a.rep.list||DEMO_LIST,x=L[+b.dataset.i];navigator.clipboard.writeText(x.msg).then(()=>{b.textContent='Copiado'},()=>{b.textContent='No se pudo copiar'});return}
+  else if(act==='snt'){const S=sentSet();b.checked?S.add(b.dataset.k):S.delete(b.dataset.k);try{localStorage.setItem('unclick-enviados',JSON.stringify([...S].slice(-500)))}catch{};return}
   else if(act==='ok'){log(`Aprobaste: ${a.task.t}`);finish(a)}
   else if(act==='cambios'){a.task.p=55;a.task.r=false;log(`Pediste cambios a ${a.name}: ${a.task.t}`)}
   else if(act==='rest'){a.queue.unshift(a.task.t);a.task=null;toLounge(a);log(`Mandaste a ${a.name} a descansar`)}
@@ -547,6 +561,13 @@ function loadLib(){return window.supabase?Promise.resolve():new Promise((ok,ko)=
 async function client(){await loadLib();if(!sb)sb=window.supabase.createClient(MIA.url,MIA.key);return sb}
 async function all(q){const out=[];for(let i=0;;i+=1000){const {data,error}=await q().range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 
+function msgFor(k,x,tienda){
+  const nom=(x.nombre||'').split(' ')[0]||'',de=tienda?` de ${tienda}`:'',cod=x.codigo?` ${x.codigo}`:'';
+  if(k==='no_contesto')return `Hola ${nom}, te escribimos${de}. Hoy el motorizado intentó entregarte tu pedido${cod} y no pudimos comunicarnos. ¿A qué hora te queda mejor recibirlo?`;
+  if(k==='reprogramado')return `Hola ${nom}, te escribimos${de} por tu pedido${cod}. Queremos confirmar la nueva entrega${x.fecha?` para el ${x.fecha}`:''}. ¿Te queda bien${x.fecha?'':' mañana'}? Si prefieres otro día, dinos y lo coordinamos.`;
+  return `Hola ${nom}, te escribimos${de}. Vimos que te interesó nuestro producto. ¿Te ayudo a completar tu pedido? Te lo enviamos y pagas al recibir.`;
+}
+const ESTN={no_contesto:'No contestó al motorizado',reprogramado:'Reprogramado',caliente:'Cliente caliente'};
 function calc(D){
   const {P,G,C,I,cob,trans,dia,ayer,cur}=D,W=D.W||[],o=D.off;
   const sd=x=>{if(!x)return null;x=String(x);return x.length<=10?x:new Date(new Date(x).getTime()+o*36e5).toISOString().slice(0,10)};
@@ -591,10 +612,12 @@ function calc(D){
   const motivos={};deriv.forEach(w=>{motivos[w.derivada_motivo]=(motivos[w.derivada_motivo]||0)+1});
   const motivo=Object.entries(motivos).sort((a,b)=>b[1]-a[1])[0];
   const confBot=conf.filter(p=>p.metodo_confirmacion&&p.metodo_confirmacion!=='whatsapp'&&/bot|auto/i.test(p.metodo_confirmacion)).length;
+  const RP=D.RP||[];
+  const listRP=RP.map(p=>{const x={nombre:[p.nombre_cliente].filter(Boolean).join(' '),codigo:p.codigo,fecha:p.fecha_entrega?String(p.fecha_entrega).slice(0,10):null};return {...x,tel:String(p.telefono||'').replace(/\D/g,''),estado:ESTN[p.estado_logistico],det:p.distrito||'',msg:msgFor(p.estado_logistico,x,D.tienda)}});
   const L=(a)=>a.filter(Boolean);
   const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
   calc.meta={meta,roasE,hoy:cre.length};
-  return {
+  const OUT={
    sup:R(falta?`Vamos ${cre.length} de ${meta} pedidos de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${cre.length} pedidos de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
      [['Meta de hoy',`${cre.length} de ${meta}`,pct(cre.length,meta)+(creA.length?` · ayer ${creA.length} + 10%`:' · mínimo 20')],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} o más`],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
      L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,calientes.length&&`${calientes.length} clientes calientes en WhatsApp todavía no compran`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
@@ -614,7 +637,8 @@ function calc(D){
    ate:R(`Hay ${pend} clientes de hoy esperando respuesta y ${trans.nc} entregas donde el cliente no contestó.`,
      [['Esperando respuesta',String(sinResp),''],['Datos incompletos',String(faltan),''],['No contestó al motorizado',String(trans.nc),''],['Reprogramados',String(trans.rep),'']],
      L([trans.nc&&`${trans.nc} clientes no contestaron al motorizado`,faltan&&`${faltan} pedidos sin dirección o datos completos`]),
-     L([trans.nc&&'Escribir por WhatsApp a quienes no contestaron para reprogramar',faltan&&'Pedir los datos que faltan antes de las 12 m.'])),
+     L([listRP.length&&`Te dejé ${listRP.length===1?'1 mensaje listo':listRP.length+' mensajes listos'} abajo: ábrelos en MIA y envíalos tú`,faltan&&'Pedir los datos que faltan antes de las 12 m.'])),
+   _ate:0,
    crm:R(rec30.length?`Hoy entraron ${rec30.length} pedidos de recompra por ${M(sum(rec30,vta))}.`:'Hoy no entraron pedidos marcados como recompra.',
      [['Pedidos de recompra',String(rec30.length),''],['Ventas por recompra',M(sum(rec30,vta)),''],['Clientes entregados hoy',String(ent.length),'listos para recompra'],['Ventas entregadas',M(ventas),'']],
      L([!rec30.length&&'Ningún pedido de recompra hoy']),
@@ -640,6 +664,10 @@ function calc(D){
      L([cob>0&&`Los couriers te deben ${M(cob)}`,gan<0&&'Hoy los costos superan a las ventas entregadas','No incluye gastos fijos ni impuestos']),
      L([cob>0&&'Cobrar las liquidaciones pendientes esta semana',gasto&&gan<0&&'Bajar el gasto en anuncios hasta mejorar la tasa de entrega']))
   };
+  delete OUT._ate;
+  OUT.ate.list=listRP;
+  OUT.cie.list=calientes.map(w=>{const x={nombre:w.nombre||'',codigo:null};return {...x,tel:String(w.telefono||'').replace(/\D/g,''),estado:ESTN.caliente,det:'',msg:msgFor('caliente',x,D.tienda)}});
+  return OUT;
 }
 window.unclickCalc=calc;
 
@@ -651,6 +679,7 @@ async function fetchLive(t){
   let P;try{P=await ped(COLS+', nivel_riesgo, canal_origen, metodo_confirmacion')}catch(e){P=await ped(COLS)}
   const cnt=async st=>{const {count,error}=await c.from('pedidos').select('id',{count:'exact',head:true}).eq('tienda_id',t.id).in('estado_logistico',st);if(error)throw error;return count||0};
   const soft=async f=>{try{const {data,error}=await f();if(error)throw error;return data||[]}catch(e){console.warn(e);return[]}};
+  const RP=await soft(()=>c.from('pedidos').select('id, codigo, nombre_cliente, telefono, estado_logistico, fecha_entrega, distrito').eq('tienda_id',t.id).in('estado_logistico',['no_contesto','reprogramado']).order('updated_at',{ascending:false}).limit(60));
   const [W,G,C,I,CB,total,pend,nc,rep]=await Promise.all([
     soft(()=>c.rpc('wa_bandeja',{_tienda:t.id})),
     soft(()=>c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:ayer,_hasta:dia})),
@@ -658,7 +687,7 @@ async function fetchLive(t){
     soft(()=>c.rpc('inventario',{_tienda_id:t.id})),
     soft(()=>c.rpc('cobranza_por_courier',{_tienda_id:t.id})),
     cnt(TRANS),cnt(['pendiente_envio']),cnt(['no_contesto']),cnt(['reprogramado'])]);
-  return calc({P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
+  return calc({RP,tienda:t.nombre,P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
 }
 const inArtifact=()=>/claude|anthropic/.test(location.hostname)||location.protocol==='blob:';
 function setConn(html,ok){$('conn').classList.toggle('ok',!!ok);$('cmsg').innerHTML=html}
