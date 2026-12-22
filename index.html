@@ -290,6 +290,14 @@ h1{letter-spacing:-.025em;font-weight:800}
   <form id="qf" class="qf"><textarea id="qin" rows="2" placeholder="Escribe tu pregunta…" required></textarea><button class="b p" type="submit" id="qgo">Preguntar</button></form>
   <p class="anote" id="qfoot"><button class="lnk" type="button" id="qforget">Borrar mi clave de este navegador</button></p>
 </div></dialog>
+<dialog id="cdlg"><form id="cf">
+  <h2>Activar avisos con la app cerrada</h2>
+  <p class="empty" style="font-size:14px">Tu central revisa MIA cada 15 minutos y te avisa aunque la oficina esté cerrada. Para eso abre <b>su propia sesión</b> en MIA (no cierra la tuya). Escribe tu correo y contraseña de MIA: van directo a MIA y no se guardan; la central solo guarda la sesión, en tu propio Supabase.</p>
+  <label for="ce">Correo de MIA</label><input id="ce" type="email" autocomplete="username" required>
+  <label for="cp">Contraseña de MIA</label><input id="cp" type="password" autocomplete="current-password" required>
+  <p id="cerr" class="lerr" hidden></p>
+  <div class="row"><button class="b p" type="submit" id="cok">Activar</button><button class="b" type="button" id="ccan">Cancelar</button></div>
+</form></dialog>
 <dialog id="rdlg"><form method="dialog"><h2>Resumen del día</h2><pre id="rtx" class="rtx"></pre><div class="row"><button class="b p" type="button" id="rwa">Enviármelo por WhatsApp</button><button class="b" type="button" id="rcp">Copiar</button><button class="b" type="button" id="rcl">Cerrar</button></div></form></dialog>
 <dialog id="adlg"><form method="dialog">
   <h2 id="ah"></h2><div id="ab" class="empty"></div>
@@ -514,6 +522,7 @@ function setGer(){
   g.rep={res:pri.length?`Revisé los reportes de los ${A.length} agentes. Hoy hay ${al.length} temas que atender; lo más urgente: ${pri[0].t.charAt(0).toLowerCase()+pri[0].t.slice(1)} (${pri[0].name}).`:'Revisé los reportes: no hay nada urgente hoy.',k,al:al.length?al:['Sin alertas por ahora'],ac:pri.length?pri.map(p=>`${p.name}: ${p.t}`):['Seguir con el plan del día']};
 }
 function renderPlan(){
+  savePlan();
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
   $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
@@ -853,7 +862,7 @@ async function refresh(){
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
   $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
-  setGer();{const d=new Date().toDateString();if(st.day!==d){st.asg=[];st.rej=[];st.day=d}}renderOrd();fetchExt(t).then(renderAll).catch(e=>console.warn(e));
+  setGer();{const d=new Date().toDateString();if(st.day!==d){const pl=loadPlan();st.asg=pl.day===d?pl.asg||[]:[];st.rej=pl.day===d?pl.rej||[]:[];st.day=d}}renderOrd();pullSync();fetchExt(t).then(renderAll).catch(e=>console.warn(e));
   $('bsub').textContent='Leyendo los últimos 11 días de WhatsApp en MIA…';
   fetchBot(t).then(R=>{renderBot(R,true);if(BOTDAYS)renderDash(BOTDAYS,R,true);$('bsub').textContent='Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.';setGer();renderPlan()}).catch(e=>{console.error(e);$('bsub').textContent='No se pudo leer el reporte del bot: '+(e.message||e)});
   log('Los agentes leyeron tus datos reales de MIA');render();renderPlan();
@@ -1191,7 +1200,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222090557';
+const APPV='20261222162912';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1289,6 +1298,52 @@ async function metaAct(c){
 function fillTpl(){const T=X().tpl||[];$('stp').innerHTML=`<option value="">Mensaje de texto (el cliente escribió en las últimas 24 h)</option>`+T.map(t=>`<option value="${esc(t.nombre)}">Plantilla: ${esc(t.nombre)}</option>`).join('');$('stp').value='';$('stp').disabled=!T.length;$('stx').disabled=false}
 $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre===$('stp').value);if(t){$('stx').value=t.cuerpo||'';$('stx').disabled=true}else{$('stx').disabled=false;if(SQ&&SQ.items.length===1)$('stx').value=SQ.items[0].x.msg}});
 
+
+/* ---------- Central en Supabase: sincroniza aparatos y manda avisos con la app cerrada ---------- */
+const CENTRAL='{{CENTRAL_URL}}';
+const hasCentral=()=>/^https:\/\//.test(CENTRAL)&&live&&sb;
+const SYNC=['unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
+const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
+function syncT(){try{return JSON.parse(localStorage.getItem('unclick-sync-t')||'{}')}catch{return {}}}
+let SYQ=new Set(),SYTM=null,SYNCING=false;
+Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===window.localStorage&&SYNC.includes(k)&&!SYNCING){const T=syncT();T[k]=Date.now();_set.call(this,'unclick-sync-t',JSON.stringify(T));SYQ.add(k);clearTimeout(SYTM);SYTM=setTimeout(pushSync,1500)}};
+function loadPlan(){try{return JSON.parse(localStorage.getItem('unclick-plan')||'{}')}catch{return {}}}
+function savePlan(){if(!st.day)return;const v=JSON.stringify({day:st.day,asg:st.asg||[],rej:st.rej||[]});if(v!==localStorage.getItem('unclick-plan'))try{localStorage.setItem('unclick-plan',v)}catch{}}
+async function central(accion,extra={}){
+  const {data}=await sb.auth.getSession();const token=data?.session?.access_token;if(!token)throw new Error('Inicia sesión en MIA');
+  const r=await fetch(CENTRAL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion,token,tienda:live.t.id,...extra})});
+  const j=await r.json().catch(()=>({ok:false,error:'La central no respondió'}));if(!j.ok)throw new Error(j.error||'Error de la central');return j}
+async function pushSync(){if(!hasCentral()||!SYQ.size)return;const T=syncT(),items={};for(const k of SYQ){items[k]={t:T[k]||Date.now(),v:localStorage.getItem(k)}}SYQ=new Set();
+  try{await central('estado_set',{items});$('csync')&&($('csync').textContent='Sincronizado')}catch(e){console.warn(e);Object.keys(items).forEach(k=>SYQ.add(k))}}
+async function pullSync(){
+  if(!hasCentral())return;
+  try{const {items}=await central('estado_get');const T=syncT();let ch=false;SYNCING=true;
+    for(const [k,x] of Object.entries(items||{})){if(!SYNC.includes(k)||!x||typeof x.t!=='number')continue;if(!(T[k]>=x.t)){x.v==null?_rm.call(localStorage,k):_set.call(localStorage,k,x.v);T[k]=x.t;ch=true}}
+    SYNCING=false;_set.call(localStorage,'unclick-sync-t',JSON.stringify(T));
+    for(const k of SYNC){if(T[k]&&!(k in (items||{})))SYQ.add(k)}if(SYQ.size)pushSync();
+    if(ch){try{ORD=JSON.parse(localStorage.getItem('unclick-ordenes')||'[]')}catch{}const pl=loadPlan(),d=new Date().toDateString();if(pl.day===d){st.asg=pl.asg||[];st.rej=pl.rej||[];st.day=d}renderOrd();renderPlan();render();renderAn();renderAlerts()}
+  }catch(e){SYNCING=false;console.warn('sync',e)}}
+const b64u=s=>{const t=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4);return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+const devName=()=>{const u=navigator.userAgent;return (/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Otro')+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?' · app':'')};
+async function activarCentral(){
+  if(/iPhone|iPad/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)){await ask('Primero agrégala a tu inicio','En iPhone los avisos solo funcionan con la oficina instalada: Safari → Compartir → <b>Agregar a inicio</b>. Ábrela desde ese ícono y vuelve a tocar «Activar avisos».','Entendido');$('adlg').close();return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){log('Este navegador no permite avisos.');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){log('No diste permiso para avisos en este aparato.');return}
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const h=await central('hola');
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(h.vapid)});
+  await central('suscribir',{sub:sub.toJSON(),dispositivo:devName()});
+  if(h.sesion!==true){$('cerr').hidden=true;$('cp').value='';$('cdlg').showModal();return}
+  await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}log('Avisos activados: la central te avisará en este aparato aunque la oficina esté cerrada.');renderAlerts()}
+window.unclickSync=pullSync;
+$('ccan').addEventListener('click',()=>$('cdlg').close());
+$('cf').addEventListener('submit',async e=>{e.preventDefault();$('cok').disabled=true;$('cerr').hidden=true;
+  try{const c2=window.supabase.createClient(MIA.url,MIA.key,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'unclick-central-tmp'}});
+    const {data,error}=await c2.auth.signInWithPassword({email:$('ce').value.trim(),password:$('cp').value});if(error)throw error;$('cp').value='';
+    await central('sesion',{refresh:data.session.refresh_token});$('cdlg').close();await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}
+    log('Avisos activados: la central revisa MIA cada 15 minutos y te avisa aunque la oficina esté cerrada.');renderAlerts()}
+  catch(err){$('cerr').textContent='No se pudo: '+(err.message||err);$('cerr').hidden=false}finally{$('cok').disabled=false}});
+
 /* ---------- Alertas ---------- */
 function buildAlerts(){
   const A=[],h=new Date().getHours(),m=calc.meta;
@@ -1299,16 +1354,17 @@ function buildAlerts(){
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
   return A}
 function renderAlerts(){const A=buildAlerts();
-  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${'Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':''}`;
+  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
   notify(A)}
 async function notify(A){
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  if(!('Notification' in window)||Notification.permission!=='granted'||(hasCentral()&&localStorage.getItem('unclick-push-on')))return;
   let seen;try{seen=new Set(JSON.parse(localStorage.getItem('unclick-avisados')||'[]'))}catch{seen=new Set()}
   const day=new Date().toDateString(),nw=A.filter(a=>a.hi&&!seen.has(day+a.k));if(!nw.length)return;
   nw.forEach(a=>seen.add(day+a.k));try{localStorage.setItem('unclick-avisados',JSON.stringify([...seen].slice(-200)))}catch{}
   const reg=await navigator.serviceWorker?.getRegistration?.().catch(()=>null);const body=nw.map(a=>a.t).join('\n');
   try{reg?await reg.showNotification('Oficina Unclick',{body,icon:'icon-192.png',tag:'unclick'}):new Notification('Oficina Unclick',{body,icon:'icon-192.png'})}catch(e){console.warn(e)}}
 $('alr').addEventListener('click',async e=>{
+  if(e.target.id==='nfy'&&hasCentral()){activarCentral().catch(err=>log('No se pudo activar los avisos: '+(err.message||err)));return}
   if(e.target.id==='nfy'){if(navigator.serviceWorker&&location.protocol==='https:')await navigator.serviceWorker.register('sw.js').catch(()=>{});const p=await Notification.requestPermission();log(p==='granted'?'Avisos activados en este aparato.':'No se activaron los avisos.');renderAlerts()}
   if(e.target.id==='rsum')openSummary()});
 if(navigator.serviceWorker&&location.protocol==='https:'&&'Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.register('sw.js').catch(()=>{});
