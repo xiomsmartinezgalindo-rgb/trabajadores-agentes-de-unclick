@@ -11,4 +11,10 @@ Seguridad:
 - Para revisar MIA sola, la central guarda una **sesión aparte** de MIA (no la contraseña). Se abre una vez, al activar los avisos. Si MIA la cierra, la central te avisa para activarla de nuevo.
 - La revisión programada solo se acepta con un código aleatorio guardado en `oficina_config`.
 
-Instalación: crear el proyecto, ejecutar `schema.sql` (reemplazando `{{FUNC_URL}}` por la dirección de la función), desplegar `functions/oficina/index.ts` con «Verify JWT» apagado y poner esa dirección en `CENTRAL` dentro de `index.html`.
+Instalación (todo desde el navegador, sin tokens):
+1. En supabase.com crear el proyecto `oficina-unclick` (región São Paulo).
+2. Edge Functions → Deploy a new function → Via Editor → nombre `oficina` → pegar `functions/oficina/index.ts` → Deploy.
+3. En la función, apagar «Enforce JWT verification» (las llamadas se comprueban con la sesión de MIA).
+4. En la oficina tocar «Conectar central» y pegar la dirección `https://<proyecto>.supabase.co/functions/v1/oficina`.
+
+La primera llamada crea sola las tablas, los permisos y la revisión cada 15 minutos (pg_cron + pg_net).

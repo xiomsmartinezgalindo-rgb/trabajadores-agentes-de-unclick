@@ -290,6 +290,21 @@ h1{letter-spacing:-.025em;font-weight:800}
   <form id="qf" class="qf"><textarea id="qin" rows="2" placeholder="Escribe tu pregunta…" required></textarea><button class="b p" type="submit" id="qgo">Preguntar</button></form>
   <p class="anote" id="qfoot"><button class="lnk" type="button" id="qforget">Borrar mi clave de este navegador</button></p>
 </div></dialog>
+<dialog id="kdlg" class="qd"><form id="kf" class="qbox" style="overflow:auto">
+  <h2 style="margin:0">Conectar tu central</h2>
+  <p class="empty" style="font-size:14px;margin:0">Es tu propio espacio en Supabase (gratis). Con ella lo que apruebas se ve igual en el celular y la laptop, y te llegan avisos aunque la oficina esté cerrada. Todo se hace aquí en Chrome, sin pasarle claves a nadie.</p>
+  <ol class="steps">
+    <li>Entra a <b>supabase.com/dashboard</b> → <b>New project</b> → nombre <b>oficina-unclick</b>, región <b>South America (São Paulo)</b>, inventa una contraseña (guárdala tú) → <b>Create new project</b>. Espera a que termine.</li>
+    <li>En el menú de la izquierda: <b>Edge Functions</b> → <b>Deploy a new function</b> → <b>Via Editor</b>.</li>
+    <li>Arriba, en el nombre de la función, borra lo que dice y escribe <b>oficina</b>.</li>
+    <li>Borra todo el código de ejemplo, toca este botón y pega: <button class="b p" type="button" id="kcopy">Copiar código de la central</button> Luego toca <b>Deploy function</b>.</li>
+    <li>Cuando termine, entra a la función <b>oficina</b> → <b>Details</b> (o Settings) → apaga <b>Enforce JWT verification</b> (Verify JWT) → <b>Save</b>.</li>
+    <li>Copia la dirección que sale ahí (termina en <b>/functions/v1/oficina</b>) y pégala aquí:</li>
+  </ol>
+  <label for="kurl">Dirección de la función</label><input id="kurl" type="url" placeholder="https://xxxx.supabase.co/functions/v1/oficina" required>
+  <p id="kerr" class="lerr" hidden></p>
+  <div class="row"><button class="b p" type="submit" id="kok">Conectar</button><button class="b" type="button" id="kcan">Cancelar</button></div>
+</form></dialog>
 <dialog id="cdlg"><form id="cf">
   <h2>Activar avisos con la app cerrada</h2>
   <p class="empty" style="font-size:14px">Tu central revisa MIA cada 15 minutos y te avisa aunque la oficina esté cerrada. Para eso abre <b>su propia sesión</b> en MIA (no cierra la tuya). Escribe tu correo y contraseña de MIA: van directo a MIA y no se guardan; la central solo guarda la sesión, en tu propio Supabase.</p>
@@ -817,7 +832,7 @@ function calc(D){
   return OUT;
 }
 window.unclickCalc=calc;
-window.unclickTest=(m,l,inv,ext)=>{if(m!==undefined){sb=m;live=l}if(inv){INV=inv;renderOrd()}if(ext){EXT=ext;renderAll()}return st};
+window.unclickTest=(m,l,inv,ext)=>{if(m!==undefined){sb=m;live=l;try{renderAlerts()}catch{}}if(inv){INV=inv;renderOrd()}if(ext){EXT=ext;renderAll()}return st};
 
 async function fetchLive(t){
   const c=await client(),o=n(t.timezone_offset??-5)||-5;
@@ -1200,7 +1215,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222162912';
+const APPV='20261222164209';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1300,7 +1315,7 @@ $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre==
 
 
 /* ---------- Central en Supabase: sincroniza aparatos y manda avisos con la app cerrada ---------- */
-const CENTRAL='{{CENTRAL_URL}}';
+let CENTRAL=(()=>{try{return localStorage.getItem('unclick-central')||''}catch{return ''}})()||'{{CENTRAL_URL}}';
 const hasCentral=()=>/^https:\/\//.test(CENTRAL)&&live&&sb;
 const SYNC=['unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
 const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
@@ -1336,6 +1351,15 @@ async function activarCentral(){
   if(h.sesion!==true){$('cerr').hidden=true;$('cp').value='';$('cdlg').showModal();return}
   await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}log('Avisos activados: la central te avisará en este aparato aunque la oficina esté cerrada.');renderAlerts()}
 window.unclickSync=pullSync;
+$('kcan').addEventListener('click',()=>$('kdlg').close());
+$('kcopy').addEventListener('click',async()=>{const b=$('kcopy');try{const r=await fetch('central/functions/oficina/index.ts',{cache:'no-store'});if(!r.ok)throw new Error(r.status);await navigator.clipboard.writeText(await r.text());b.textContent='Código copiado ✓'}catch(e){b.textContent='No se pudo copiar: ábrelo desde tu link de la oficina'}});
+$('kf').addEventListener('submit',async e=>{e.preventDefault();const u=$('kurl').value.trim().replace(/\/+$/,'');$('kerr').hidden=true;
+  if(!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/functions\/v1\/oficina$/.test(u)){$('kerr').textContent='La dirección debe verse así: https://xxxx.supabase.co/functions/v1/oficina';$('kerr').hidden=false;return}
+  const old=CENTRAL;CENTRAL=u;$('kok').disabled=true;
+  try{await central('hola');try{localStorage.setItem('unclick-central',u)}catch{};$('kdlg').close();log('Central conectada. Lo que apruebas ya se sincroniza entre tus aparatos. Toca «Activar avisos» en cada celular.');await pullSync();renderAlerts()}
+  catch(err){CENTRAL=old;let m=err.message||String(err);if(/Failed to fetch|NetworkError|Load failed/i.test(m))m='No respondió. Revisa que la función se llame «oficina», que esté desplegada y que apagaste «Enforce JWT verification».';$('kerr').textContent=m;$('kerr').hidden=false}
+  finally{$('kok').disabled=false}});
+
 $('ccan').addEventListener('click',()=>$('cdlg').close());
 $('cf').addEventListener('submit',async e=>{e.preventDefault();$('cok').disabled=true;$('cerr').hidden=true;
   try{const c2=window.supabase.createClient(MIA.url,MIA.key,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'unclick-central-tmp'}});
@@ -1354,7 +1378,7 @@ function buildAlerts(){
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
   return A}
 function renderAlerts(){const A=buildAlerts();
-  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
+  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${live&&sb&&!hasCentral()?'<button class="b" id="kcon" type="button">Conectar central (avisos y celular + laptop)</button>':''}${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
   notify(A)}
 async function notify(A){
   if(!('Notification' in window)||Notification.permission!=='granted'||(hasCentral()&&localStorage.getItem('unclick-push-on')))return;
@@ -1366,6 +1390,7 @@ async function notify(A){
 $('alr').addEventListener('click',async e=>{
   if(e.target.id==='nfy'&&hasCentral()){activarCentral().catch(err=>log('No se pudo activar los avisos: '+(err.message||err)));return}
   if(e.target.id==='nfy'){if(navigator.serviceWorker&&location.protocol==='https:')await navigator.serviceWorker.register('sw.js').catch(()=>{});const p=await Notification.requestPermission();log(p==='granted'?'Avisos activados en este aparato.':'No se activaron los avisos.');renderAlerts()}
+  if(e.target.id==='kcon'){$('kerr').hidden=true;$('kdlg').showModal();return}
   if(e.target.id==='rsum')openSummary()});
 if(navigator.serviceWorker&&location.protocol==='https:'&&'Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.register('sw.js').catch(()=>{});
 

@@ -17,6 +17,45 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const n = (x: unknown) => Number(x) || 0;
 
+
+// Se instala sola: crea tablas, permisos y la revisión cada 15 minutos la primera vez que se usa.
+const FUNC_URL = (Deno.env.get("SUPABASE_URL") || "") + "/functions/v1/oficina";
+const SCHEMA = `
+create table if not exists oficina_config (clave text primary key, valor text not null);
+create table if not exists oficina_estado (mia_user uuid not null, tienda uuid not null, clave text not null, valor jsonb not null, primary key (mia_user, tienda, clave));
+create table if not exists oficina_suscripciones (endpoint text primary key, mia_user uuid not null, tienda uuid not null, sub jsonb not null, dispositivo text, creado timestamptz default now());
+create table if not exists oficina_sesiones (mia_user uuid not null, tienda uuid not null, refresh text not null, ok boolean default true, error text, actualizado timestamptz default now(), primary key (mia_user, tienda));
+create table if not exists oficina_avisos (mia_user uuid not null, tienda uuid not null, clave text not null, dia date not null, creado timestamptz default now(), primary key (mia_user, tienda, clave, dia));
+alter table oficina_config enable row level security;
+alter table oficina_estado enable row level security;
+alter table oficina_suscripciones enable row level security;
+alter table oficina_sesiones enable row level security;
+alter table oficina_avisos enable row level security;
+revoke all on oficina_config, oficina_estado, oficina_suscripciones, oficina_sesiones, oficina_avisos from anon, authenticated;
+insert into oficina_config (clave, valor) values ('cron', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')) on conflict (clave) do nothing;
+`;
+const CRON = `
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
+select cron.schedule('oficina-revisar', '*/15 * * * *', $c$
+  select net.http_post(url := '${FUNC_URL}',
+    headers := jsonb_build_object('content-type', 'application/json', 'x-cron', (select valor from public.oficina_config where clave = 'cron')),
+    body := '{"accion":"revisar"}'::jsonb, timeout_milliseconds := 60000);
+$c$);
+select cron.schedule('oficina-limpiar', '17 9 * * *', $c$ delete from public.oficina_avisos where dia < current_date - 7 $c$);
+`;
+let ready: Promise<void> | null = null;
+function instalar() {
+  if (!ready) ready = (async () => {
+    const hecho = await sql`select to_regclass('public.oficina_config') as t`.then(r => r[0].t && sql`select valor from oficina_config where clave = 'instalado'`).catch(() => null);
+    if (hecho && hecho.length && hecho[0].valor === FUNC_URL) return;
+    await sql.unsafe(SCHEMA);
+    if (!Deno.env.get("OFICINA_SIN_CRON")) await sql.unsafe(CRON);
+    await setCfg("instalado", FUNC_URL);
+  })().catch(e => { ready = null; throw e; });
+  return ready;
+}
+
 async function cfg(k: string) { const r = await sql`select valor from oficina_config where clave = ${k}`; return r[0]?.valor as string | undefined; }
 async function setCfg(k: string, v: string) { await sql`insert into oficina_config (clave, valor) values (${k}, ${v}) on conflict (clave) do update set valor = excluded.valor`; }
 
@@ -116,6 +155,7 @@ async function revisar(row: any) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    await instalar();
     const b = await req.json().catch(() => ({}));
     // Revisión programada (la llama pg_cron con el código guardado en oficina_config)
     if (b.accion === "revisar") {

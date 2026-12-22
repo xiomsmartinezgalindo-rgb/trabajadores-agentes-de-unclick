@@ -29,7 +29,7 @@
 - La página se actualiza sola cada 10 minutos sin perder lo que aprobaste o descartaste ese día.
 - **Modo aprobación:** los agentes leen y proponen. Lo que apruebas se ejecuta y lo que no apruebas no. La oficina solo escribe en MIA para: enviar WhatsApp, confirmar o cancelar pedidos, pausar o reactivar el bot en un chat y registrar ingresos de stock; y en Meta, solo si lo conectas, para pausar campañas o cambiar su presupuesto.
 - **Pregúntale a Martín:** botón en el plan del gerente. Martín lee los reportes, el análisis, las alertas y las órdenes del día y responde lo que le preguntes, usando Claude con tu propia clave de la API de Claude (se guarda solo en tu navegador; cada pregunta cuesta unos centavos de dólar). No se le envían nombres ni teléfonos de clientes. No ejecuta nada: te dice qué botón usar.
-- Lo aprobado, descartado y las órdenes se guardan en cada aparato por separado (no se sincronizan entre celular y computadora).
+- **Central (opcional, en tu propio Supabase):** con «Conectar central» lo aprobado, descartado y las órdenes se ven igual en el celular y la laptop, y los avisos llegan aunque la oficina esté cerrada. Ver `central/README.md`. Sin central, todo se guarda en cada aparato por separado.
 - Los botones de abajo filtran por área.
 
 ## Cómo abrirla
