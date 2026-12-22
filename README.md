@@ -17,7 +17,18 @@
   - «Pausa el bot del 987654321» / «Reactiva el bot del …»: en ese chat de WhatsApp.
   - «Escribe al 987654321: texto»: envía el WhatsApp desde MIA.
   - Cualquier otra orden queda como tarea del agente; no cambia nada en tus sistemas.
-- **Modo aprobación:** los agentes leen y proponen. Lo que apruebas se ejecuta y lo que no apruebas no. La oficina solo escribe en MIA para: enviar WhatsApp, confirmar o cancelar pedidos, pausar o reactivar el bot en un chat y registrar ingresos de stock. Meta no se toca.
+- **Análisis** (últimos 14 días), con pestañas:
+  - **Campañas:** gasto, leads, pedidos, entregados, venta, CPA y ROAS de cada campaña, con la sugerencia de Diego (pausar, bajar o subir 20%).
+  - **Productos:** ganancia y margen por producto, antes de anuncios.
+  - **Asesoras:** ranking por pedidos asignados, % de confirmación, % de entrega y venta.
+  - **Reposición:** cuánto pedir al proveedor y hasta qué fecha, según lo que vendes por día y lo que tarda el proveedor.
+- **Conectar Meta:** con un token de un usuario del sistema de Meta (pegado solo en la página; queda guardado en ese navegador), Diego puede pausar campañas o cambiar su presupuesto diario, siempre mostrando antes el cambio exacto para que lo apruebes.
+- **Plantillas de WhatsApp:** al enviar un mensaje puedes elegir una plantilla aprobada de MIA, para clientes que no escribieron en las últimas 24 horas.
+- **Alertas** arriba del plan (ROAS bajo, stock para menos de 3 días, campañas que gastan sin pedidos, ingresos de stock que no llegaron) y **avisos en el celular** con «Activar avisos». Los avisos solo llegan mientras la app está abierta o en segundo plano reciente; no hay un servidor que los mande con la app cerrada.
+- **Resumen del día:** Martín arma un resumen (ayer, hoy, plan y alertas) que se abre solo la primera vez del día después de las 8 a. m., con botones para copiarlo o enviártelo por WhatsApp.
+- La página se actualiza sola cada 10 minutos sin perder lo que aprobaste o descartaste ese día.
+- **Modo aprobación:** los agentes leen y proponen. Lo que apruebas se ejecuta y lo que no apruebas no. La oficina solo escribe en MIA para: enviar WhatsApp, confirmar o cancelar pedidos, pausar o reactivar el bot en un chat y registrar ingresos de stock; y en Meta, solo si lo conectas, para pausar campañas o cambiar su presupuesto.
+- Lo aprobado, descartado y las órdenes se guardan en cada aparato por separado (no se sincronizan entre celular y computadora).
 - Los botones de abajo filtran por área.
 
 ## Cómo abrirla

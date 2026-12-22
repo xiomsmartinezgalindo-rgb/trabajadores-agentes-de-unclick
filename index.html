@@ -197,6 +197,28 @@ h1{letter-spacing:-.025em;font-weight:800}
 .tile{background:light-dark(#f6f7fb,#22252f)}
 .ana div,.task{background:light-dark(#f6f7fb,#22252f)}
 .cnt{border-radius:10px}
+.alr{margin:0 max(3vw,16px) 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alr:empty{display:none}
+.al{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px}
+.al i{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex:none}.al.hi i{background:#ef4444}
+.alr .b{min-height:34px;font-size:13px;padding:0 12px}
+.an{margin:0 max(3vw,16px) 16px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 10px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--soft);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.at{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.at th,.at td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.at th{font-size:12px;color:var(--soft);font-weight:600}
+.at th:first-child,.at td:first-child{text-align:left;white-space:normal;min-width:160px}
+.at .ok{color:#047857;font-weight:700}.at .bad{color:#b91c1c;font-weight:700}
+.vd{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:light-dark(#eef0f5,#2a2e39)}
+.vd.up{background:light-dark(#dcfce7,#14532d);color:light-dark(#166534,#bbf7d0)}.vd.dn{background:light-dark(#fee2e2,#7f1d1d);color:light-dark(#991b1b,#fecaca)}
+.at .b{min-height:30px;font-size:12px;padding:0 8px;border-radius:8px}
+.anote{font-size:13px;color:var(--soft);margin:8px 0 0}
+.steps{margin:8px 0 12px;padding-left:20px;font-size:14px}.steps li{margin:3px 0}
+.sel{width:100%;font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.rtx{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:55vh;overflow:auto}
+.lt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}.lt input{width:60px;min-height:32px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -212,6 +234,7 @@ h1{letter-spacing:-.025em;font-weight:800}
 <dialog id="sdlg"><form id="sf" method="dialog">
   <h2 id="sh">Enviar por WhatsApp</h2>
   <p class="empty" id="sto"></p>
+  <label for="stp" class="om" style="display:block;margin-bottom:4px">Enviar como</label><select id="stp" class="sel"><option value="">Mensaje de texto (el cliente escribió en las últimas 24 h)</option></select>
   <textarea id="stx" rows="6"></textarea>
   <p class="empty" style="font-size:13px">Sale desde tu número de WhatsApp en MIA y queda en el chat del cliente. Si el cliente no te escribió en las últimas 24 horas, WhatsApp solo acepta plantillas aprobadas y MIA te dirá que no salió.</p>
   <p id="serr" class="lerr" hidden></p>
@@ -227,6 +250,7 @@ h1{letter-spacing:-.025em;font-weight:800}
     <div class="row"><button class="b p" type="submit" id="lsub">Entrar</button><button class="b" type="button" id="lcan">Cancelar</button></div>
   </form>
 </dialog>
+<section class="alr" id="alr" aria-label="Alertas"></section>
 <section class="plan" id="plan" aria-label="Plan del gerente"></section>
 <section class="ord" aria-label="Dar una orden">
   <h2>Dar una orden</h2>
@@ -235,6 +259,15 @@ h1{letter-spacing:-.025em;font-weight:800}
   <p class="ex">Ejemplos: <button type="button" class="lk" data-ej>Rosa, hoy ingresan 50 unidades en la tarde</button> · <button type="button" class="lk" data-ej>Confirma el pedido #1043</button> · <button type="button" class="lk" data-ej>Pausa el bot del 987654321</button> · <button type="button" class="lk" data-ej>Escribe al 987654321: Hola, tu pedido sale hoy</button> · <button type="button" class="lk" data-ej>Escribe a los reprogramados</button></p>
   <ul id="ol" class="ol"></ul>
 </section>
+<dialog id="mdlg"><form id="mf">
+  <h2>Conectar tu cuenta de Meta</h2>
+  <p class="empty" style="font-size:14px">Con esto Diego puede pausar o activar campañas y cambiar presupuestos, <b>solo cuando tú lo apruebas</b>. El acceso queda guardado únicamente en este navegador, no en GitHub ni en MIA.</p>
+  <ol class="steps"><li>Entra a <b>business.facebook.com</b> → Configuración del negocio → <b>Usuarios del sistema</b>.</li><li>Crea uno (rol Administrador), asígnale tu <b>cuenta publicitaria</b> con control total.</li><li>Toca <b>Generar token</b>, elige tu app y marca <b>ads_management</b> y <b>ads_read</b>.</li><li>Copia el token y pégalo aquí.</li></ol>
+  <label for="mtk">Token de acceso de Meta</label><input id="mtk" type="password" autocomplete="off" required>
+  <p id="merr" class="lerr" hidden></p>
+  <div class="row"><button class="b p" type="submit" id="mok">Conectar</button><button class="b" type="button" id="mcan">Cancelar</button><button class="b" type="button" id="mout" hidden>Desconectar</button></div>
+</form></dialog>
+<dialog id="rdlg"><form method="dialog"><h2>Resumen del día</h2><pre id="rtx" class="rtx"></pre><div class="row"><button class="b p" type="button" id="rwa">Enviármelo por WhatsApp</button><button class="b" type="button" id="rcp">Copiar</button><button class="b" type="button" id="rcl">Cerrar</button></div></form></dialog>
 <dialog id="adlg"><form method="dialog">
   <h2 id="ah"></h2><div id="ab" class="empty"></div>
   <p id="aerr" class="lerr" hidden></p>
@@ -250,6 +283,11 @@ h1{letter-spacing:-.025em;font-weight:800}
   </div>
   <details><summary>Ver los datos en tabla</summary><div class="scroll"><table id="dtab"></table></div></details>
   <div class="tip" id="tip" hidden></div>
+</section>
+<section class="an" id="an" aria-label="Análisis">
+  <div class="dh"><div><h2>Análisis</h2><p id="ansub">Datos de ejemplo. Conéctate con MIA para ver los tuyos.</p></div><div class="dact"><button class="b" type="button" id="mbtn">Conectar Meta</button></div></div>
+  <div class="tabs" role="tablist" id="antabs"><button role="tab" data-an="camp" aria-selected="true">Campañas</button><button role="tab" data-an="prod">Productos</button><button role="tab" data-an="ase">Asesoras</button><button role="tab" data-an="rep">Reposición</button></div>
+  <div id="anbody"></div>
 </section>
 <main>
   <section class="stage">
@@ -462,7 +500,7 @@ function renderPlan(){
 }
 function reject(p){const key=p.id+'|'+p.t;st.rej=st.rej||[];if(st.rej.includes(key)||(st.asg||[]).includes(key))return;st.rej.push(key);const a=st.A.find(x=>x.id===p.id);log(`Descartaste: ${p.t}${a?` (${a.name})`:''}. No se ejecuta.`)}
 function unreject(p){const key=p.id+'|'+p.t;st.rej=(st.rej||[]).filter(k=>k!==key)}
-function execPlan(p){const x=nrm(p.t);let a=null;
+function execPlan(p){if(PLANACT[p.t]){metaAct(PLANACT[p.t]).then(renderAn);return}const x=nrm(p.t);let a=null;
   if(/escrib\w*.*calientes/.test(x))a=st.A.find(q=>q.id==='cie');else if(/escrib\w*.*(reprogram|no contest)/.test(x))a=st.A.find(q=>q.id==='ate');
   if(a&&a.rep?.list?.length){st.sel=a.id;st.tab='rep';render();openSend(a,null)}}
 function assign(p){
@@ -742,7 +780,7 @@ function calc(D){
   return OUT;
 }
 window.unclickCalc=calc;
-window.unclickTest=(m,l,inv)=>{if(m!==undefined){sb=m;live=l}if(inv){INV=inv;renderOrd()}return st};
+window.unclickTest=(m,l,inv,ext)=>{if(m!==undefined){sb=m;live=l}if(inv){INV=inv;renderOrd()}if(ext){EXT=ext;renderAll()}return st};
 
 async function fetchLive(t){
   const c=await client(),o=n(t.timezone_offset??-5)||-5;
@@ -786,7 +824,7 @@ async function refresh(){
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
   $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
-  setGer();st.asg=[];st.rej=[];renderOrd();
+  setGer();{const d=new Date().toDateString();if(st.day!==d){st.asg=[];st.rej=[];st.day=d}}renderOrd();fetchExt(t).then(renderAll).catch(e=>console.warn(e));
   $('bsub').textContent='Leyendo los últimos 11 días de WhatsApp en MIA…';
   fetchBot(t).then(R=>{renderBot(R,true);if(BOTDAYS)renderDash(BOTDAYS,R,true);$('bsub').textContent='Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.';setGer();renderPlan()}).catch(e=>{console.error(e);$('bsub').textContent='No se pudo leer el reporte del bot: '+(e.message||e)});
   log('Los agentes leyeron tus datos reales de MIA');render();renderPlan();
@@ -994,7 +1032,7 @@ let SQ=null;
 function pendingList(a){const L=a.rep.list||[],S=apSet(),R=lsSet('unclick-rechazados');return L.map((x,i)=>({x,i,key:a.id+'|'+(x.codigo||x.tel)})).filter(o=>o.x.tel&&!S.has(o.key)&&!R.has(o.key))}
 function openSend(a,i){
   const one=i!=null,L=a.rep.list||DEMO_LIST,items=one?[{x:L[i],i,key:a.id+'|'+(L[i].codigo||L[i].tel)}]:pendingList(a);
-  SQ={a,items};$('serr').hidden=true;$('sgo').disabled=false;
+  SQ={a,items};$('serr').hidden=true;$('sgo').disabled=false;fillTpl();
   if(!live||!sb){$('sh').textContent='Esto es un ejemplo';$('sto').textContent='Conéctate con MIA (en tu link de GitHub) para enviar de verdad. No se envió nada.';$('stx').value=one?items[0].x.msg:'';$('stx').hidden=!one;$('sgo').hidden=true;$('sdlg').showModal();return}
   $('sgo').hidden=false;
   if(one){$('sh').textContent='¿Envío este mensaje?';$('sto').textContent=`Para: ${items[0].x.nombre||'Cliente'} · ${items[0].x.tel}${items[0].x.codigo?' · pedido '+items[0].x.codigo:''}`;$('stx').hidden=false;$('stx').value=items[0].x.msg;$('sgo').textContent='Aprobar y enviar'}
@@ -1007,8 +1045,8 @@ $('sgo').addEventListener('click',async()=>{
   if(!SQ||!live||!sb)return;const {a,items}=SQ,tid=live.t.id,S=apSet(),one=items.length===1&&!$('stx').hidden;
   $('sgo').disabled=true;$('sgo').textContent='Enviando…';$('serr').hidden=true;let ok=0,err='';
   for(const o of items.slice(0,30)){
-    const texto=one?$('stx').value.trim():o.x.msg;if(!texto)continue;
-    const {error}=await sb.rpc('wa_enviar',{_tienda:tid,_telefono:o.x.telo||o.x.tel,_texto:texto,_pedido:o.x.pid||null});
+    const tpl=$('stp').value,texto=one?$('stx').value.trim():o.x.msg;if(!tpl&&!texto)continue;
+    const {error}=tpl?await sb.rpc('wa_enviar_plantilla',{_tienda:tid,_telefono:o.x.telo||o.x.tel,_plantilla:tpl,_pedido:o.x.pid||null}):await sb.rpc('wa_enviar',{_tienda:tid,_telefono:o.x.telo||o.x.tel,_texto:texto,_pedido:o.x.pid||null});
     if(error){err=`No se pudo enviar a ${o.x.nombre||o.x.tel}: ${error.message||error}`;break}
     S.add(o.key);ok++;log(`Enviado por WhatsApp a ${o.x.nombre||o.x.tel} (${a.name}).`);
   }
@@ -1122,13 +1160,154 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222084809';
+const APPV='20261222085548';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
     if(m&&m[1]!==APPV&&m[1]!=='__APPV__'){const k='unclick-upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1])}}}catch{}
 }
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,5*60e3);
+
+/* ================= Análisis, Meta, plantillas, alertas y resumen ================= */
+let EXT=null,ANTAB='camp';
+const dISO=(o,dd)=>{const t=new Date(Date.now()+o*36e5-dd*864e5);return t.toISOString().slice(0,10)};
+async function fetchExt(t){
+  const c=await client(),o=n(t.timezone_offset??-5)||-5,dia=dISO(o,0),d14=dISO(o,13),desde=new Date(Date.parse(d14+'T00:00:00Z')-o*36e5).toISOString();
+  const soft=async f=>{try{const {data,error}=await f();if(error)throw error;return data||[]}catch(e){console.warn(e);return[]}};
+  const [camp,mk,team,tpl,p14]=await Promise.all([
+    soft(()=>c.from('campanas').select('id, plataforma, externo_id, nombre, activa, estado').eq('tienda_id',t.id)),
+    soft(()=>c.rpc('marketing_campanas',{_tienda:t.id,_desde:d14,_hasta:dia})),
+    soft(()=>c.from('team_members').select('member_user_id, nombre, activo').eq('tienda_id',t.id)),
+    soft(()=>c.from('wa_plantillas').select('id, nombre, cuerpo, estado, categoria').eq('tienda_id',t.id).eq('estado','APPROVED').order('nombre')),
+    all(()=>c.from('pedidos').select('id, gestion, confirmado, estado_logistico, producto_nombre, cantidad, monto_cobrar, adelanto, costo_envio, costo_envio_no_entregado, costo_productos_total, costo_producto_snapshot, comision_logistica_snapshot, comision_pasarela_snapshot, otros_costos_snapshot, costo_empaques_snapshot, assigned_user_id').eq('tienda_id',t.id).gte('fecha_creacion',desde).order('fecha_creacion')).catch(e=>{console.warn(e);return[]})]);
+  const res=new Map((mk||[]).map(x=>[x.campana_id,x]));
+  EXT={real:true,camp:(camp||[]).map(cp=>({...cp,...Object.fromEntries(Object.entries(res.get(cp.id)||{}).map(([k,v])=>[k,k==='campana_id'?v:n(v)]))})),team,tpl,p14,inv:INV||[]};
+  return EXT;
+}
+function demoExt(){
+  const camp=[['CBOWSP Faja · Lima',612,1180,58,41,33,3920],['CBOWSP Corrector · Provincia',388,720,31,20,15,1790],['Tráfico web Rodillera',214,0,4,2,1,119],['Retargeting carrito',96,140,9,7,6,714]].map(([nombre,gasto,leads,pedidos,confirmados,entregados,venta],i)=>({id:'c'+i,externo_id:null,nombre,activa:true,estado:'activa',gasto,leads,pedidos,confirmados,entregados,venta}));
+  const P=[];const prods=[['Faja reductora',119,38,14],['Corrector de postura',89,25,12],['Rodillera deportiva',69,18,10]];
+  const ases=['u1','u2','u3'];let k=0;
+  prods.forEach(([nm,pr,cost,env])=>{for(let i=0;i<(nm==='Faja reductora'?60:nm==='Corrector de postura'?34:15);i++){const r=(k++*37)%100;const st=r<62?'entregado':r<74?'rechazado':r<88?'en_ruta':'cancelado';P.push({producto_nombre:nm,cantidad:1,monto_cobrar:pr,confirmado:r<88,gestion:r<88?'confirmado':'no_confirmo',estado_logistico:st,costo_productos_total:cost,costo_envio:env,costo_envio_no_entregado:st==='rechazado'?env:0,comision_logistica_snapshot:3,assigned_user_id:ases[k%3]})}});
+  return {real:false,camp,p14:P,team:[{member_user_id:'u1',nombre:'Andrea'},{member_user_id:'u2',nombre:'Milagros'},{member_user_id:'u3',nombre:'Karen'}],tpl:[],inv:[{nombre:'Faja reductora',disponible:42,stock:42,salidas_14d:84},{nombre:'Corrector de postura',disponible:30,stock:30,salidas_14d:35},{nombre:'Rodillera deportiva',disponible:4,stock:4,salidas_14d:20}]};
+}
+const X=()=>EXT||demoExt();
+const cls=(v,g)=>v==null?'':v>=g?'ok':'bad';
+const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',',');
+function campRows(){return X().camp.filter(c=>n(c.gasto)>0||c.activa).map(c=>{const roas=n(c.gasto)?n(c.venta)/n(c.gasto):null,cpa=n(c.pedidos)?n(c.gasto)/n(c.pedidos):null;
+  let v='Mantener',vc='';if(n(c.gasto)>=40&&!n(c.pedidos)){v='Pausar';vc='dn'}else if(roas!=null&&roas<GOAL.roas&&n(c.gasto)>=40){v='Bajar 20%';vc='dn'}else if(roas!=null&&roas>=GOAL.roas*1.3&&n(c.pedidos)>=5){v='Subir 20%';vc='up'}
+  return {...c,roas,cpa,v,vc}}).sort((a,b)=>n(b.gasto)-n(a.gasto))}
+function prodRows(){const M=new Map();for(const p of X().p14){if(p.gestion==='duplicado')continue;const k=p.producto_nombre||'Sin producto';const o=M.get(k)||M.set(k,{nombre:k,ped:0,conf:0,ent:0,dev:0,venta:0,costo:0}).get(k);o.ped++;if(p.confirmado)o.conf++;
+  if(p.estado_logistico==='entregado'){o.ent++;o.venta+=n(p.monto_cobrar)+n(p.adelanto);o.costo+=(n(p.costo_productos_total)||n(p.costo_producto_snapshot)*(n(p.cantidad)||1))+n(p.costo_envio)+n(p.comision_logistica_snapshot)+n(p.comision_pasarela_snapshot)+n(p.otros_costos_snapshot)+n(p.costo_empaques_snapshot)}
+  if(['rechazado','devuelto'].includes(p.estado_logistico)){o.dev++;o.costo+=n(p.costo_envio_no_entregado)}}
+  return [...M.values()].map(o=>({...o,gan:o.venta-o.costo,te:(o.ent+o.dev)?o.ent/(o.ent+o.dev):null})).sort((a,b)=>b.gan-a.gan)}
+function aseRows(){const T=new Map((X().team||[]).map(m=>[m.member_user_id,m.nombre]));const M=new Map();for(const p of X().p14){if(p.gestion==='duplicado')continue;const k=p.assigned_user_id||'';const o=M.get(k)||M.set(k,{nombre:k?T.get(k)||'Otra persona':'Sin asignar',asg:0,conf:0,ent:0,dev:0,venta:0}).get(k);o.asg++;if(p.confirmado)o.conf++;if(p.estado_logistico==='entregado'){o.ent++;o.venta+=n(p.monto_cobrar)+n(p.adelanto)}if(['rechazado','devuelto'].includes(p.estado_logistico))o.dev++}
+  return [...M.values()].map(o=>({...o,tc:o.asg?o.conf/o.asg:null,te:(o.ent+o.dev)?o.ent/(o.ent+o.dev):null})).sort((a,b)=>b.venta-a.venta)}
+const LEAD=()=>{try{return +localStorage.getItem('unclick-lead')||7}catch{return 7}};
+function repRows(){const L=LEAD(),cov=15;return (X().inv||[]).filter(x=>n(x.salidas_14d)>0).map(x=>{const rate=n(x.salidas_14d)/14,disp=n(x.disponible),dias=disp/rate,sug=Math.max(0,Math.ceil(rate*(L+cov)-disp)),cuando=Math.floor(dias-L);return {nombre:x.nombre,rate,disp,dias,sug,cuando}}).sort((a,b)=>a.cuando-b.cuando)}
+function renderAn(){
+  const x=X();$('ansub').textContent=x.real?'Tus datos de MIA de los últimos 14 días.':'Datos de ejemplo. Conéctate con MIA para ver los tuyos.';
+  $('mbtn').textContent=META.tok?'Meta conectado':'Conectar Meta';
+  document.querySelectorAll('#antabs [data-an]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.an===ANTAB)));
+  let h='';
+  if(ANTAB==='camp'){const R=campRows();h=`<div class="scroll"><table class="at"><thead><tr><th>Campaña</th><th>Gasto</th><th>Leads</th><th>Pedidos</th><th>Entregados</th><th>Venta</th><th>CPA</th><th>ROAS</th><th>Diego sugiere</th><th></th></tr></thead><tbody>${R.map((c,i)=>`<tr><td>${esc(c.nombre)}${c.activa===false?' <small class="om">(apagada)</small>':''}</td><td>${S0(c.gasto)}</td><td>${S0(c.leads).replace('S/ ','')}</td><td>${n(c.pedidos)}</td><td>${n(c.entregados)}</td><td>${S0(c.venta)}</td><td>${c.cpa==null?'—':S2(c.cpa)}</td><td class="${cls(c.roas,GOAL.roas)}">${f1(c.roas)}</td><td><span class="vd ${c.vc}">${c.v}</span></td><td>${c.v!=='Mantener'?`<button class="b ${c.vc?'p':''}" data-ma="${i}">${c.v==='Pausar'?'Pausar':c.v}</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="anote">Venta = pedidos entregados atribuidos por MIA a cada campaña. ROAS = venta ÷ gasto; verde desde ${GOAL.roas}. ${META.tok?'Los botones cambian la campaña en Meta después de que confirmes.':'Para que los botones cambien la campaña en Meta, toca «Conectar Meta».'}</p>`}
+  if(ANTAB==='prod'){const R=prodRows();h=`<div class="scroll"><table class="at"><thead><tr><th>Producto</th><th>Pedidos</th><th>Confirmados</th><th>Entregados</th><th>Devueltos</th><th>Tasa de entrega</th><th>Venta entregada</th><th>Costos</th><th>Ganancia antes de anuncios</th><th>Margen</th></tr></thead><tbody>${R.map(o=>`<tr><td>${esc(o.nombre)}</td><td>${o.ped}</td><td>${o.conf}</td><td>${o.ent}</td><td>${o.dev}</td><td class="${cls(o.te,.75)}">${o.te==null?'—':P1(o.ent,o.ent+o.dev)}</td><td>${S0(o.venta)}</td><td>${S0(o.costo)}</td><td class="${o.gan>=0?'ok':'bad'}">${S0(o.gan)}</td><td>${o.venta?P1(o.gan,o.venta):'—'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="anote">Últimos 14 días. Costos: producto, envío, comisiones y envíos de devueltos. A esta ganancia réstale lo que gastas en anuncios de cada producto (pestaña Campañas).</p>`}
+  if(ANTAB==='ase'){const R=aseRows();h=`<div class="scroll"><table class="at"><thead><tr><th>Asesora</th><th>Pedidos asignados</th><th>Confirmados</th><th>% confirmación</th><th>Entregados</th><th>% entrega</th><th>Venta entregada</th></tr></thead><tbody>${R.map((o,i)=>`<tr><td>${i===0&&o.venta?'🥇 ':i===1&&o.venta?'🥈 ':i===2&&o.venta?'🥉 ':''}${esc(o.nombre)}</td><td>${o.asg}</td><td>${o.conf}</td><td class="${cls(o.tc,.7)}">${o.tc==null?'—':P1(o.conf,o.asg)}</td><td>${o.ent}</td><td class="${cls(o.te,.75)}">${o.te==null?'—':P1(o.ent,o.ent+o.dev)}</td><td>${S0(o.venta)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="anote">Últimos 14 días, según la persona asignada a cada pedido en MIA. Verde: confirmación desde 70% y entrega desde 75%.</p>`}
+  if(ANTAB==='rep'){const R=repRows(),hoy=new Date();h=`<p class="lt"><label for="ltin">El proveedor tarda</label><input id="ltin" type="number" min="1" max="90" value="${LEAD()}"> días en entregar. Se calcula para tener 15 días de stock al llegar.</p><div class="scroll"><table class="at"><thead><tr><th>Producto</th><th>Disponible</th><th>Vendes por día</th><th>Te alcanza</th><th>Pedir al proveedor</th><th>Pedir antes del</th><th></th></tr></thead><tbody>${R.map((o,i)=>`<tr><td>${esc(o.nombre)}</td><td>${o.disp}</td><td>${f1(o.rate)}</td><td class="${o.dias<LEAD()?'bad':''}">${Math.floor(o.dias)} días</td><td><b>${o.sug?o.sug+' u':'—'}</b></td><td class="${o.cuando<=0?'bad':''}">${o.sug?(o.cuando<=0?'¡Hoy!':new Date(hoy.getTime()+o.cuando*864e5).toLocaleDateString('es-PE',{day:'numeric',month:'short'})):'—'}</td><td>${o.sug?`<button class="b" data-rp="${i}">Encargar a Rosa</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="anote">Calculado con lo que salió en los últimos 14 días. Cuando el pedido al proveedor esté en camino, dale la orden a Rosa («hoy ingresan …») para registrarlo al llegar.</p>`}
+  $('anbody').innerHTML=h;
+}
+$('antabs').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(b){ANTAB=b.dataset.an;renderAn()}});
+$('anbody').addEventListener('change',e=>{if(e.target.id==='ltin'){try{localStorage.setItem('unclick-lead',String(Math.max(1,+e.target.value||7)))}catch{};renderAn()}});
+$('anbody').addEventListener('click',async e=>{
+  const rp=e.target.closest('[data-rp]');if(rp){const o=repRows()[+rp.dataset.rp];const ord={id:Date.now().toString(36),txt:`Pedir ${o.sug} u de ${o.nombre} al proveedor`,estado:'propuesta',ts:Date.now(),ag:'inv',kind:'tarea'};ORD.unshift(ord);saveOrd();renderOrd();rp.textContent='En «Dar una orden»';rp.disabled=true;return}
+  const ma=e.target.closest('[data-ma]');if(ma){await metaAct(campRows()[+ma.dataset.ma]);renderAn()}
+});
+
+/* ---------- Meta (Graph API) con aprobación ---------- */
+const GV='https://graph.facebook.com/v21.0/';
+const META={get tok(){try{return localStorage.getItem('unclick-meta')||''}catch{return ''}},set tok(v){try{v?localStorage.setItem('unclick-meta',v):localStorage.removeItem('unclick-meta')}catch{}}};
+async function gget(path,f){const u=new URL(GV+path);u.searchParams.set('access_token',META.tok);if(f)u.searchParams.set('fields',f);const r=await fetch(u);const j=await r.json();if(j.error)throw new Error(j.error.message);return j}
+async function gpost(path,body){const fd=new URLSearchParams({...body,access_token:META.tok});const r=await fetch(GV+path,{method:'POST',body:fd});const j=await r.json();if(j.error)throw new Error(j.error.message);return j}
+$('mbtn').addEventListener('click',()=>{$('merr').hidden=true;$('mtk').value='';$('mout').hidden=!META.tok;$('mdlg').showModal()});
+$('mcan').addEventListener('click',()=>$('mdlg').close());
+$('mout').addEventListener('click',()=>{META.tok='';$('mdlg').close();log('Desconectaste Meta de este navegador.');renderAn()});
+$('mf').addEventListener('submit',async e=>{e.preventDefault();const t=$('mtk').value.trim();if(!t)return;$('mok').disabled=true;const old=META.tok;META.tok=t;
+  try{const me=await gget('me','name');$('mdlg').close();log(`Meta conectado (${me.name||'usuario del sistema'}). Diego ya puede proponer cambios.`);renderAn()}
+  catch(err){META.tok=old;$('merr').textContent='Meta no aceptó el token: '+err.message;$('merr').hidden=false}finally{$('mok').disabled=false}});
+async function metaAct(c){
+  if(!c)return;
+  if(!META.tok){$('mbtn').click();return}
+  if(!c.externo_id){await ask('Falta el ID de Meta',`MIA no tiene el ID de Meta de «${esc(c.nombre)}». Hazlo en Meta Ads Manager o vincula la campaña en MIA.`,'Entendido');$('adlg').close();return}
+  try{
+    const cur=await gget(c.externo_id,'name,status,effective_status,daily_budget,lifetime_budget');
+    if(c.v==='Pausar'){
+      if(!await ask('¿Pauso esta campaña en Meta?',`<b>${esc(cur.name)}</b><br>Gastó ${S0(c.gasto)} en 14 días y trajo ${n(c.pedidos)} pedidos.<br>Estado ahora: ${esc(cur.effective_status)}.`,'Aprobar y pausar'))return;
+      await gpost(c.externo_id,{status:'PAUSED'});$('adlg').close();log(`Diego pausó en Meta: ${cur.name}`);return}
+    if(!cur.daily_budget){await ask('No se puede cambiar aquí',`«${esc(cur.name)}» no tiene presupuesto diario a nivel campaña (puede estar en los conjuntos de anuncios o ser presupuesto total). Cámbialo en Ads Manager.`,'Entendido');$('adlg').close();return}
+    const f=c.v==='Subir 20%'?1.2:0.8,now=+cur.daily_budget,nw=Math.round(now*f);
+    if(!await ask(`¿${c.v==='Subir 20%'?'Subo':'Bajo'} el presupuesto en Meta?`,`<b>${esc(cur.name)}</b><br>Presupuesto diario: ${S2(now/100)} → <b>${S2(nw/100)}</b><br>ROAS 14 días: ${f1(c.roas)} · CPA ${c.cpa==null?'—':S2(c.cpa)}`,'Aprobar y cambiar'))return;
+    await gpost(c.externo_id,{daily_budget:String(nw)});$('adlg').close();log(`Diego cambió el presupuesto de ${cur.name}: ${S2(now/100)} → ${S2(nw/100)}`);
+  }catch(err){if($('adlg').open)aerr('Meta respondió: '+err.message);else await ask('Meta respondió con un error',esc(err.message),'Entendido').then(()=>$('adlg').close())}
+}
+
+/* ---------- Plantillas aprobadas ---------- */
+function fillTpl(){const T=X().tpl||[];$('stp').innerHTML=`<option value="">Mensaje de texto (el cliente escribió en las últimas 24 h)</option>`+T.map(t=>`<option value="${esc(t.nombre)}">Plantilla: ${esc(t.nombre)}</option>`).join('');$('stp').value='';$('stp').disabled=!T.length;$('stx').disabled=false}
+$('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre===$('stp').value);if(t){$('stx').value=t.cuerpo||'';$('stx').disabled=true}else{$('stx').disabled=false;if(SQ&&SQ.items.length===1)$('stx').value=SQ.items[0].x.msg}});
+
+/* ---------- Alertas ---------- */
+function buildAlerts(){
+  const A=[],h=new Date().getHours(),m=calc.meta;
+  if(m&&h>=15&&m.roasE!=null&&isFinite(m.roasE)&&m.roasE<GOAL.roas)A.push({k:'roas',hi:1,t:`ROAS de hoy en ${f1(m.roasE)}: debajo de ${GOAL.roas}`});
+  if(m&&h>=18&&m.hoy<m.meta)A.push({k:'meta',t:`Van ${m.hoy} de ${m.meta} pedidos del día`});
+  repRows().filter(o=>o.dias<3).slice(0,3).forEach(o=>A.push({k:'inv-'+o.nombre,hi:1,t:`${o.nombre}: stock para ${Math.floor(o.dias)} día(s)`}));
+  campRows().filter(c=>c.v==='Pausar').slice(0,2).forEach(c=>A.push({k:'camp-'+c.nombre,hi:1,t:`«${c.nombre}» gastó ${S0(c.gasto)} sin pedidos`}));
+  ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
+  return A}
+function renderAlerts(){const A=buildAlerts();
+  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${'Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':''}`;
+  notify(A)}
+async function notify(A){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  let seen;try{seen=new Set(JSON.parse(localStorage.getItem('unclick-avisados')||'[]'))}catch{seen=new Set()}
+  const day=new Date().toDateString(),nw=A.filter(a=>a.hi&&!seen.has(day+a.k));if(!nw.length)return;
+  nw.forEach(a=>seen.add(day+a.k));try{localStorage.setItem('unclick-avisados',JSON.stringify([...seen].slice(-200)))}catch{}
+  const reg=await navigator.serviceWorker?.getRegistration?.().catch(()=>null);const body=nw.map(a=>a.t).join('\n');
+  try{reg?await reg.showNotification('Oficina Unclick',{body,icon:'icon-192.png',tag:'unclick'}):new Notification('Oficina Unclick',{body,icon:'icon-192.png'})}catch(e){console.warn(e)}}
+$('alr').addEventListener('click',async e=>{
+  if(e.target.id==='nfy'){if(navigator.serviceWorker&&location.protocol==='https:')await navigator.serviceWorker.register('sw.js').catch(()=>{});const p=await Notification.requestPermission();log(p==='granted'?'Avisos activados en este aparato.':'No se activaron los avisos.');renderAlerts()}
+  if(e.target.id==='rsum')openSummary()});
+if(navigator.serviceWorker&&location.protocol==='https:'&&'Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Resumen del día (Martín) ---------- */
+function summaryText(){
+  const d=DD&&DD.length?DD[DD.length-2]:null,t=DD&&DD.length?DD[DD.length-1]:null,A=buildAlerts();
+  const L=[`*Oficina Unclick · ${new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}*`,''];
+  if(d)L.push(`Ayer: ${d.ped} pedidos (meta ${d.meta}), ${d.conf} confirmados, venta confirmada ${S0(d.venta)}, gasto Meta ${S0(d.gasto)}, ROAS ${f1(d.roas)}.`);
+  if(t)L.push(`Hoy va: ${t.ped} pedidos de ${t.meta}.`);
+  const best=campRows()[0];if(best)L.push(`Campaña con más gasto: ${best.nombre} · ROAS ${f1(best.roas)}.`);
+  const pr=prodRows()[0];if(pr)L.push(`Producto que más gana: ${pr.nombre} (${S0(pr.gan)} en 14 días antes de anuncios).`);
+  L.push('','*Plan de Martín para hoy*');(st.pri||[]).filter(p=>!(st.rej||[]).includes(p.id+'|'+p.t)).slice(0,5).forEach((p,i)=>L.push(`${i+1}. ${p.name}: ${p.t}`));
+  if(A.length){L.push('','*Alertas*');A.forEach(a=>L.push('• '+a.t))}
+  if(!EXT)L.push('','(Datos de ejemplo)');
+  return L.join('\n')}
+function openSummary(){$('rtx').textContent=summaryText();$('rdlg').showModal()}
+$('rcl').addEventListener('click',()=>$('rdlg').close());
+$('rcp').addEventListener('click',()=>navigator.clipboard.writeText($('rtx').textContent).then(()=>{$('rcp').textContent='Copiado'}));
+$('rwa').addEventListener('click',()=>window.open('https://wa.me/?text='+encodeURIComponent($('rtx').textContent),'_blank','noopener'));
+function morningBrief(){try{const k='unclick-resumen-'+new Date().toDateString();if(new Date().getHours()>=8&&!localStorage.getItem(k)&&EXT){localStorage.setItem(k,'1');openSummary()}}catch{}}
+
+/* ---------- Diego: sugerencias de campaña al plan ---------- */
+function campToDiego(){const d=st.A.find(a=>a.id==='tra');if(!d||!d.rep||!EXT)return;const R=campRows().filter(c=>c.v!=='Mantener').slice(0,3);
+  const t=R.map(c=>c.v==='Pausar'?`Pausar «${c.nombre}»: ${S0(c.gasto)} sin pedidos en 14 días`:`${c.v} el presupuesto de «${c.nombre}» (ROAS ${f1(c.roas)})`);
+  d.rep.ac=[...t,...d.rep.ac.filter(x=>!/^(Pausar «|Subir 20%|Bajar 20%)/.test(x))].slice(0,5);PLANACT=Object.fromEntries(t.map((x,i)=>[x,R[i]]))}
+let PLANACT={};
+function renderAll(){campToDiego();setGer();renderPlan();renderAn();renderAlerts();render();morningBrief()}
+renderAn();renderAlerts();
+setInterval(()=>{if(live&&sb&&!document.hidden)refresh().catch(e=>console.warn(e));else renderAlerts()},10*60e3);
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(e.target.closest('[data-showrej]')){st.showRej=!st.showRej;renderPlan();return}
