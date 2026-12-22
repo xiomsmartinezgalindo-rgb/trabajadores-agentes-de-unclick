@@ -161,13 +161,17 @@ figure svg{width:100%;min-width:0;display:block}
 .ml li p{margin:4px 0 0;font-size:15px;background:light-dark(#f6f2ea,#2b2e37);border-radius:10px;padding:8px 10px}
 .ml li small{color:var(--soft)}
 .ml li.sent b{text-decoration:line-through;color:var(--soft)}
-a.b{display:inline-flex;align-items:center;text-decoration:none}
+a.b{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 span.b{display:inline-flex;align-items:center;opacity:.5}
 .ck{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:44px}
 .ck input{width:20px;height:20px;min-height:0;flex:none}
 .dact{display:flex;flex-wrap:wrap;gap:8px}
 .b.sm{min-height:34px;padding:0 10px;font-size:13px;margin-left:8px;vertical-align:middle}
 .okp{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:#0f7a3d;border-radius:999px;padding:1px 8px;vertical-align:1px}
+#stx{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.rej{opacity:.55}.rej .pt,.ac.rej{text-decoration:line-through}
+.nop{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:#8a8f9c;border-radius:999px;padding:2px 9px;margin:0 6px;vertical-align:1px}
+.bb{display:inline-flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -178,8 +182,16 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
   </div>
   <div class="counts" id="counts"></div>
 </header>
-<p class="ro">Modo aprobación: los agentes solo leen tus datos. No cambian nada en MIA, Meta ni WhatsApp; todo lo que proponen espera tu OK.</p>
+<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que no apruebas, no. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
 <div class="conn" id="conn"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
+<dialog id="sdlg"><form id="sf" method="dialog">
+  <h2 id="sh">Enviar por WhatsApp</h2>
+  <p class="empty" id="sto"></p>
+  <textarea id="stx" rows="6"></textarea>
+  <p class="empty" style="font-size:13px">Sale desde tu número de WhatsApp en MIA y queda en el chat del cliente. Si el cliente no te escribió en las últimas 24 horas, WhatsApp solo acepta plantillas aprobadas y MIA te dirá que no salió.</p>
+  <p id="serr" class="lerr" hidden></p>
+  <div class="row"><button class="b p" type="button" id="sgo">Enviar</button><button class="b" type="button" id="scan">No enviar</button></div>
+</form></dialog>
 <dialog id="dlg">
   <form id="lf">
     <h2>Entrar con tu cuenta de MIA</h2>
@@ -405,12 +417,14 @@ function renderPlan(){
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
   $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#ff5a36">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div></div>
-  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key);return `<li><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span><button class="b ${done?'':'p'}" data-asg="${i}" ${done?'disabled':''}>${done?'Aprobada':'Aprobar'}</button></li>`}).join('')}</ol>
-  ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button><span class="pn">Al aprobar, la tarea pasa a la cola del agente. Nada se ejecuta en tus sistemas.</span></div>`:''}`;
+  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b" data-unrej="${i}">Deshacer</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">No aprobar</button></span>`}</li>`}).join('')}</ol>
+  ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button><span class="pn">Aprobar pasa la tarea al agente. No aprobar la descarta y no se ejecuta nada. Estas tareas (presupuestos de Meta, ajustes del bot) las haces tú o tu equipo: MIA no tiene cómo cambiarlas sola.</span></div>`:''}`;
 }
+function reject(p){const key=p.id+'|'+p.t;st.rej=st.rej||[];if(st.rej.includes(key)||(st.asg||[]).includes(key))return;st.rej.push(key);const a=st.A.find(x=>x.id===p.id);log(`No aprobaste: ${p.t}${a?` (${a.name})`:''}. No se ejecuta.`)}
+function unreject(p){const key=p.id+'|'+p.t;st.rej=(st.rej||[]).filter(k=>k!==key)}
 function assign(p){
   const a=st.A.find(x=>x.id===p.id),key=p.id+'|'+p.t;st.asg=st.asg||[];
-  if(!a||st.asg.includes(key))return;
+  if(!a||st.asg.includes(key)||(st.rej||[]).includes(key))return;
   st.asg.push(key);a.queue.push(p.t);log(`Aprobaste la propuesta de Martín para ${a.name}: ${p.t}`);if(!a.task)next(a);
 }
 function mk([id,name,role,room,s,shirt,skin,hair,task,queue,done,rep]){return {id,name,role,room,s,shirt,skin,hair,task,queue,done,rep,pos:home({room,s}),path:[],dest:'home',mu:0}}
@@ -431,7 +445,7 @@ function boot(d){
   requestAnimationFrame(loop);
   autoLive();
 }
-window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab,asg:st.asg||[]}));
+window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab,asg:st.asg||[],rej:st.rej||[]}));
 
 let last=0,meetAt=Date.now()+9000;
 function loop(t){
@@ -503,7 +517,7 @@ function render(){
   const s=status(a),c=SC[s][1];
   $('info').innerHTML=`<button class="back" data-act="back">← Todo el equipo</button>
   <div class="who"><span class="av" style="background:${a.shirt}">${esc(a.name[0])}</span><div><h2>${esc(a.name)}</h2><p>${esc(a.role)} · ${esc(RM[a.room].n)}</p></div></div>
-  <p class="empty" style="font-size:13px;margin:8px 0 0">Solo lectura: ${esc(a.name)} no puede cambiar nada en tus sistemas sin tu aprobación.</p>
+  <p class="empty" style="font-size:13px;margin:8px 0 0">${esc(a.name)} no cambia nada sin tu aprobación. Lo que marques con «No aprobar» no se ejecuta.</p>
   <div style="margin-top:10px"><span class="pill" style="--c:${c}"><span class="dot" style="background:${c}"></span>${SC[s][0]}</span></div>
   <div class="tabs" role="tablist"><button role="tab" data-act="tab" data-t="rep" aria-selected="${st.tab==='rep'}">Reporte del día</button><button role="tab" data-act="tab" data-t="tar" aria-selected="${st.tab==='tar'}">Tareas</button></div>
   ${st.tab==='rep'?report(a):`${a.task?`<div class="task" style="--c:${c}"><p>${esc(a.task.t)}</p><div class="prog"><i style="width:${Math.round(a.task.p)}%"></i></div>
@@ -517,11 +531,13 @@ function today(){return new Date().toLocaleDateString('es-PE',{weekday:'long',da
 function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p.res)}</p>
   <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
   <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
-  <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),can=!skip(x)&&a.id!=='ger';return `<li class="ac">${esc(x)}${can?`<button class="b sm ${ok?'':'p'}" data-act="apa" data-i="${i}" ${ok?'disabled':''}>${ok?'Aprobada':'Aprobar'}</button>`:''}</li>`}).join('')}</ul>
+  <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),no=(st.rej||[]).includes(key),can=!skip(x)&&a.id!=='ger';return `<li class="ac ${no?'rej':''}">${esc(x)}${!can?'':ok?'<button class="b sm" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b sm" data-act="unr" data-i="${i}">Deshacer</button>`:`<button class="b sm p" data-act="apa" data-i="${i}">Aprobar</button><button class="b sm" data-act="rja" data-i="${i}">No aprobar</button>`}</li>`}).join('')}</ul>
   ${(()=>{const L=p.list||(a.id==='ate'&&!live?DEMO_LIST:null);if(!L)return '';const done=sentSet();
-    return `<h3>Mensajes listos para que los envíes (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">${esc(a.name)} no envía nada. Al aprobar, el mensaje se copia y se abre el chat del cliente en MIA para que lo pegues y lo envíes tú.</p>${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),ap=apSet().has(key),url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok?'sent':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${ap?' <span class="okp">Aprobado</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${ap?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Abrir chat en MIA</a>`:''):(url?`<a class="b p" data-act="apr" data-i="${i}" data-k="${esc(key)}" href="${url}" target="_blank" rel="noreferrer">Aprobar</a>`:`<button class="b p" data-act="apr" data-i="${i}" data-k="${esc(key)}">Aprobar (ejemplo)</button>`)}<button class="b" data-act="cpy" data-i="${i}">Copiar mensaje</button><label class="ck"><input type="checkbox" data-act="snt" data-k="${esc(key)}" ${ok?'checked':''}> Ya le escribí</label></div></li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
+    return `<h3>Mensajes listos para WhatsApp (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">«Aprobar y enviar» te muestra el mensaje para que lo revises y, cuando confirmas, sale por WhatsApp desde tu número de MIA. «No aprobar» lo descarta y no se envía.</p>${L.filter(x=>x.tel).length>1?`<div class="row" style="margin:0 0 6px"><button class="b" data-act="sall">Aprobar y enviar todos los pendientes</button></div>`:''}${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),sent=apSet().has(key),no=lsSet('unclick-rechazados').has(key),url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok||sent?'sent':''} ${no?'rej':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${sent?' <span class="okp">Enviado</span>':''}${no?' <span class="nop">No aprobado · no se envía</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${sent?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Ver chat en MIA</a>`:''):no?`<button class="b" data-act="unm" data-k="${esc(key)}">Deshacer</button>`:`<button class="b p" data-act="apr" data-i="${i}">Aprobar y enviar</button><button class="b" data-act="rjm" data-i="${i}" data-k="${esc(key)}">No aprobar</button><button class="b" data-act="cpy" data-i="${i}">Copiar</button>`}</li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
   <p class="empty" style="margin-top:12px;font-size:13px">Reporte de ejemplo · ${today()}</p></div>`}
-function apSet(){try{return new Set(JSON.parse(localStorage.getItem('unclick-aprobados')||'[]'))}catch{return new Set()}}
+function lsSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch{return new Set()}}
+function lsSave(k,S){try{localStorage.setItem(k,JSON.stringify([...S].slice(-500)))}catch{}}
+function apSet(){return lsSet('unclick-enviados-wa')}
 function sentSet(){try{return new Set(JSON.parse(localStorage.getItem('unclick-enviados')||'[]'))}catch{return new Set()}}
 function select(id){st.sel=id;render();}
 
@@ -535,7 +551,12 @@ $('info').addEventListener('click',e=>{
   if(act==='back'){st.sel=null}
   else if(act==='tab'){st.tab=b.dataset.t}
   else if(act==='apa'){assign({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
-  else if(act==='apr'){const S=apSet();S.add(b.dataset.k);try{localStorage.setItem('unclick-aprobados',JSON.stringify([...S].slice(-500)))}catch{};const L=a.rep.list||DEMO_LIST,x=L[+b.dataset.i];log(`Aprobaste el mensaje para ${x.nombre||x.tel}`);navigator.clipboard?.writeText(x.msg).catch(()=>{});setTimeout(render,50);return}
+  else if(act==='rja'){reject({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
+  else if(act==='unr'){unreject({id:a.id,t:a.rep.ac[+b.dataset.i]});renderPlan()}
+  else if(act==='rjm'){const S=lsSet('unclick-rechazados');S.add(b.dataset.k);lsSave('unclick-rechazados',S);const x=(a.rep.list||DEMO_LIST)[+b.dataset.i];log(`No aprobaste el mensaje para ${x.nombre||x.tel}. No se envía.`)}
+  else if(act==='unm'){const S=lsSet('unclick-rechazados');S.delete(b.dataset.k);lsSave('unclick-rechazados',S)}
+  else if(act==='sall'){openSend(a,null);return}
+  else if(act==='apr'){e.preventDefault?.();openSend(a,+b.dataset.i);return}
   else if(act==='cpy'){const L=a.rep.list||DEMO_LIST,x=L[+b.dataset.i];navigator.clipboard.writeText(x.msg).then(()=>{b.textContent='Copiado'},()=>{b.textContent='No se pudo copiar'});return}
   else if(act==='snt'){const S=sentSet();b.checked?S.add(b.dataset.k):S.delete(b.dataset.k);try{localStorage.setItem('unclick-enviados',JSON.stringify([...S].slice(-500)))}catch{};return}
   else if(act==='ok'){log(`Aprobaste: ${a.task.t}`);finish(a)}
@@ -620,7 +641,7 @@ function calc(D){
   const motivo=Object.entries(motivos).sort((a,b)=>b[1]-a[1])[0];
   const confBot=conf.filter(p=>p.metodo_confirmacion&&p.metodo_confirmacion!=='whatsapp'&&/bot|auto/i.test(p.metodo_confirmacion)).length;
   const RP=D.RP||[];
-  const listRP=RP.map(p=>{const x={nombre:[p.nombre_cliente].filter(Boolean).join(' '),codigo:p.codigo,fecha:p.fecha_entrega?String(p.fecha_entrega).slice(0,10):null};return {...x,tel:String(p.telefono||'').replace(/\D/g,''),estado:ESTN[p.estado_logistico],det:p.distrito||'',msg:msgFor(p.estado_logistico,x,D.tienda)}});
+  const listRP=RP.map(p=>{const x={nombre:[p.nombre_cliente].filter(Boolean).join(' '),codigo:p.codigo,fecha:p.fecha_entrega?String(p.fecha_entrega).slice(0,10):null};return {...x,pid:p.id,telo:p.telefono,tel:String(p.telefono||'').replace(/\D/g,''),estado:ESTN[p.estado_logistico],det:p.distrito||'',msg:msgFor(p.estado_logistico,x,D.tienda)}});
   const L=(a)=>a.filter(Boolean);
   const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
   calc.meta={meta,roasE,hoy:cre.length};
@@ -673,10 +694,11 @@ function calc(D){
   };
   delete OUT._ate;
   OUT.ate.list=listRP;
-  OUT.cie.list=calientes.map(w=>{const x={nombre:w.nombre||'',codigo:null};return {...x,tel:String(w.telefono||'').replace(/\D/g,''),estado:ESTN.caliente,det:'',msg:msgFor('caliente',x,D.tienda)}});
+  OUT.cie.list=calientes.map(w=>{const x={nombre:w.nombre||'',codigo:null};return {...x,pid:w.pedido_id||null,telo:w.telefono,tel:String(w.telefono||'').replace(/\D/g,''),estado:ESTN.caliente,det:'',msg:msgFor('caliente',x,D.tienda)}});
   return OUT;
 }
 window.unclickCalc=calc;
+window.unclickTest=(m,l)=>{sb=m;live=l;return st};
 
 async function fetchLive(t){
   const c=await client(),o=n(t.timezone_offset??-5)||-5;
@@ -719,7 +741,7 @@ async function refresh(){
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
   $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
-  setGer();st.asg=[];
+  setGer();st.asg=[];st.rej=[];
   $('bsub').textContent='Leyendo los últimos 11 días de WhatsApp en MIA…';
   fetchBot(t).then(R=>{renderBot(R,true);if(BOTDAYS)renderDash(BOTDAYS,R,true);$('bsub').textContent='Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.';setGer();renderPlan()}).catch(e=>{console.error(e);$('bsub').textContent='No se pudo leer el reporte del bot: '+(e.message||e)});
   log('Los agentes leyeron tus datos reales de MIA');render();renderPlan();
@@ -921,8 +943,39 @@ async function excel(){
   }catch(e){console.error(e);xmsg('No se pudo crear el Excel: '+(e.message||e))}
 }
 document.querySelectorAll('.xl').forEach(b=>b.addEventListener('click',excel));
+
+/* ---------- Enviar WhatsApp aprobados (vía MIA) ---------- */
+let SQ=null;
+function pendingList(a){const L=a.rep.list||[],S=apSet(),R=lsSet('unclick-rechazados');return L.map((x,i)=>({x,i,key:a.id+'|'+(x.codigo||x.tel)})).filter(o=>o.x.tel&&!S.has(o.key)&&!R.has(o.key))}
+function openSend(a,i){
+  const one=i!=null,L=a.rep.list||DEMO_LIST,items=one?[{x:L[i],i,key:a.id+'|'+(L[i].codigo||L[i].tel)}]:pendingList(a);
+  SQ={a,items};$('serr').hidden=true;$('sgo').disabled=false;
+  if(!live||!sb){$('sh').textContent='Esto es un ejemplo';$('sto').textContent='Conéctate con MIA (en tu link de GitHub) para enviar de verdad. No se envió nada.';$('stx').value=one?items[0].x.msg:'';$('stx').hidden=!one;$('sgo').hidden=true;$('sdlg').showModal();return}
+  $('sgo').hidden=false;
+  if(one){$('sh').textContent='¿Envío este mensaje?';$('sto').textContent=`Para: ${items[0].x.nombre||'Cliente'} · ${items[0].x.tel}${items[0].x.codigo?' · pedido '+items[0].x.codigo:''}`;$('stx').hidden=false;$('stx').value=items[0].x.msg;$('sgo').textContent='Aprobar y enviar'}
+  else{const n=Math.min(items.length,30);$('sh').textContent=`¿Envío ${n} mensaje${n===1?'':'s'}?`;$('sto').textContent=items.slice(0,30).map(o=>o.x.nombre||o.x.tel).join(', ')+(items.length>30?` (los otros ${items.length-30} quedan para después)`:'')+'. Cada uno recibe su mensaje tal como lo ves en la lista.';$('stx').hidden=true;$('sgo').textContent=`Aprobar y enviar ${n}`;if(!n){$('sto').textContent='No hay mensajes pendientes.';$('sgo').hidden=true}}
+  $('sdlg').showModal();
+}
+async function flushWA(tid){const {data,error}=await sb.functions.invoke('whatsapp-enviar',{body:{tienda_id:tid}});if(error)return 'MIA guardó el mensaje pero no pudo contactar a WhatsApp; lo reintentará sola en unos minutos.';if(data?.error)return data.error;if(data?.fallidos)return `${data.fallidos} mensaje(s) no salieron. Mira el detalle en el chat de MIA (si pasaron más de 24 h desde que el cliente escribió, hace falta una plantilla).`;return null}
+$('scan').addEventListener('click',()=>{$('sdlg').close();if(SQ)log('Cerraste sin enviar. No salió ningún mensaje.');SQ=null});
+$('sgo').addEventListener('click',async()=>{
+  if(!SQ||!live||!sb)return;const {a,items}=SQ,tid=live.t.id,S=apSet(),one=items.length===1&&!$('stx').hidden;
+  $('sgo').disabled=true;$('sgo').textContent='Enviando…';$('serr').hidden=true;let ok=0,err='';
+  for(const o of items.slice(0,30)){
+    const texto=one?$('stx').value.trim():o.x.msg;if(!texto)continue;
+    const {error}=await sb.rpc('wa_enviar',{_tienda:tid,_telefono:o.x.telo||o.x.tel,_texto:texto,_pedido:o.x.pid||null});
+    if(error){err=`No se pudo enviar a ${o.x.nombre||o.x.tel}: ${error.message||error}`;break}
+    S.add(o.key);ok++;log(`Enviado por WhatsApp a ${o.x.nombre||o.x.tel} (${a.name}).`);
+  }
+  lsSave('unclick-enviados-wa',S);
+  const f=ok?await flushWA(tid):null;
+  if(err||f){$('serr').textContent=[ok?`${ok} en cola.`:'',err,f].filter(Boolean).join(' ');$('serr').hidden=false;$('sgo').textContent='Listo';render();return}
+  $('sdlg').close();SQ=null;render();
+});
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const rj=e.target.closest('[data-rej]');if(rj){reject(st.pri[+rj.dataset.rej]);renderPlan();render();return}
+  const ur=e.target.closest('[data-unrej]');if(ur){unreject(st.pri[+ur.dataset.unrej]);renderPlan();render();return}
   const b=e.target.closest('[data-asg]');if(!b)return;
   if(b.dataset.asg==='all')(st.pri||[]).forEach(assign);else assign(st.pri[+b.dataset.asg]);
   renderPlan();render();

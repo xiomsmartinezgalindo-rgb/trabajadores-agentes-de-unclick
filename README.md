@@ -10,8 +10,8 @@
 - **Dashboard** con datos reales: pedidos del día frente a la meta, confirmados, venta confirmada, gasto en Meta, ROAS y cierre del bot, con gráficos de los últimos 11 días. Las pantallas de la pared de la oficina muestran esas mismas cifras.
 - **Reporte diario del bot** con el mismo formato que la hoja de Google Sheets (leads, respuesta, interesados, pedidos, ventas, gasto CBOWSP, CPA, ROAS) y el análisis del gerente. Se puede copiar y pegar en Google Sheets.
 - **Descargar Excel:** baja el dashboard, el reporte del bot, el análisis, los reportes de los agentes y los mensajes listos en un archivo .xlsx.
-- **Mensajes listos:** Lucía prepara un mensaje para cada cliente reprogramado o que no contestó, y Renata uno para cada cliente caliente sin pedido. Cada uno trae un botón que abre el chat en MIA; el mensaje lo envías tú.
-- **Modo aprobación:** los agentes solo leen. Lo que el gerente propone pasa a un agente solo cuando lo apruebas, y nada se ejecuta en MIA, Meta ni WhatsApp.
+- **Mensajes listos:** Lucía prepara un mensaje para cada cliente reprogramado o que no contestó, y Renata uno para cada cliente caliente sin pedido. «Aprobar y enviar» muestra el mensaje para revisarlo y, al confirmar, lo envía por WhatsApp desde el número de la tienda en MIA (igual que el chat de MIA). «No aprobar» lo descarta y no se envía.
+- **Modo aprobación:** los agentes leen y proponen. Lo que apruebas se ejecuta y lo que no apruebas no. Lo único que la oficina ejecuta en tus sistemas es el envío de los WhatsApp aprobados; no toca pedidos, inventario ni Meta.
 - Los botones de abajo filtran por área.
 
 ## Cómo abrirla
