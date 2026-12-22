@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b2f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unclick">
 <title>Oficina Unclick</title>
 <meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, gerencia, cierre por WhatsApp, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,6 +147,15 @@ figure svg{width:100%;min-width:0;display:block}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;line-height:1.4;z-index:5;max-width:220px}
 .dash details{margin-top:12px}.dash summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
 #dtab{border-collapse:collapse;min-width:640px;width:100%;font-size:14px}#dtab th,#dtab td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}#dtab th:first-child,#dtab td:first-child{text-align:left}
+.swipe{display:none;margin:0 4px 8px;color:#cfd3dc;font-size:14px;font-weight:700}
+@media(max-width:700px){
+  svg#svg{min-width:680px}
+  .bar{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+  .bar .chip{flex:none}
+  .swipe{display:block}
+  .counts .cnt{padding:4px 12px}.counts .cnt b{font-size:17px}
+  .plan p{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -176,7 +192,7 @@ figure svg{width:100%;min-width:0;display:block}
 </section>
 <main>
   <section class="stage">
-    <div class="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
+    <p class="swipe" id="swipe">Desliza a los lados para ver toda la oficina →</p><div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
     <div class="bar" id="chips"></div>
     <div class="note" id="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
   </section>
@@ -852,6 +868,7 @@ $('plan').addEventListener('click',e=>{
   if(b.dataset.asg==='all')(st.pri||[]).forEach(assign);else assign(st.pri[+b.dataset.asg]);
   renderPlan();render();
 });
+$('scene').addEventListener('scroll',()=>{$('swipe').style.visibility='hidden'},{once:true});
 const h=window.claude?.hot;
 h?.ready?h.ready(boot):boot(h?.data??null);
 }

@@ -14,6 +14,9 @@
 
 ## Cómo abrirla
 
+**En el celular:** abre https://xiomsmartinezgalindo-rgb.github.io/trabajadores-agentes-de-unclick/ y agrégala a la pantalla de inicio (iPhone: Safari → Compartir → Agregar a inicio. Android: Chrome → menú ⋮ → Instalar app). Se abre como una app con su ícono.
+
+
 Es un solo archivo, `index.html`, sin dependencias ni compilación. Ábrelo en el navegador.
 
 ## Metas
