@@ -1215,7 +1215,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222164209';
+const APPV='20261222173853';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1378,7 +1378,7 @@ function buildAlerts(){
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
   return A}
 function renderAlerts(){const A=buildAlerts();
-  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${live&&sb&&!hasCentral()?'<button class="b" id="kcon" type="button">Conectar central (avisos y celular + laptop)</button>':''}${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
+  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${!hasCentral()&&!inArtifact()?'<button class="b p" id="kcon" type="button">Conectar central (avisos y celular + laptop)</button>':''}${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
   notify(A)}
 async function notify(A){
   if(!('Notification' in window)||Notification.permission!=='granted'||(hasCentral()&&localStorage.getItem('unclick-push-on')))return;
@@ -1390,7 +1390,7 @@ async function notify(A){
 $('alr').addEventListener('click',async e=>{
   if(e.target.id==='nfy'&&hasCentral()){activarCentral().catch(err=>log('No se pudo activar los avisos: '+(err.message||err)));return}
   if(e.target.id==='nfy'){if(navigator.serviceWorker&&location.protocol==='https:')await navigator.serviceWorker.register('sw.js').catch(()=>{});const p=await Notification.requestPermission();log(p==='granted'?'Avisos activados en este aparato.':'No se activaron los avisos.');renderAlerts()}
-  if(e.target.id==='kcon'){$('kerr').hidden=true;$('kdlg').showModal();return}
+  if(e.target.id==='kcon'){if(!(live&&sb)){log('Primero toca «Conectar con MIA» e inicia sesión; después vuelve a tocar «Conectar central».');const d=$('dlg');if(d&&!d.open)d.showModal();return}$('kerr').hidden=true;$('kdlg').showModal();return}
   if(e.target.id==='rsum')openSummary()});
 if(navigator.serviceWorker&&location.protocol==='https:'&&'Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
