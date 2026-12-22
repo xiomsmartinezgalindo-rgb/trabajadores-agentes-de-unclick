@@ -28,6 +28,7 @@
 - **Resumen del día:** Martín arma un resumen (ayer, hoy, plan y alertas) que se abre solo la primera vez del día después de las 8 a. m., con botones para copiarlo o enviártelo por WhatsApp.
 - La página se actualiza sola cada 10 minutos sin perder lo que aprobaste o descartaste ese día.
 - **Modo aprobación:** los agentes leen y proponen. Lo que apruebas se ejecuta y lo que no apruebas no. La oficina solo escribe en MIA para: enviar WhatsApp, confirmar o cancelar pedidos, pausar o reactivar el bot en un chat y registrar ingresos de stock; y en Meta, solo si lo conectas, para pausar campañas o cambiar su presupuesto.
+- **Pregúntale a Martín:** botón en el plan del gerente. Martín lee los reportes, el análisis, las alertas y las órdenes del día y responde lo que le preguntes, usando Claude con tu propia clave de la API de Claude (se guarda solo en tu navegador; cada pregunta cuesta unos centavos de dólar). No se le envían nombres ni teléfonos de clientes. No ejecuta nada: te dice qué botón usar.
 - Lo aprobado, descartado y las órdenes se guardan en cada aparato por separado (no se sincronizan entre celular y computadora).
 - Los botones de abajo filtran por área.
 
@@ -42,7 +43,7 @@ Es un solo archivo, `index.html`, sin dependencias ni compilación. Ábrelo en e
 
 Definidas en `GOAL` dentro de `index.html`:
 
-- **Pedidos:** mínimo 20 al día, y cada día 10% más que los pedidos creados ayer.
+- **Pedidos programados:** mínimo 20 al día, y cada día 10% más que los programados ayer. Se cuentan igual que en MIA: pedidos confirmados que pasaron a «Programado» o ya salieron a ruta (sin cancelados, rechazados, devueltos ni duplicados), en el día de su fecha de programación.
 - **ROAS:** 3 o más. Se mide como ROAS estimado: valor de los pedidos creados hoy (sin cancelados ni duplicados) × tasa de entrega ÷ gasto en Meta de hoy.
 
 La Supervisora de ventas y el Trafficker reportan el avance y recomiendan subir o bajar presupuesto según el ROAS.

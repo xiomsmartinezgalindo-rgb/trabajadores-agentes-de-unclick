@@ -219,6 +219,15 @@ h1{letter-spacing:-.025em;font-weight:800}
 .sel{width:100%;font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
 .rtx{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:55vh;overflow:auto}
 .lt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}.lt input{width:60px;min-height:32px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+.qd{width:min(720px,96vw);max-height:92vh;padding:0}.qbox{display:flex;flex-direction:column;gap:10px;padding:16px;max-height:90vh}
+.qh{display:flex;gap:10px;align-items:flex-start}.qh>div{flex:1}.qh h2{margin:0;font-size:18px}.qh p{margin:2px 0 0}
+.qlog{overflow:auto;flex:1;min-height:120px;display:flex;flex-direction:column;gap:8px}
+.qm{padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.45;white-space:pre-wrap;max-width:92%}
+.qm.u{align-self:flex-end;background:var(--acc);color:#fff}.qm.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.qm.e{border-color:#ef4444;color:light-dark(#b91c1c,#fecaca)}
+.qex{display:flex;flex-wrap:wrap;gap:6px}.qex .b{min-height:32px;font-size:13px}
+.qf{display:flex;gap:8px;align-items:flex-end}.qf textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -267,6 +276,20 @@ h1{letter-spacing:-.025em;font-weight:800}
   <p id="merr" class="lerr" hidden></p>
   <div class="row"><button class="b p" type="submit" id="mok">Conectar</button><button class="b" type="button" id="mcan">Cancelar</button><button class="b" type="button" id="mout" hidden>Desconectar</button></div>
 </form></dialog>
+<dialog id="qdlg" class="qd"><div class="qbox">
+  <div class="qh"><span class="av" style="background:#4f46e5">M</span><div><h2>Pregúntale a Martín</h2><p class="om" id="qsub">Martín lee los reportes, el análisis y las alertas de hoy y te responde.</p></div><button class="b" type="button" id="qcl" aria-label="Cerrar">Cerrar</button></div>
+  <form id="qkf" hidden>
+    <p style="font-size:14px;margin:0 0 6px">Para que Martín pueda pensar necesita tu propia clave de la API de Claude. Se guarda solo en este navegador.</p>
+    <ol class="steps"><li>Entra a <b>platform.claude.com</b> con tu correo (es distinta de claude.ai) y carga saldo en <b>Billing</b>.</li><li>Ve a <b>API Keys</b> → <b>Create Key</b>, cópiala y pégala aquí.</li></ol>
+    <p class="anote" style="margin:0 0 8px">Cada pregunta cuesta unos centavos de dólar. Nunca la pegues en un chat.</p>
+    <label for="qkey">Clave de la API de Claude</label><input id="qkey" type="password" autocomplete="off" required>
+    <div class="row"><button class="b p" type="submit">Guardar clave</button></div>
+  </form>
+  <div id="qlog" class="qlog" aria-live="polite"></div>
+  <div class="qex" id="qex"><button class="b" type="button">¿Por qué no llegamos a la meta ayer?</button><button class="b" type="button">¿Qué campaña debería escalar?</button><button class="b" type="button">¿Qué producto me conviene empujar esta semana?</button></div>
+  <form id="qf" class="qf"><textarea id="qin" rows="2" placeholder="Escribe tu pregunta…" required></textarea><button class="b p" type="submit" id="qgo">Preguntar</button></form>
+  <p class="anote" id="qfoot"><button class="lnk" type="button" id="qforget">Borrar mi clave de este navegador</button></p>
+</div></dialog>
 <dialog id="rdlg"><form method="dialog"><h2>Resumen del día</h2><pre id="rtx" class="rtx"></pre><div class="row"><button class="b p" type="button" id="rwa">Enviármelo por WhatsApp</button><button class="b" type="button" id="rcp">Copiar</button><button class="b" type="button" id="rcl">Cerrar</button></div></form></dialog>
 <dialog id="adlg"><form method="dialog">
   <h2 id="ah"></h2><div id="ab" class="empty"></div>
@@ -277,7 +300,7 @@ h1{letter-spacing:-.025em;font-weight:800}
   <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
   <div class="tiles" id="tiles"></div>
   <div class="charts">
-    <figure><figcaption>Pedidos por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Pedidos creados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="150"></svg></figure>
+    <figure><figcaption>Pedidos programados por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Programados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="150"></svg></figure>
     <figure><figcaption>ROAS por día (venta confirmada ÷ gasto en Meta)</figcaption><svg id="ch2" height="150"></svg></figure>
     <figure><figcaption>Gasto en Meta y venta confirmada por día</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Venta confirmada</span><span><i style="background:var(--s2)"></i>Gasto en Meta</span></div><svg id="ch3" height="150"></svg></figure>
   </div>
@@ -380,12 +403,12 @@ function scene(){
   ${night?'<circle cx="826" cy="26" r="7" fill="#fdf3c4"/><g fill="#ffd98a"><rect x="744" y="54" width="3" height="3"/><rect x="792" y="58" width="3" height="3"/><rect x="816" y="50" width="3" height="3"/></g>':'<circle cx="826" cy="28" r="9" fill="#ffe27a"/>'}
   <path d="M775 12V74M700 43H850" stroke="#4a5163" stroke-width="3"/>
   <circle cx="876" cy="43" r="17" fill="#fff" stroke="#4a5163" stroke-width="3"/><line id="hh" x1="876" y1="43" x2="876" y2="33" stroke="#1d2030" stroke-width="3" stroke-linecap="round"/><line id="mh" x1="876" y1="43" x2="876" y2="29" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>`;
-  ['Pedidos por día','Confirmados','ROAS'].forEach((t,k)=>{
+  ['Programados por día','Confirmados','ROAS'].forEach((t,k)=>{
     const x=40+k*150;
     s+=`<rect x="${x}" y="14" width="130" height="58" rx="8" fill="#151821" stroke="#4a5163"/><text x="${x+10}" y="31" fill="#c9ced8" font-size="12" font-weight="700">${t}</text><text id="wv${k}" x="${x+120}" y="31" text-anchor="end" fill="#fff" font-size="12" font-weight="900"></text><g id="ws${k}"></g>`;
   });
   s+=`<rect x="520" y="22" width="160" height="44" rx="22" fill="#fff"/><circle cx="548" cy="44" r="9" fill="#4f46e5"/><text x="566" y="51" font-size="21" font-weight="900" fill="#1e2235">Unclick</text>`;
-  s+=`<rect x="900" y="12" width="250" height="62" rx="8" fill="#fff" stroke="#d5d9e2"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text id="wbt" x="914" y="56" font-size="13" fill="#5c6070">${GOAL.base} pedidos (+10% diario) · ROAS ${GOAL.roas}+</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
+  s+=`<rect x="900" y="12" width="250" height="62" rx="8" fill="#fff" stroke="#d5d9e2"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text id="wbt" x="914" y="56" font-size="13" fill="#5c6070">${GOAL.base} programados (+10% diario) · ROAS ${GOAL.roas}+</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
   s+=`<rect x="20" y="${CY-14}" width="1160" height="28" rx="14" fill="#e3e6ee" opacity=".8"/>`;
   for(const [id,r] of Object.entries(RM)){
     const up=r.y<CY,x=r.x,y=r.y;
@@ -493,7 +516,7 @@ function setGer(){
 function renderPlan(){
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
-  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div></div>
+  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
   <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol>
   ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
   ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button>${(()=>{const v=(st.pri||[]).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length;return v>3?`<button class="b" data-planall>${st.planAll?'Ver menos':`Ver las ${v}`}</button>`:''})()}<span class="pn" style="font-size:12px">Aprobar ejecuta lo que se puede en MIA; lo demás queda como tarea. Descartar la quita.</span></div>`:''}`;
@@ -660,6 +683,10 @@ $('add').addEventListener('submit',e=>{
 /* ---------- Conexión con MIA (Supabase) ---------- */
 const MIA={url:'https://blgjrcqikkezsreqfurf.supabase.co',key:'sb_publishable_EaCdXQ1y5nNiMgXNKpVp5w_Fok3gKcV'};
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const PRG_OK=['en_ruta','en_destino','en_agencia','por_entregar','entregado'],PRG_NO=['rechazado','devuelto','cancelado','anulado','no_despachado'];
+const isProg=p=>(p.confirmado===true||p.gestion==='confirmado'||p.gestion==='programado')&&p.gestion!=='duplicado'&&!PRG_NO.includes(String(p.estado_logistico))&&(p.gestion==='programado'||PRG_OK.includes(String(p.estado_logistico)));
+function progMap(x){if(!x)return{};if(Array.isArray(x)){const m={};x.forEach(r=>{const id=r.pedido_id??r.id,f=r.fecha??r.fecha_programada??r.fecha_entrega;if(id&&f)m[id]=f});return m}return typeof x==='object'?x:{}}
+const progDate=(p,F)=>(F&&F[p.id])||p.fecha_confirmacion||p.fecha_creacion;
 const TRANS=['pendiente_envio','en_ruta','en_agencia','en_destino','por_entregar','reprogramado','no_contesto'];
 const COLS='id, fecha_creacion, gestion, confirmado, estado_logistico, logistica, cantidad, monto_cobrar, adelanto, fecha_confirmacion, fecha_entrega, updated_at, costo_envio, costo_envio_no_entregado, costo_producto_snapshot, costo_productos_total, costo_empaques_snapshot, comision_logistica_snapshot, comision_pasarela_snapshot, otros_costos_snapshot';
 let sb=null,live=null;
@@ -709,7 +736,8 @@ function calc(D){
   const sinLeads=camps.filter(c=>!n(c.leads));
   const cpp=cre.length&&gasto?gasto/cre.length:null,cpe=ent.length&&gasto?gasto/ent.length:null,roas=gasto?ventas/gasto:null;
   const rec30=cre.filter(p=>p.canal_origen==='recompra'),pend=sinResp+sinGest+faltan;
-  const meta=Math.max(GOAL.base,Math.ceil(creA.length*(1+GOAL.crec))),falta=Math.max(0,meta-cre.length);
+  const PF=D.PF||{},prgD=x=>sd(progDate(x,PF)),prg=P.filter(p=>isProg(p)&&prgD(p)===dia),prgA=P.filter(p=>isProg(p)&&prgD(p)===ayer);
+  const meta=Math.max(GOAL.base,Math.ceil(prgA.length*(1+GOAL.crec))),falta=Math.max(0,meta-prg.length);
   const resueltos=ent.length+rec.length,tasaEnt=resueltos>=5?ent.length/resueltos:0.8;
   const valorHoy=sum(cre.filter(p=>!['cancelado','duplicado'].includes(p.gestion)),vta);
   const roasE=gasto?valorHoy*tasaEnt/gasto:null;
@@ -726,9 +754,9 @@ function calc(D){
   const listRP=RP.map(p=>{const x={nombre:[p.nombre_cliente].filter(Boolean).join(' '),codigo:p.codigo,fecha:p.fecha_entrega?String(p.fecha_entrega).slice(0,10):null};return {...x,pid:p.id,telo:p.telefono,tel:String(p.telefono||'').replace(/\D/g,''),estado:ESTN[p.estado_logistico],det:p.distrito||'',msg:msgFor(p.estado_logistico,x,D.tienda)}});
   const L=(a)=>a.filter(Boolean);
   const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
-  calc.meta={meta,roasE,hoy:cre.length};
+  calc.meta={meta,roasE,hoy:prg.length};
   const OUT={
-   sup:R(falta?`Vamos ${cre.length} de ${meta} pedidos de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${cre.length} pedidos de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
+   sup:R(falta?`Vamos ${prg.length} de ${meta} pedidos programados de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${prg.length} pedidos programados de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
      [['Meta de hoy',`${cre.length} de ${meta}`,pct(cre.length,meta)+(creA.length?` · ayer ${creA.length} + 10%`:' · mínimo 20')],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} o más`],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
      L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,calientes.length&&`${calientes.length} clientes calientes en WhatsApp todavía no compran`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
      L([falta&&roasE!=null&&roasE>=GOAL.roas&&`El ROAS aguanta: subir el presupuesto${extra?` unos ${M(extra)}`:''} para llegar a la meta`,falta&&roasE!=null&&roasE<GOAL.roas&&'No subir presupuesto todavía: primero mejorar el ROAS',`Meta de mañana: ${Math.max(GOAL.base,Math.ceil(cre.length*(1+GOAL.crec)))} pedidos`,pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
@@ -791,15 +819,16 @@ async function fetchLive(t){
   const cnt=async st=>{const {count,error}=await c.from('pedidos').select('id',{count:'exact',head:true}).eq('tienda_id',t.id).in('estado_logistico',st);if(error)throw error;return count||0};
   const soft=async f=>{try{const {data,error}=await f();if(error)throw error;return data||[]}catch(e){console.warn(e);return[]}};
   const RP=await soft(()=>c.from('pedidos').select('id, codigo, nombre_cliente, telefono, estado_logistico, fecha_entrega, distrito').eq('tienda_id',t.id).in('estado_logistico',['no_contesto','reprogramado']).order('updated_at',{ascending:false}).limit(60));
-  const [W,G,C,I,CB,total,pend,nc,rep]=await Promise.all([
+  const [W,G,C,I,CB,PFr,total,pend,nc,rep]=await Promise.all([
     soft(()=>c.rpc('wa_bandeja',{_tienda:t.id})),
     soft(()=>c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:ayer,_hasta:dia})),
     soft(()=>c.rpc('gasto_por_campana',{_tienda_id:t.id,_desde:dia,_hasta:dia})),
     soft(()=>c.rpc('inventario',{_tienda_id:t.id})),
     soft(()=>c.rpc('cobranza_por_courier',{_tienda_id:t.id})),
+    soft(()=>c.rpc('programados_fechas',{_tienda:t.id})),
     cnt(TRANS),cnt(['pendiente_envio']),cnt(['no_contesto']),cnt(['reprogramado'])]);
   INV=I;
-  return calc({RP,tienda:t.nombre,P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
+  return calc({PF:progMap(PFr),RP,tienda:t.nombre,P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
 }
 const inArtifact=()=>/claude|anthropic/.test(location.hostname)||location.protocol==='blob:';
 function setConn(html,ok){$('conn').classList.toggle('ok',!!ok);$('cmsg').innerHTML=html}
@@ -819,7 +848,7 @@ async function refresh(){
   const t=live.t;setConn(`Leyendo los datos de hoy de ${esc(t.nombre||'tu tienda')}…`,true);
   const reps=await fetchLive(t);
   st.A.forEach(a=>{if(reps[a.id])a.rep=reps[a.id]});
-  const wb=$('wbt');if(wb&&calc.meta)wb.textContent=`Hoy ${calc.meta.hoy} de ${calc.meta.meta} pedidos · ROAS ${GOAL.roas}+`;
+  const wb=$('wbt');if(wb&&calc.meta)wb.textContent=`Hoy ${calc.meta.hoy} de ${calc.meta.meta} programados · ROAS ${GOAL.roas}+`;
   const hh=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
@@ -871,16 +900,17 @@ async function fetchBot(t){
     const M=await all(()=>c.from('wa_mensajes').select('conversacion_id, texto').in('conversacion_id',part).eq('direccion','entrante').order('id'));
     M.forEach(m=>{cnt[m.conversacion_id]=(cnt[m.conversacion_id]||0)+1;if(ZONA.test(norm(m.texto)))zona.add(m.conversacion_id)});
   }
-  let P;const pc='id, fecha_creacion, gestion, confirmado, monto_cobrar, adelanto';
-  try{P=await all(()=>c.from('pedidos').select(pc+', canal_origen, metodo_confirmacion').eq('tienda_id',t.id).gte('fecha_creacion',desde).order('fecha_creacion'))}
-  catch(e){P=await all(()=>c.from('pedidos').select(pc).eq('tienda_id',t.id).gte('fecha_creacion',desde).order('fecha_creacion'))}
+  let P;const pc='id, fecha_creacion, gestion, confirmado, monto_cobrar, adelanto, estado_logistico, fecha_confirmacion',rg=`fecha_creacion.gte.${desde},fecha_confirmacion.gte.${desde}`;
+  try{P=await all(()=>c.from('pedidos').select(pc+', canal_origen, metodo_confirmacion').eq('tienda_id',t.id).or(rg).order('id'))}
+  catch(e){P=await all(()=>c.from('pedidos').select(pc).eq('tienda_id',t.id).or(rg).order('id'))}
+  let PF={};try{const {data,error}=await c.rpc('programados_fechas',{_tienda:t.id});if(error)throw error;PF=progMap(data)}catch(e){console.warn(e)}
   let GA=[];try{const {data,error}=await c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:D[0],_hasta:D[D.length-1]});if(error)throw error;GA=data||[]}catch(e){console.warn(e)}
   let G=[];try{G=await all(()=>c.from('campana_diarios').select('fecha, gasto, campanas!inner(tienda_id, nombre)').eq('campanas.tienda_id',t.id).ilike('campanas.nombre','%CBOWSP%').gte('fecha',D[0]).order('fecha'))}catch(e){console.warn(e)}
   const convPed=new Map(conv.filter(w=>w.pedido_id).map(w=>[w.pedido_id,w]));
   const wsp=P.filter(p=>convPed.has(p.id)||/whatsapp|bot|crm/i.test(p.canal_origen||''));
   const okv=p=>p.confirmado===true||p.gestion==='confirmado';
   BOTDAYS=D.map(f=>{const pd=P.filter(p=>sd(p.fecha_creacion)===f&&!['cancelado','duplicado'].includes(p.gestion)),cf=pd.filter(okv);
-    return {f,ped:P.filter(p=>sd(p.fecha_creacion)===f).length,conf:cf.length,venta:sum(cf,p=>n(p.monto_cobrar)+n(p.adelanto)),gasto:sum(GA.filter(g=>String(g.fecha).slice(0,10)===f),g=>n(g.monto))}});
+    return {f,ped:P.filter(p=>sd(p.fecha_creacion)===f).length,prog:P.filter(p=>isProg(p)&&sd(progDate(p,PF))===f).length,conf:cf.length,venta:sum(cf,p=>n(p.monto_cobrar)+n(p.adelanto)),gasto:sum(GA.filter(g=>String(g.fecha).slice(0,10)===f),g=>n(g.monto))}});
   return D.map(f=>{
     const cv=conv.filter(w=>sd(w.created_at)===f),pd=wsp.filter(p=>sd(p.fecha_creacion)===f),vc=pd.filter(okv);
     return {f,leads:cv.length,resp:cv.filter(w=>(cnt[w.id]||0)>=2).length,int:cv.filter(w=>zona.has(w.id)).length,ped:pd.length,ven:vc.length,
@@ -944,15 +974,16 @@ $('bcopy').addEventListener('click',async()=>{
 
 /* ---------- Dashboard ---------- */
 let BOTDAYS=null,DD=null;
-function demoDays(){return demoBot().map(x=>({f:x.f,ped:x.ped+Math.round(x.ped*.5)+3,conf:x.ven+Math.round(x.ven*.4)+2,venta:(x.ven+Math.round(x.ven*.4)+2)*118,gasto:x.gasto+30}))}
-function withMeta(Dd){let prev=null;return Dd.map(d=>{const m=Math.max(GOAL.base,prev==null?GOAL.base:Math.ceil(prev*(1+GOAL.crec)));prev=d.ped;return {...d,meta:m,roas:d.gasto?d.venta/d.gasto:null}})}
+function demoDays(){return demoBot().map(x=>({f:x.f,ped:x.ped+Math.round(x.ped*.5)+3,prog:x.ven+Math.round(x.ven*.3)+2,conf:x.ven+Math.round(x.ven*.4)+2,venta:(x.ven+Math.round(x.ven*.4)+2)*118,gasto:x.gasto+30}))}
+function withMeta(Dd){let prev=null;return Dd.map(d=>{const m=Math.max(GOAL.base,prev==null?GOAL.base:Math.ceil(prev*(1+GOAL.crec)));prev=d.prog;return {...d,meta:m,roas:d.gasto?d.venta/d.gasto:null}})}
 const dd=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}`};
 function renderDash(Dd,botR,real){
   DD=withMeta(Dd);const t=DD[DD.length-1],y=DD[DD.length-2]||{},T=btot(botR||[]);
   const tile=(l,v,e,cls)=>`<div class="tile"><small>${l}</small><b>${esc(v)}</b><em class="${cls||''}">${esc(e)}</em></div>`;
   const r3=v=>v==null?'—':v.toFixed(1).replace('.',',');
   $('tiles').innerHTML=[
-    tile('Pedidos hoy',String(t.ped),`meta ${t.meta} · ${t.ped>=t.meta?'cumplida':'faltan '+(t.meta-t.ped)}`,t.ped>=t.meta?'ok':'bad'),
+    tile('Programados hoy',String(t.prog),`meta ${t.meta} · ${t.prog>=t.meta?'cumplida':'faltan '+(t.meta-t.prog)}`,t.prog>=t.meta?'ok':'bad'),
+    tile('Pedidos creados hoy',String(t.ped),y.ped!=null?`ayer ${y.ped}`:''),
     tile('Confirmados hoy',String(t.conf),y.conf!=null?`ayer ${y.conf}`:''),
     tile('Venta confirmada hoy',S0(t.venta),y.venta!=null?`ayer ${S0(y.venta)}`:''),
     tile('Gasto en Meta hoy',S0(t.gasto),y.gasto!=null?`ayer ${S0(y.gasto)}`:''),
@@ -960,12 +991,12 @@ function renderDash(Dd,botR,real){
     tile('Cierre del bot (11 días)',T.leads?P1(T.ven,T.leads):'—',T.leads?`${T.ven} ventas de ${T.leads} leads`:'')
   ].join('');
   $('dsub').textContent=real?`Datos reales de MIA y Meta, ${dd(DD[0].f)} al ${dd(t.f)}. Hoy está en curso.`:'Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.';
-  $('dtab').innerHTML=`<thead><tr><th>Día</th><th>Pedidos</th><th>Meta</th><th>Confirmados</th><th>Venta confirmada</th><th>Gasto Meta</th><th>ROAS</th></tr></thead><tbody>${DD.map(d=>`<tr><td>${d.f}</td><td>${d.ped}</td><td>${d.meta}</td><td>${d.conf}</td><td>${S0(d.venta)}</td><td>${S0(d.gasto)}</td><td>${r3(d.roas)}</td></tr>`).join('')}</tbody>`;
+  $('dtab').innerHTML=`<thead><tr><th>Día</th><th>Creados</th><th>Programados</th><th>Meta</th><th>Confirmados</th><th>Venta confirmada</th><th>Gasto Meta</th><th>ROAS</th></tr></thead><tbody>${DD.map(d=>`<tr><td>${d.f}</td><td>${d.ped}</td><td>${d.prog}</td><td>${d.meta}</td><td>${d.conf}</td><td>${S0(d.venta)}</td><td>${S0(d.gasto)}</td><td>${r3(d.roas)}</td></tr>`).join('')}</tbody>`;
   drawAll();wallScreens();
 }
 function wallScreens(){
   if(!DD)return;const L=DD.slice(-6);
-  [['ped',v=>String(v)],['conf',v=>String(v)],['roas',v=>v==null?'—':v.toFixed(1)]].forEach(([k,f],i)=>{
+  [['prog',v=>String(v)],['conf',v=>String(v)],['roas',v=>v==null?'—':v.toFixed(1)]].forEach(([k,f],i)=>{
     const g=$('ws'+i);if(!g)return;const x=40+i*150,mx=Math.max(...L.map(d=>d[k]||0),i===2?GOAL.roas:1);
     g.innerHTML=L.map((d,j)=>{const h=Math.max(2,Math.round((d[k]||0)/mx*30));return `<rect x="${x+12+j*19}" y="${66-h}" width="12" height="${h}" rx="2" fill="${i===2?((d.roas||0)>=GOAL.roas?'#34d399':'#f87171'):'#60a5fa'}"/>`}).join('');
     $('wv'+i).textContent=f(L[L.length-1][k]);
@@ -990,7 +1021,7 @@ function chart(id,keys,o){
 }
 function drawAll(){
   const r3=(v)=>v==null?'—':v.toFixed(1).replace('.',',');
-  chart('ch1',[{k:'ped',c:'var(--s1)'}],{tick:'meta',fmt:v=>Math.round(v)});
+  chart('ch1',[{k:'prog',c:'var(--s1)'}],{tick:'meta',fmt:v=>Math.round(v)});
   chart('ch2',[{k:'roas'}],{line:true,ref:GOAL.roas,fmt:(v)=>r3(v)});
   chart('ch3',[{k:'venta',c:'var(--s1)'},{k:'gasto',c:'var(--s2)'}],{fmt:v=>v>=1000?'S/ '+(v/1000).toFixed(1).replace('.',',')+' mil':'S/ '+Math.round(v)});
 }
@@ -999,7 +1030,7 @@ $('dash').addEventListener('pointermove',e=>{
   const h=e.target.closest('.hit'),tip=$('tip');if(!h){tip.hidden=true;return}
   const d=DD[+h.dataset.i],id=h.closest('svg').id,box=$('dash').getBoundingClientRect();
   const r3=v=>v==null?'—':v.toFixed(2).replace('.',',');
-  tip.innerHTML=`<div>${esc(d.f)}</div>`+(id==='ch1'?`Pedidos: ${d.ped}<br>Meta: ${d.meta}`:id==='ch2'?`ROAS: ${r3(d.roas)}<br>Venta: ${S0(d.venta)} · Gasto: ${S0(d.gasto)}`:`Venta confirmada: ${S0(d.venta)}<br>Gasto en Meta: ${S0(d.gasto)}`);
+  tip.innerHTML=`<div>${esc(d.f)}</div>`+(id==='ch1'?`Programados: ${d.prog}<br>Meta: ${d.meta}<br>Creados: ${d.ped}`:id==='ch2'?`ROAS: ${r3(d.roas)}<br>Venta: ${S0(d.venta)} · Gasto: ${S0(d.gasto)}`:`Venta confirmada: ${S0(d.venta)}<br>Gasto en Meta: ${S0(d.gasto)}`);
   tip.hidden=false;const x=e.clientX-box.left+14,y=e.clientY-box.top+14;tip.style.left=Math.min(x,box.width-230)+'px';tip.style.top=y+'px';
 });
 $('dash').addEventListener('pointerleave',()=>$('tip').hidden=true);
@@ -1014,7 +1045,7 @@ async function excel(){
   try{
     await loadX();const X=window.XLSX,wb=X.utils.book_new(),r2=v=>v==null?null:Math.round(v*100)/100;
     const add=(name,rows,cols)=>{const ws=X.utils.aoa_to_sheet(rows);if(cols)ws['!cols']=cols.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,name)};
-    if(DD)add('Dashboard',[['Día','Pedidos','Meta','Confirmados','Venta confirmada (S/)','Gasto Meta (S/)','ROAS'],...DD.map(d=>[d.f,d.ped,d.meta,d.conf,r2(d.venta),r2(d.gasto),r2(d.roas)])],[12,10,8,12,20,16,8]);
+    if(DD)add('Dashboard',[['Día','Creados','Programados','Meta','Confirmados','Venta confirmada (S/)','Gasto Meta (S/)','ROAS'],...DD.map(d=>[d.f,d.ped,d.prog,d.meta,d.conf,r2(d.venta),r2(d.gasto),r2(d.roas)])],[12,10,12,8,12,20,16,8]);
     if(BR){const T=btot(BR),row=x=>[x.f,x.leads,x.resp,x.leads?r2(x.resp/x.leads):0,x.int,x.ped,x.ven,x.leads?r2(x.ven/x.leads):0,x.bot,x.ase,r2(x.gasto),r2(x.venta),x.leads?r2(x.gasto/x.leads):0,x.ven?r2(x.gasto/x.ven):0,x.gasto?r2(x.venta/x.gasto):0];
       add('Reporte del bot',[BCOLS,...BR.map(row),row(T)],[12,...Array(14).fill(13)]);
       const A=banal(BR);add('Análisis del gerente',[['Lo que va bien'],...A.bien.map(x=>[x]),[],['Lo que preocupa'],...A.mal.map(x=>[x]),[],['Qué hacer'],...A.hacer.map(x=>[x])],[120]);}
@@ -1160,7 +1191,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222085548';
+const APPV='20261222090557';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1262,7 +1293,7 @@ $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre==
 function buildAlerts(){
   const A=[],h=new Date().getHours(),m=calc.meta;
   if(m&&h>=15&&m.roasE!=null&&isFinite(m.roasE)&&m.roasE<GOAL.roas)A.push({k:'roas',hi:1,t:`ROAS de hoy en ${f1(m.roasE)}: debajo de ${GOAL.roas}`});
-  if(m&&h>=18&&m.hoy<m.meta)A.push({k:'meta',t:`Van ${m.hoy} de ${m.meta} pedidos del día`});
+  if(m&&h>=18&&m.hoy<m.meta)A.push({k:'meta',t:`Van ${m.hoy} de ${m.meta} programados del día`});
   repRows().filter(o=>o.dias<3).slice(0,3).forEach(o=>A.push({k:'inv-'+o.nombre,hi:1,t:`${o.nombre}: stock para ${Math.floor(o.dias)} día(s)`}));
   campRows().filter(c=>c.v==='Pausar').slice(0,2).forEach(c=>A.push({k:'camp-'+c.nombre,hi:1,t:`«${c.nombre}» gastó ${S0(c.gasto)} sin pedidos`}));
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
@@ -1286,8 +1317,8 @@ if(navigator.serviceWorker&&location.protocol==='https:'&&'Notification' in wind
 function summaryText(){
   const d=DD&&DD.length?DD[DD.length-2]:null,t=DD&&DD.length?DD[DD.length-1]:null,A=buildAlerts();
   const L=[`*Oficina Unclick · ${new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}*`,''];
-  if(d)L.push(`Ayer: ${d.ped} pedidos (meta ${d.meta}), ${d.conf} confirmados, venta confirmada ${S0(d.venta)}, gasto Meta ${S0(d.gasto)}, ROAS ${f1(d.roas)}.`);
-  if(t)L.push(`Hoy va: ${t.ped} pedidos de ${t.meta}.`);
+  if(d)L.push(`Ayer: ${d.prog} programados (meta ${d.meta}), ${d.ped} pedidos creados, ${d.conf} confirmados, venta confirmada ${S0(d.venta)}, gasto Meta ${S0(d.gasto)}, ROAS ${f1(d.roas)}.`);
+  if(t)L.push(`Hoy va: ${t.prog} programados de ${t.meta}.`);
   const best=campRows()[0];if(best)L.push(`Campaña con más gasto: ${best.nombre} · ROAS ${f1(best.roas)}.`);
   const pr=prodRows()[0];if(pr)L.push(`Producto que más gana: ${pr.nombre} (${S0(pr.gan)} en 14 días antes de anuncios).`);
   L.push('','*Plan de Martín para hoy*');(st.pri||[]).filter(p=>!(st.rej||[]).includes(p.id+'|'+p.t)).slice(0,5).forEach((p,i)=>L.push(`${i+1}. ${p.name}: ${p.t}`));
@@ -1308,6 +1339,57 @@ let PLANACT={};
 function renderAll(){campToDiego();setGer();renderPlan();renderAn();renderAlerts();render();morningBrief()}
 renderAn();renderAlerts();
 setInterval(()=>{if(live&&sb&&!document.hidden)refresh().catch(e=>console.warn(e));else renderAlerts()},10*60e3);
+
+/* ---------- Pregúntale a Martín (Claude API, con la clave del usuario) ---------- */
+const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.24.0/+esm';
+const CKEY={get v(){try{return localStorage.getItem('unclick-claude')||''}catch{return ''}},set v(x){try{x?localStorage.setItem('unclick-claude',x):localStorage.removeItem('unclick-claude')}catch{}}};
+let QH=[],QCTX=null,QSDK=null;
+const SYS=`Eres Martín, el gerente general de la oficina virtual de Unclick, una tienda online peruana que vende con pago contra entrega y anuncios en Meta. Tu equipo de agentes (ventas, bot, confirmación, riesgo, atención, recompra, tráfico, contenido, logística, inventario y finanzas) te deja sus reportes del día; te los paso en <datos>.
+Metas de la dueña: 20 pedidos programados al día, creciendo 10% diario, con ROAS de 3 o más. "Programado" es un pedido confirmado que ya tiene fecha de envío o ya salió a ruta.
+Responde en español de Perú, como un gerente que habla con su jefa: directo, cálido y breve (unas 4 a 8 líneas salvo que pida detalle). Usa las cifras de <datos> y di de dónde salen. Si un dato no está en <datos>, dilo; no lo inventes. Montos en soles (S/).
+No puedes ejecutar nada tú mismo. Si recomiendas una acción, di qué botón de la oficina usar (Aprobar en el plan, Dar una orden, Análisis > Campañas, Reposición, etc.).
+Si los datos dicen "demo: true", avisa que son datos de ejemplo.`;
+function qContext(){
+  const ag=st.A.map(a=>({agente:a.name,rol:a.role,resumen:a.rep?.res,cifras:a.rep?.k,alertas:a.rep?.al,recomienda:a.rep?.ac}));
+  return {demo:!EXT,hoy:new Date().toLocaleString('es-PE'),meta_hoy:calc.meta||null,dias:(DD||[]).map(d=>({dia:d.f,creados:d.ped,programados:d.prog,meta:d.meta,confirmados:d.conf,venta_confirmada:Math.round(d.venta||0),gasto_meta:Math.round(d.gasto||0),roas:d.roas==null?null:+d.roas.toFixed(2)})),
+    plan:(st.pri||[]).map(p=>({de:p.name,texto:p.t,descartada:(st.rej||[]).includes(p.id+'|'+p.t)})),
+    campanas_14d:campRows().map(c=>({nombre:c.nombre,gasto:Math.round(n(c.gasto)),leads:n(c.leads),pedidos:n(c.pedidos),entregados:n(c.entregados),venta:Math.round(n(c.venta)),cpa:c.cpa&&+c.cpa.toFixed(2),roas:c.roas&&+c.roas.toFixed(2),sugerencia:c.v})),
+    productos_14d:prodRows().map(o=>({producto:o.nombre,pedidos:o.ped,entregados:o.ent,devueltos:o.dev,venta:Math.round(o.venta),ganancia_antes_anuncios:Math.round(o.gan)})),
+    asesoras_14d:aseRows().map(o=>({nombre:o.nombre,asignados:o.asg,confirmados:o.conf,entregados:o.ent,venta:Math.round(o.venta)})),
+    reposicion:repRows().map(o=>({producto:o.nombre,disponible:o.disp,vende_por_dia:+o.rate.toFixed(1),dias_que_alcanza:Math.floor(o.dias),pedir:o.sug})),
+    alertas:buildAlerts().map(a=>a.t),ordenes:ORD.slice(0,15).map(o=>({orden:o.txt,estado:o.estado})),agentes:ag}}
+function qAdd(cls,t){const d=document.createElement('div');d.className='qm '+cls;d.textContent=t;$('qlog').appendChild(d);$('qlog').scrollTop=1e9;return d}
+function qShow(){const k=!!CKEY.v;$('qkf').hidden=k;$('qf').hidden=!k;$('qex').hidden=!k||QH.length>0;$('qfoot').hidden=!k}
+$('plan').addEventListener('click',e=>{if(e.target.id==='askm'){e.stopPropagation();QCTX=null;qShow();$('qdlg').showModal();if(CKEY.v)$('qin').focus()}},true);
+$('qcl').addEventListener('click',()=>$('qdlg').close());
+$('qkf').addEventListener('submit',e=>{e.preventDefault();const v=$('qkey').value.trim();if(!v)return;CKEY.v=v;$('qkey').value='';qShow();$('qin').focus()});
+$('qforget').addEventListener('click',()=>{CKEY.v='';QH=[];$('qlog').innerHTML='';qShow()});
+$('qex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('qin').value=b.textContent;$('qf').requestSubmit()}});
+$('qin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('qf').requestSubmit()}});
+$('qf').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('qin').value.trim();if(!q||$('qgo').disabled)return;
+  $('qin').value='';$('qex').hidden=true;qAdd('u',q);const out=qAdd('a','Martín está revisando los reportes…');$('qgo').disabled=true;
+  if(!QCTX)QCTX=qContext();
+  const msgs=[...QH,{role:'user',content:QH.length?q:`<datos>\n${JSON.stringify(QCTX)}\n</datos>\n\n${q}`}];
+  let A;
+  try{
+    if(!QSDK)QSDK=await import(SDK);A=QSDK.default;
+    const cl=new A({apiKey:CKEY.v,dangerouslyAllowBrowser:true});
+    const stream=cl.beta.messages.stream({model:'claude-opus-5-6',max_tokens:4000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'medium'},system:SYS,messages:msgs});
+    let first=true;stream.on('text',(d,snap)=>{if(first){first=false}out.textContent=snap;$('qlog').scrollTop=1e9});
+    const m=await stream.finalMessage();
+    if(m.stop_reason==='refusal'){out.textContent='Martín no puede responder esa pregunta. Prueba a decirla de otra forma.';out.classList.add('e');return}
+    const txt=m.content.filter(b=>b.type==='text').map(b=>b.text).join('');out.textContent=txt||'(sin respuesta)';
+    QH=[...msgs,{role:'assistant',content:m.content}];
+  }catch(err){
+    out.classList.add('e');
+    if(A&&err instanceof A.AuthenticationError){out.textContent='La clave no es válida. Bórrala abajo y pega una nueva.'}
+    else if(A&&err instanceof A.RateLimitError){out.textContent='Demasiadas preguntas seguidas. Espera un minuto.'}
+    else if(A&&err instanceof A.APIError&&err.status===400&&/credit|balance/i.test(err.message)){out.textContent='Tu cuenta de la API de Claude no tiene saldo. Carga saldo en platform.claude.com > Billing.'}
+    else if(A&&err instanceof A.APIError){out.textContent='Claude respondió con un error: '+err.message}
+    else out.textContent='No se pudo conectar con Claude: '+(err&&err.message||err);
+  }finally{$('qgo').disabled=false}
+});
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(e.target.closest('[data-showrej]')){st.showRej=!st.showRej;renderPlan();return}
