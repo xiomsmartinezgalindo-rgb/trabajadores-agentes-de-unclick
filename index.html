@@ -1215,7 +1215,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222175621';
+const APPV='20261222180155';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1373,7 +1373,7 @@ function buildAlerts(){
   const A=[],h=new Date().getHours(),m=calc.meta;
   if(m&&h>=15&&m.roasE!=null&&isFinite(m.roasE)&&m.roasE<GOAL.roas)A.push({k:'roas',hi:1,t:`ROAS de hoy en ${f1(m.roasE)}: debajo de ${GOAL.roas}`});
   if(m&&h>=18&&m.hoy<m.meta)A.push({k:'meta',t:`Van ${m.hoy} de ${m.meta} programados del día`});
-  repRows().filter(o=>o.dias<3).slice(0,3).forEach(o=>A.push({k:'inv-'+o.nombre,hi:1,t:`${o.nombre}: stock para ${Math.floor(o.dias)} día(s)`}));
+  repRows().filter(o=>o.dias<3).slice(0,3).forEach(o=>A.push({k:'inv-'+o.nombre,hi:1,t:o.dias<=0?`${o.nombre}: sin stock disponible`:`${o.nombre}: stock para ${Math.floor(o.dias)} día(s)`}));
   campRows().filter(c=>c.v==='Pausar').slice(0,2).forEach(c=>A.push({k:'camp-'+c.nombre,hi:1,t:`«${c.nombre}» gastó ${S0(c.gasto)} sin pedidos`}));
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
   return A}

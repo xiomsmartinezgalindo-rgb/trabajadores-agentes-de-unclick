@@ -136,7 +136,7 @@ async function revisar(row: any) {
   const valor = P.filter(p => dayOf(p.fecha_creacion) === dia && !["cancelado", "duplicado"].includes(p.gestion)).reduce((t, p) => t + n(p.monto_cobrar) + n(p.adelanto), 0);
   const roasE = gasto ? valor * 0.8 / gasto : null;
   if (hora >= 15 && roasE != null && gasto >= 30 && roasE < GOAL.roas) A.push({ k: "roas", t: `ROAS estimado de hoy en ${roasE.toFixed(1)}: debajo de ${GOAL.roas}. Gasto S/ ${Math.round(gasto)}.` });
-  for (const x of INV as any[]) { const r = n(x.salidas_14d) / 14; if (r > 0) { const d = n(x.disponible) / r; if (d < 3) A.push({ k: "inv-" + (x.producto_id || x.nombre), t: `${x.nombre}: queda stock para ${Math.floor(d)} día(s). Revisa Reposición.` }); } }
+  for (const x of INV as any[]) { const r = n(x.salidas_14d) / 14; if (r > 0) { const d = n(x.disponible) / r; if (d < 3) A.push({ k: "inv-" + (x.producto_id || x.nombre), t: d <= 0 ? `${x.nombre}: sin stock disponible. Revisa Reposición.` : `${x.nombre}: queda stock para ${Math.floor(d)} día(s). Revisa Reposición.` }); } }
   const nom = new Map((CAMP as any[]).map(c => [c.id, c.nombre]));
   for (const c of MK as any[]) if (n(c.gasto) >= 40 && !n(c.pedidos)) A.push({ k: "camp-" + c.campana_id, t: `«${nom.get(c.campana_id) || "Una campaña"}» gastó S/ ${Math.round(n(c.gasto))} en 14 días sin pedidos.` });
   const ords = (EST[0]?.valor?.v || []) as any[];
