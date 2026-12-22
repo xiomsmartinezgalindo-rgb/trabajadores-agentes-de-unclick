@@ -79,6 +79,17 @@ li.al::before{content:"!";position:absolute;left:4px;color:var(--rev);font-weigh
 li.ac::before{content:"→";position:absolute;left:0;color:var(--acc);font-weight:900}
 .back{font:inherit;font-weight:800;border:0;background:none;color:var(--acc);cursor:pointer;padding:0;min-height:36px;margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.conn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 max(3vw,16px) 14px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.conn.ok{border-color:#2f6bff}
+.cbtn{display:flex;flex-wrap:wrap;gap:8px}
+.conn select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+dialog{border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(15,16,22,.55)}
+dialog h2{margin:0 0 6px;font-size:22px}
+dialog form{display:block;margin:0}
+dialog label{display:block;font-weight:800;font-size:15px;margin:12px 0 4px}
+dialog input{width:100%}
+.lerr{color:#d23a2a;font-weight:700;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -89,11 +100,22 @@ li.ac::before{content:"→";position:absolute;left:0;color:var(--acc);font-weigh
   </div>
   <div class="counts" id="counts"></div>
 </header>
+<div class="conn" id="conn"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
+<dialog id="dlg">
+  <form id="lf">
+    <h2>Entrar con tu cuenta de MIA</h2>
+    <p class="empty">Usa el mismo correo y contraseña de MIA ERP. Los datos de Meta llegan desde MIA.</p>
+    <label for="le">Correo</label><input id="le" type="email" autocomplete="username" required>
+    <label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password" required>
+    <p id="lerr" class="lerr" hidden></p>
+    <div class="row"><button class="b p" type="submit" id="lsub">Entrar</button><button class="b" type="button" id="lcan">Cancelar</button></div>
+  </form>
+</dialog>
 <main>
   <section class="stage">
     <div class="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
     <div class="bar" id="chips"></div>
-    <div class="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
+    <div class="note" id="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
   </section>
   <aside>
     <div class="card" id="info"></div>
@@ -238,6 +260,7 @@ function boot(d){
   chips();render();
   setInterval(tick,1000);
   requestAnimationFrame(loop);
+  autoLive();
 }
 window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab}));
 
@@ -332,6 +355,159 @@ $('add').addEventListener('submit',e=>{
   a.queue.push(v);log(`Le asignaste a ${a.name}: ${v}`);if(!a.task)next(a);
   $('nt').value='';st.draft='';render();
 });
+
+
+/* ---------- Conexión con MIA (Supabase) ---------- */
+const MIA={url:'https://blgjrcqikkezsreqfurf.supabase.co',key:'sb_publishable_EaCdXQ1y5nNiMgXNKpVp5w_Fok3gKcV'};
+const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const TRANS=['pendiente_envio','en_ruta','en_agencia','en_destino','por_entregar','reprogramado','no_contesto'];
+const COLS='id, fecha_creacion, gestion, confirmado, estado_logistico, logistica, cantidad, monto_cobrar, adelanto, fecha_confirmacion, fecha_entrega, updated_at, costo_envio, costo_envio_no_entregado, costo_producto_snapshot, costo_productos_total, costo_empaques_snapshot, comision_logistica_snapshot, comision_pasarela_snapshot, otros_costos_snapshot';
+let sb=null,live=null;
+const n=x=>Number(x)||0,sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+function money(v,cur){try{return new Intl.NumberFormat('es-PE',{style:'currency',currency:cur||'PEN',maximumFractionDigits:0}).format(v)}catch{return 'S/ '+Math.round(v).toLocaleString('es-PE')}}
+function diff(a,b,u=''){if(!b)return a?'nuevo hoy':'';const d=a-b;return (d>=0?'+':'')+(u?d.toFixed(1):d)+(u||'')+' vs ayer'}
+function loadLib(){return window.supabase?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');t.src=LIB;t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar la librería de conexión'));document.head.appendChild(t)})}
+async function client(){await loadLib();if(!sb)sb=window.supabase.createClient(MIA.url,MIA.key);return sb}
+async function all(q){const out=[];for(let i=0;;i+=1000){const {data,error}=await q().range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+
+function calc(D){
+  const {P,G,C,I,cob,trans,dia,ayer,cur}=D,o=D.off;
+  const sd=x=>{if(!x)return null;x=String(x);return x.length<=10?x:new Date(new Date(x).getTime()+o*36e5).toISOString().slice(0,10)};
+  const M=v=>money(v,cur);
+  const cre=P.filter(p=>sd(p.fecha_creacion)===dia),creA=P.filter(p=>sd(p.fecha_creacion)===ayer);
+  const conf=P.filter(p=>sd(p.fecha_confirmacion)===dia);
+  const ent=P.filter(p=>p.estado_logistico==='entregado'&&sd(p.fecha_entrega||p.updated_at)===dia);
+  const entA=P.filter(p=>p.estado_logistico==='entregado'&&sd(p.fecha_entrega||p.updated_at)===ayer);
+  const rec=P.filter(p=>['rechazado','devuelto'].includes(p.estado_logistico)&&sd(p.updated_at)===dia);
+  const vta=p=>n(p.monto_cobrar)+n(p.adelanto);
+  const ventas=sum(ent,vta),ventasA=sum(entA,vta);
+  const gd=G.filter(g=>String(g.fecha).slice(0,10)===dia),ga=G.filter(g=>String(g.fecha).slice(0,10)===ayer);
+  const gasto=sum(gd,g=>n(g.monto)),gastoA=sum(ga,g=>n(g.monto)),leads=sum(gd,g=>n(g.leads));
+  const prod=sum(ent,p=>n(p.costo_productos_total)||n(p.costo_producto_snapshot)*(n(p.cantidad)||1));
+  const env=sum(ent,p=>n(p.costo_envio))+sum(rec,p=>n(p.costo_envio_no_entregado));
+  const com=sum(ent,p=>n(p.comision_logistica_snapshot)+n(p.comision_pasarela_snapshot)+n(p.otros_costos_snapshot)+n(p.costo_empaques_snapshot));
+  const gan=ventas-prod-env-com-gasto;
+  const gc=k=>cre.filter(p=>p.gestion===k).length;
+  const sinResp=gc('no_confirmo')+gc('contactar'),sinGest=gc('sin_gestionar'),faltan=gc('faltan_datos'),canc=gc('cancelado'),dup=gc('duplicado'),prog=gc('programado');
+  const alto=cre.filter(p=>p.nivel_riesgo==='alto').length;
+  const byC={};ent.forEach(p=>{const k=p.logistica||'Sin courier';byC[k]=(byC[k]||0)+1});
+  const cour=Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · ');
+  const tasaRec=(ent.length+rec.length)?rec.length/(ent.length+rec.length):0;
+  const days=x=>n(x.salidas_14d)>0?Math.floor(n(x.disponible)/(n(x.salidas_14d)/14)):null;
+  const agot=I.filter(x=>n(x.disponible)<=0),pide=I.filter(x=>n(x.disponible)>0&&days(x)!=null&&days(x)<7),bajo=I.filter(x=>n(x.disponible)>0&&n(x.stock_minimo)>0&&n(x.disponible)<=n(x.stock_minimo));
+  const top=I.filter(x=>n(x.salidas_14d)>0).sort((a,b)=>n(b.salidas_14d)-n(a.salidas_14d))[0];
+  const camps=C.filter(c=>n(c.gasto)>0).map(c=>({...c,cpl:n(c.leads)?n(c.gasto)/n(c.leads):null}));
+  const best=camps.filter(c=>c.cpl!=null).sort((a,b)=>a.cpl-b.cpl)[0],worst=camps.filter(c=>c.cpl!=null).sort((a,b)=>b.cpl-a.cpl)[0];
+  const sinLeads=camps.filter(c=>!n(c.leads));
+  const cpp=cre.length&&gasto?gasto/cre.length:null,cpe=ent.length&&gasto?gasto/ent.length:null,roas=gasto?ventas/gasto:null;
+  const rec30=cre.filter(p=>p.canal_origen==='recompra'),pend=sinResp+sinGest+faltan;
+  const L=(a)=>a.filter(Boolean);
+  const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
+  return {
+   sup:R(`Hoy van ${cre.length} pedidos creados, ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
+     [['Pedidos creados',String(cre.length),diff(cre.length,creA.length)],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
+     L([pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
+     L([pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
+   con:R(cre.length?`Confirmé ${conf.length} pedidos hoy. De los ${cre.length} creados, ${pend} siguen pendientes.`:'Todavía no entran pedidos hoy.',
+     [['Confirmados hoy',String(conf.length),pct(conf.length,cre.length)],['Sin respuesta',String(sinResp),''],['Sin gestionar',String(sinGest),''],['Cancelados',String(canc),pct(canc,cre.length)]],
+     L([sinGest&&`${sinGest} pedidos nadie los ha tocado todavía`,faltan&&`${faltan} pedidos tienen datos incompletos`]),
+     L([sinResp&&`Llamar a los ${sinResp} que no respondieron`,prog&&`${prog} pedidos están programados: confirmar la fecha`])),
+   rie:R(`Revisé los ${cre.length} pedidos de hoy: ${alto} con riesgo alto y ${dup} duplicados.`,
+     [['Analizados',String(cre.length),''],['Riesgo alto',String(alto),pct(alto,cre.length)],['Duplicados',String(dup),''],['Rechazos hoy',String(rec.length),'']],
+     L([alto&&`${alto} pedidos con riesgo alto de rechazo`,rec.length&&`${rec.length} rechazos o devoluciones hoy: ${M(sum(rec,p=>n(p.costo_envio_no_entregado)))} en envíos perdidos`]),
+     L([alto&&`Pedir adelanto por Yape a los ${alto} de riesgo alto`,dup&&`Anular los ${dup} duplicados antes de despachar`])),
+   ate:R(`Hay ${pend} clientes de hoy esperando respuesta y ${trans.nc} entregas donde el cliente no contestó.`,
+     [['Esperando respuesta',String(sinResp),''],['Datos incompletos',String(faltan),''],['No contestó al motorizado',String(trans.nc),''],['Reprogramados',String(trans.rep),'']],
+     L([trans.nc&&`${trans.nc} clientes no contestaron al motorizado`,faltan&&`${faltan} pedidos sin dirección o datos completos`]),
+     L([trans.nc&&'Escribir por WhatsApp a quienes no contestaron para reprogramar',faltan&&'Pedir los datos que faltan antes de las 12 m.'])),
+   crm:R(rec30.length?`Hoy entraron ${rec30.length} pedidos de recompra por ${M(sum(rec30,vta))}.`:'Hoy no entraron pedidos marcados como recompra.',
+     [['Pedidos de recompra',String(rec30.length),''],['Ventas por recompra',M(sum(rec30,vta)),''],['Clientes entregados hoy',String(ent.length),'listos para recompra'],['Ventas entregadas',M(ventas),'']],
+     L([!rec30.length&&'Ningún pedido de recompra hoy']),
+     L([ent.length&&`Mensaje de agradecimiento a los ${ent.length} clientes entregados hoy`,'Oferta para clientes que compraron hace 30 a 60 días'])),
+   tra:R(gasto?`Gasté ${M(gasto)} en anuncios hoy${roas?`; ROAS sobre entregados de ${roas.toFixed(1)}`:''}.`:'Todavía no hay gasto de anuncios registrado hoy. Si tu cuenta de Meta no está conectada en MIA, conéctala en Integraciones.',
+     [['Gasto en ads',M(gasto),gastoA?diff(Math.round(gasto),Math.round(gastoA)):''],['Costo por pedido',cpp?M(cpp):'—','creado'],['Costo por entregado',cpe?M(cpe):'—',''],['Conversaciones',String(leads),cpp&&leads?M(gasto/leads)+' c/u':'']],
+     L([worst&&worst!==best&&`«${worst.nombre}» cuesta ${M(worst.cpl)} por conversación`,sinLeads.length&&`${sinLeads.length} campaña(s) gastan sin traer conversaciones`,roas!=null&&roas<2&&'El ROAS de hoy está por debajo de 2']),
+     L([sinLeads.length&&`Pausar: ${sinLeads.slice(0,2).map(c=>'«'+c.nombre+'»').join(', ')}`,best&&`Subir presupuesto a «${best.nombre}» (${M(best.cpl)} por conversación)`])),
+   cre:R(best?`El anuncio que mejor rinde hoy es «${best.nombre}». Hay que hacer más contenido como ese.`:'Todavía no hay datos de campañas hoy para saber qué contenido funciona.',
+     [['Campañas con gasto',String(camps.length),''],['Mejor costo por conversación',best?M(best.cpl):'—',''],['Peor costo por conversación',worst?M(worst.cpl):'—',''],['Producto más vendido',top?top.nombre:'—','']],
+     L([worst&&worst!==best&&`El contenido de «${worst.nombre}» no está funcionando`]),
+     L([best&&`Grabar 2 variaciones del anuncio «${best.nombre}»`,top&&`Más contenido del producto ${top.nombre}`])),
+   log:R(`Hoy se entregaron ${ent.length} pedidos y hubo ${rec.length} rechazos. Hay ${trans.total} en camino.`,
+     [['Entregados',String(ent.length),cour||''],['Rechazados',String(rec.length),pct(rec.length,ent.length+rec.length)],['En camino',String(trans.total),''],['Por despachar',String(trans.pend),'listos para enviar']],
+     L([trans.pend&&`${trans.pend} pedidos listos esperan ser despachados`,trans.rep&&`${trans.rep} entregas reprogramadas`]),
+     L([trans.pend&&'Agendar el recojo del courier',rec.length&&'Llamar a los clientes que rechazaron para entender por qué'])),
+   inv:R(I.length?(top?`Lo que más sale es ${top.nombre}: quedan ${n(top.disponible)} unidades${days(top)!=null?`, unos ${days(top)} días`:''}.`:`Tienes ${I.length} productos en inventario.`):'No hay productos con inventario registrado en MIA.',
+     [['Productos',String(I.length),''],['Agotados',String(agot.length),''],['Pedir ya (menos de 7 días)',String(pide.length),''],['Bajo el mínimo',String(bajo.length),'']],
+     L([...agot.slice(0,3).map(x=>`${x.nombre}: agotado`),...pide.slice(0,3).map(x=>`${x.nombre}: alcanza para ${days(x)} días`)]),
+     L([pide.length&&`Pedir reposición de ${pide.length} producto(s) hoy`,agot.length&&'Apagar los anuncios de productos agotados'])),
+   fin:R(`Ganancia de hoy: ${M(gan)}${ventas?` (${pct(gan,ventas)} de margen)`:''}, después de producto, envíos, comisiones y publicidad.`,
+     [['Ventas entregadas',M(ventas),''],['Ganancia neta',M(gan),ventas?pct(gan,ventas):''],['Por cobrar a couriers',M(cob),''],['Costo de rechazos',M(sum(rec,p=>n(p.costo_envio_no_entregado))),'']],
+     L([cob>0&&`Los couriers te deben ${M(cob)}`,gan<0&&'Hoy los costos superan a las ventas entregadas','No incluye gastos fijos ni impuestos']),
+     L([cob>0&&'Cobrar las liquidaciones pendientes esta semana',gasto&&gan<0&&'Bajar el gasto en anuncios hasta mejorar la tasa de entrega']))
+  };
+}
+window.unclickCalc=calc;
+
+async function fetchLive(t){
+  const c=await client(),o=n(t.timezone_offset??-5)||-5;
+  const now=new Date(Date.now()+o*36e5),dia=now.toISOString().slice(0,10),ayer=new Date(now.getTime()-864e5).toISOString().slice(0,10);
+  const desde=new Date(Date.parse(ayer+'T00:00:00Z')-o*36e5).toISOString();
+  const ped=cols=>all(()=>c.from('pedidos').select(cols).eq('tienda_id',t.id).gte('updated_at',desde).order('updated_at'));
+  let P;try{P=await ped(COLS+', nivel_riesgo, canal_origen')}catch(e){P=await ped(COLS)}
+  const cnt=async st=>{const {count,error}=await c.from('pedidos').select('id',{count:'exact',head:true}).eq('tienda_id',t.id).in('estado_logistico',st);if(error)throw error;return count||0};
+  const soft=async f=>{try{const {data,error}=await f();if(error)throw error;return data||[]}catch(e){console.warn(e);return[]}};
+  const [G,C,I,CB,total,pend,nc,rep]=await Promise.all([
+    soft(()=>c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:ayer,_hasta:dia})),
+    soft(()=>c.rpc('gasto_por_campana',{_tienda_id:t.id,_desde:dia,_hasta:dia})),
+    soft(()=>c.rpc('inventario',{_tienda_id:t.id})),
+    soft(()=>c.rpc('cobranza_por_courier',{_tienda_id:t.id})),
+    cnt(TRANS),cnt(['pendiente_envio']),cnt(['no_contesto']),cnt(['reprogramado'])]);
+  return calc({P,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
+}
+const inArtifact=()=>/claude|anthropic/.test(location.hostname)||location.protocol==='blob:';
+function setConn(html,ok){$('conn').classList.toggle('ok',!!ok);$('cmsg').innerHTML=html}
+function cbtns(html){document.querySelector('.cbtn').innerHTML=html}
+async function goLive(){
+  const c=await client();
+  setConn('Cargando tus tiendas…');
+  const {data:ts,error}=await c.rpc('mis_tiendas');if(error)throw error;
+  if(!ts||!ts.length){setConn('Tu cuenta no tiene tiendas en MIA.');return}
+  let pick=null;try{pick=localStorage.getItem('unclick-tienda')}catch{}
+  const t0=ts.find(x=>x.id===pick)||ts[0];
+  const {data:t}=await c.from('tiendas').select('*').eq('id',t0.id).single();
+  live={t:{...t0,...(t||{})},ts};
+  await refresh();
+}
+async function refresh(){
+  const t=live.t;setConn(`Leyendo los datos de hoy de ${esc(t.nombre||'tu tienda')}…`,true);
+  const reps=await fetchLive(t);
+  st.A.forEach(a=>{if(reps[a.id])a.rep=reps[a.id]});
+  const hh=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
+  cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
+  $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
+  log('Los agentes leyeron tus datos reales de MIA');render();
+}
+function fail(e){console.error(e);setConn('No se pudo conectar: '+esc(e.message||String(e)))}
+$('conn').addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='cgo'){
+    if(inArtifact()){setConn('Dentro de Claude la página no puede conectarse a MIA. Ábrela desde tu enlace de GitHub Pages para ver tus datos reales.');return}
+    try{const c=await client();const {data}=await c.auth.getSession();if(data.session)await goLive();else $('dlg').showModal()}catch(err){fail(err)}
+  }
+  if(id==='crf')refresh().catch(fail);
+  if(id==='cout'){await sb.auth.signOut();location.reload()}
+});
+$('conn').addEventListener('change',e=>{if(e.target.id!=='tsel')return;const t=live.ts.find(x=>x.id===e.target.value);try{localStorage.setItem('unclick-tienda',t.id)}catch{}sb.from('tiendas').select('*').eq('id',t.id).single().then(({data})=>{live.t={...t,...(data||{})};return refresh()}).catch(fail)});
+$('lcan').addEventListener('click',()=>$('dlg').close());
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').hidden=true;$('lsub').disabled=true;
+  try{const c=await client();const {error}=await c.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error)throw error;$('lp').value='';$('dlg').close();await goLive()}
+  catch(err){$('lerr').textContent=/invalid/i.test(err.message)?'Correo o contraseña incorrectos.':'No se pudo entrar: '+err.message;$('lerr').hidden=false}
+  finally{$('lsub').disabled=false}
+});
+function autoLive(){if(!inArtifact())loadLib().then(client).then(c=>c.auth.getSession()).then(({data})=>{if(data.session)return goLive()}).catch(()=>{})}
 
 const h=window.claude?.hot;
 h?.ready?h.ready(boot):boot(h?.data??null);

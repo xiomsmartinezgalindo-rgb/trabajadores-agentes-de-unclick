@@ -12,10 +12,16 @@
 
 Es un solo archivo, `index.html`, sin dependencias ni compilación. Ábrelo en el navegador.
 
-## Estado
+## Conexión con MIA y Meta
 
-Los reportes y las cifras son **datos de ejemplo**. Todavía no está conectada a los datos reales de MIA ERP. Las tareas que asignas se pierden al recargar la página.
+Con el botón **Conectar con MIA** entras con tu correo y contraseña de MIA ERP. La página lee los datos de hoy de tu tienda y cada agente arma su reporte:
 
-## Siguiente paso
+- **Pedidos**: creados, confirmados, entregados, rechazados, riesgo y duplicados.
+- **Meta Ads**: gasto por día y por campaña, que MIA sincroniza desde tu cuenta de Meta.
+- **Inventario**, **cobranza a couriers** y **ganancia del día**.
 
-Conectar la oficina a la base de datos de MIA (Supabase) para que cada agente escriba su reporte real cada día con los pedidos, las ventas y los anuncios.
+Solo lee: no cambia nada en MIA. Usa la clave pública (publishable) de Supabase que ya usa MIA; tus datos los protege tu inicio de sesión.
+
+La conexión no funciona dentro de Claude (ahí la página no puede salir a internet). Úsala desde GitHub Pages.
+
+Sin iniciar sesión, la oficina muestra datos de ejemplo. Las tareas de los agentes son una simulación y se pierden al recargar.
