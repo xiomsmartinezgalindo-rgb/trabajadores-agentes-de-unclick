@@ -172,6 +172,18 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
 .rej{opacity:.55}.rej .pt,.ac.rej{text-decoration:line-through}
 .nop{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:#8a8f9c;border-radius:999px;padding:2px 9px;margin:0 6px;vertical-align:1px}
 .bb{display:inline-flex;gap:6px;flex-wrap:wrap}
+.ord{margin:0 max(3vw,16px) 16px;padding:16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.ord h2{margin:0;font-size:20px;font-weight:900}.ord>.empty{margin:2px 0 10px;font-size:14px}
+#of{display:flex;gap:8px;flex-wrap:wrap}#ot{flex:1 1 260px;min-height:44px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.ex{margin:8px 0 0;font-size:13px;color:var(--soft)}.lk{background:none;border:0;padding:2px 0;font:inherit;color:var(--acc);font-weight:700;cursor:pointer;text-align:left}
+.ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ol li{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.ol .oh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.ol .ot{font-weight:800}.ol .om{font-size:14px;color:var(--soft)}
+.ol select,.ol input[type=number]{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);color:var(--ink);max-width:100%}
+.ol input[type=number]{width:90px}
+.est{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:2px 9px;color:#fff;background:#8a8f9c}
+.est.e-propuesta{background:#d98200}.est.e-esperando{background:#2f6bff}.est.e-hecha{background:#0f7a3d}.est.e-error,.est.e-atrasado{background:#c93030}
+#ab b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -203,6 +215,18 @@ span.b{display:inline-flex;align-items:center;opacity:.5}
   </form>
 </dialog>
 <section class="plan" id="plan" aria-label="Plan del gerente"></section>
+<section class="ord" aria-label="Dar una orden">
+  <h2>Dar una orden</h2>
+  <p class="empty">Escríbela como se la dirías a tu equipo. El agente la convierte en una propuesta y solo se ejecuta cuando la apruebas.</p>
+  <form id="of"><input id="ot" placeholder="Ej.: Rosa, hoy ingresan 50 unidades de faja reductora en la tarde" aria-label="Orden"><button class="b p" type="submit">Dar orden</button></form>
+  <p class="ex">Ejemplos: <button type="button" class="lk" data-ej>Rosa, hoy ingresan 50 unidades en la tarde</button> · <button type="button" class="lk" data-ej>Confirma el pedido #1043</button> · <button type="button" class="lk" data-ej>Pausa el bot del 987654321</button> · <button type="button" class="lk" data-ej>Escribe al 987654321: Hola, tu pedido sale hoy</button> · <button type="button" class="lk" data-ej>Escribe a los reprogramados</button></p>
+  <ul id="ol" class="ol"></ul>
+</section>
+<dialog id="adlg"><form method="dialog">
+  <h2 id="ah"></h2><div id="ab" class="empty"></div>
+  <p id="aerr" class="lerr" hidden></p>
+  <div class="row"><button class="b p" type="button" id="ago">Aprobar y ejecutar</button><button class="b" type="button" id="acan">No ejecutar</button></div>
+</form></dialog>
 <section class="dash" id="dash" aria-labelledby="dth">
   <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
   <div class="tiles" id="tiles"></div>
@@ -531,6 +555,7 @@ function today(){return new Date().toLocaleDateString('es-PE',{weekday:'long',da
 function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p.res)}</p>
   <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
   <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
+  ${(()=>{const O=typeof ordFor==='function'?ordFor(a):[];if(!O.length)return '';const now=Date.now();return `<h3>Órdenes que le diste</h3><ul>${O.map(o=>{const late=o.estado==='esperando'&&o.due<now,e=late?'atrasado':o.estado;return `<li>${o.kind==='ingreso'?`${o.qty} u de ${esc(o.pname||o.prodT||'producto')}, ${esc(o.cuando)}`:esc(o.txt)} <span class="est e-${e}">${ESTX[e]}</span></li>`}).join('')}</ul>`})()}
   <h3>Recomienda hacer</h3><ul>${p.ac.map((x,i)=>{const key=a.id+'|'+x,ok=(st.asg||[]).includes(key),no=(st.rej||[]).includes(key),can=!skip(x)&&a.id!=='ger';return `<li class="ac ${no?'rej':''}">${esc(x)}${!can?'':ok?'<button class="b sm" disabled>Aprobada</button>':no?`<span class="nop">No aprobada</span><button class="b sm" data-act="unr" data-i="${i}">Deshacer</button>`:`<button class="b sm p" data-act="apa" data-i="${i}">Aprobar</button><button class="b sm" data-act="rja" data-i="${i}">No aprobar</button>`}</li>`}).join('')}</ul>
   ${(()=>{const L=p.list||(a.id==='ate'&&!live?DEMO_LIST:null);if(!L)return '';const done=sentSet();
     return `<h3>Mensajes listos para WhatsApp (${L.length})</h3><p class="empty" style="font-size:13px;margin:0 0 6px">«Aprobar y enviar» te muestra el mensaje para que lo revises y, cuando confirmas, sale por WhatsApp desde tu número de MIA. «No aprobar» lo descarta y no se envía.</p>${L.filter(x=>x.tel).length>1?`<div class="row" style="margin:0 0 6px"><button class="b" data-act="sall">Aprobar y enviar todos los pendientes</button></div>`:''}${L.length?`<ul class="ml">${L.map((x,i)=>{const key=a.id+'|'+(x.codigo||x.tel),ok=done.has(key),sent=apSet().has(key),no=lsSet('unclick-rechazados').has(key),url=x.tel?`https://mia-erp.pages.dev/whatsapp?tel=${encodeURIComponent(x.tel)}`:'';return `<li class="${ok||sent?'sent':''} ${no?'rej':''}"><b>${esc(x.nombre||x.tel||'Cliente')}</b> <small>${esc([x.codigo,x.estado,x.det].filter(Boolean).join(' · '))}</small>${sent?' <span class="okp">Enviado</span>':''}${no?' <span class="nop">No aprobado · no se envía</span>':''}<p>${esc(x.msg)}</p><div class="row" style="margin-top:6px">${sent?(url?`<a class="b" href="${url}" target="_blank" rel="noreferrer">Ver chat en MIA</a>`:''):no?`<button class="b" data-act="unm" data-k="${esc(key)}">Deshacer</button>`:`<button class="b p" data-act="apr" data-i="${i}">Aprobar y enviar</button><button class="b" data-act="rjm" data-i="${i}" data-k="${esc(key)}">No aprobar</button><button class="b" data-act="cpy" data-i="${i}">Copiar</button>`}</li>`}).join('')}</ul>`:'<p class="empty">No hay clientes para escribir ahora.</p>'}`})()}
@@ -698,7 +723,7 @@ function calc(D){
   return OUT;
 }
 window.unclickCalc=calc;
-window.unclickTest=(m,l)=>{sb=m;live=l;return st};
+window.unclickTest=(m,l,inv)=>{if(m!==undefined){sb=m;live=l}if(inv){INV=inv;renderOrd()}return st};
 
 async function fetchLive(t){
   const c=await client(),o=n(t.timezone_offset??-5)||-5;
@@ -716,6 +741,7 @@ async function fetchLive(t){
     soft(()=>c.rpc('inventario',{_tienda_id:t.id})),
     soft(()=>c.rpc('cobranza_por_courier',{_tienda_id:t.id})),
     cnt(TRANS),cnt(['pendiente_envio']),cnt(['no_contesto']),cnt(['reprogramado'])]);
+  INV=I;
   return calc({RP,tienda:t.nombre,P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
 }
 const inArtifact=()=>/claude|anthropic/.test(location.hostname)||location.protocol==='blob:';
@@ -741,7 +767,7 @@ async function refresh(){
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
   $('note').textContent='Reportes con tus datos reales de MIA y Meta. Las tareas de los agentes siguen siendo una simulación.';
-  setGer();st.asg=[];st.rej=[];
+  setGer();st.asg=[];st.rej=[];renderOrd();
   $('bsub').textContent='Leyendo los últimos 11 días de WhatsApp en MIA…';
   fetchBot(t).then(R=>{renderBot(R,true);if(BOTDAYS)renderDash(BOTDAYS,R,true);$('bsub').textContent='Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.';setGer();renderPlan()}).catch(e=>{console.error(e);$('bsub').textContent='No se pudo leer el reporte del bot: '+(e.message||e)});
   log('Los agentes leyeron tus datos reales de MIA');render();renderPlan();
@@ -972,6 +998,109 @@ $('sgo').addEventListener('click',async()=>{
   if(err||f){$('serr').textContent=[ok?`${ok} en cola.`:'',err,f].filter(Boolean).join(' ');$('serr').hidden=false;$('sgo').textContent='Listo';render();return}
   $('sdlg').close();SQ=null;render();
 });
+
+/* ---------- Órdenes: se proponen, se aprueban y recién se ejecutan en MIA ---------- */
+let INV=null;
+const DEMO_INV=[{producto_id:null,nombre:'Faja reductora',stock:12},{producto_id:null,nombre:'Corrector de postura',stock:30},{producto_id:null,nombre:'Rodillera deportiva',stock:8}];
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let ORD=(()=>{try{return JSON.parse(localStorage.getItem('unclick-ordenes')||'[]')}catch{return[]}})();
+function saveOrd(){try{localStorage.setItem('unclick-ordenes',JSON.stringify(ORD.slice(0,40)))}catch{}}
+const AGN=id=>st.A.find(a=>a.id===id)||{name:'',role:''};
+function cuando(t){const x=nrm(t),d=new Date();let h=null,dia=0;
+  const y=x.replace(/\b(en|por|de) la manana\b/g,' ');if(/pasado manana/.test(y))dia=2;else if(/\bmanana\b/.test(y))dia=1;
+  const m=x.match(/a las (\d{1,2})(?::(\d\d))?\s*(pm|am)?/)||x.match(/\b(\d{1,2})\s*(pm|am)\b/);
+  if(m){h=+m[1];const ap=m[3]||m[2];if(ap==='pm'&&h<12)h+=12;else if(!ap&&h<8)h+=12}
+  else if(/tarde/.test(x))h=19;else if(/noche/.test(x))h=22;else if(/(en|por) la manana/.test(x))h=12;else h=20;
+  d.setDate(d.getDate()+dia);d.setHours(h,0,0,0);
+  const txt=(dia===0?'hoy':dia===1?'mañana':'pasado mañana')+(m?` a las ${h>12?h-12:h}${h>=12?' p. m.':' a. m.'}`:/tarde/.test(x)?' en la tarde':/noche/.test(x)?' en la noche':/(en|por) la manana/.test(x)?' en la mañana':'');
+  return {due:d.getTime(),txt}}
+function matchProd(t){const L=INV||DEMO_INV,x=nrm(t);if(!x.trim())return null;const w=x.split(/\s+/).filter(v=>v.length>2).map(v=>v.replace(/(es|s)$/,''));let best=null,sc=0;for(const p of L){const n=nrm(p.nombre),k=w.filter(v=>n.includes(v)).length;if(k>sc){sc=k;best=p}}return best}
+function parseOrden(txt){
+  const x=nrm(txt);let m;
+  const named=st.A.find(a=>new RegExp('\\b'+nrm(a.name)+'\\b').test(x));
+  if((m=x.match(/(?:ingres|lleg|entr|viene|vienen)\w*\s+(\d+)\s*(?:unidades|unid|und|uds|u|pzas|piezas)?\b\s*(?:de(?:l)?\s+)?(.*)$/))){
+    const qty=+m[1];let rest=m[2]||'';const cut=rest.search(/\b(hoy|manana|pasado|en la|por la|a las|esta)\b/);const prodT=cut>=0?rest.slice(0,cut):rest;const w=cuando(cut>=0?rest.slice(cut):x);const pr=matchProd(prodT);
+    return {ag:'inv',kind:'ingreso',qty,prodT:prodT.trim(),pid:pr?.producto_id||null,pname:pr?.nombre||'',due:w.due,cuando:w.txt}}
+  if((m=x.match(/\b(confirm|cancel|anul)\w*\s+(?:el\s+)?pedido\s*#?\s*([a-z0-9-]+)/)))return {ag:'con',kind:'pedido',acc:m[1]==='confirm'?'confirmado':'cancelado',cod:m[2]};
+  if((m=x.match(/\b(pausa|pausar|deten|apaga|para|reactiva|activa|prende|enciende)\w*\s+(?:el\s+)?bot\b.*?(\+?\d[\d\s]{7,})/)))return {ag:'cie',kind:'bot',pausar:/^(pausa|deten|apaga|para)/.test(m[1]),tel:m[2].replace(/\D/g,'')};
+  if((m=String(txt).match(/(?:escrib|envi|envía|mand)\w*\s+(?:un\s+mensaje\s+)?(?:a|al)\s+(?:numero\s+|número\s+)?(\+?\d[\d\s]{7,}\d)\s*[:,-]?\s*(.+)$/i)))return {ag:'ate',kind:'wa',tel:m[1].replace(/\D/g,''),msg:m[2].trim()};
+  if(/(escrib|envi|mand)\w*.*(reprogram|no contest)/.test(x))return {ag:'ate',kind:'lista'};
+  if(/(escrib|envi|mand)\w*.*calientes/.test(x))return {ag:'cie',kind:'lista'};
+  const kw=[['inv',/stock|inventario|unidades|almacen|producto/],['tra',/anuncio|campana|meta|presupuesto|roas|cpa/],['con',/confirm|pedido|llamar|llama/],['log',/courier|envio|motorizado|shalom|olva|despach/],['fin',/pago|cobr|liquid|gasto|ganancia|caja/],['cre',/video|creativo|contenido|foto|reel|tiktok/],['crm',/recompra|cliente antiguo|crm|postventa/],['cie',/bot|cierre|chat/],['rie',/riesgo|fraude|adelanto|yape/],['ate',/whatsapp|respuesta|reclamo|atencion/]];
+  const k=kw.find(([,re])=>re.test(x));
+  return {ag:named?.id||k?.[0]||'sup',kind:'tarea'}}
+function descOrd(o){
+  if(o.kind==='ingreso')return `Anotar ingreso esperado de <b>${o.qty} unidades</b> de <b>${esc(o.pname||o.prodT||'producto sin elegir')}</b>, ${esc(o.cuando)}. Cuando confirmes que llegó, lo registra como entrada en el inventario de MIA.`;
+  if(o.kind==='pedido')return `${o.acc==='confirmado'?'Confirmar':'Cancelar'} el pedido <b>${esc(o.cod)}</b> en MIA.`;
+  if(o.kind==='bot')return `${o.pausar?'Pausar':'Reactivar'} el bot en el chat del <b>${esc(o.tel)}</b>.`;
+  if(o.kind==='wa')return `Enviar por WhatsApp al <b>${esc(o.tel)}</b>: «${esc(o.msg)}»`;
+  if(o.kind==='lista')return `Preparar los mensajes para ${o.ag==='ate'?'los reprogramados y los que no contestaron':'los clientes calientes'} y enviarlos cuando los apruebes.`;
+  return `Agregar a las tareas de ${esc(AGN(o.ag).name)}. Esto no cambia nada en tus sistemas: lo hace tu equipo.`}
+const ESTX={propuesta:'Espera tu aprobación',esperando:'Esperando que llegue',hecha:'Hecho',error:'No se pudo',rechazada:'No aprobada',atrasado:'Atrasado'};
+function renderOrd(){
+  const now=Date.now(),L=INV||DEMO_INV;
+  $('ol').innerHTML=ORD.slice(0,8).map(o=>{const a=AGN(o.ag),late=o.estado==='esperando'&&o.due&&o.due<now,e=late?'atrasado':o.estado;
+    let act='';
+    if(o.estado==='propuesta')act=`<button class="b p" data-o="ok" data-id="${o.id}">${o.kind==='ingreso'?'Aprobar (anotar)':o.kind==='tarea'?'Aprobar':'Aprobar y ejecutar'}</button><button class="b" data-o="no" data-id="${o.id}">No aprobar</button>`;
+    else if(o.estado==='esperando')act=`${o.pid||!INV?'':`<select data-o="prod" data-id="${o.id}" aria-label="Producto"><option value="">Elige el producto…</option>${L.map(p=>`<option value="${esc(p.producto_id)}" ${p.producto_id===o.pid?'selected':''}>${esc(p.nombre)} (stock ${n(p.stock)})</option>`).join('')}</select>`}<label class="om">Llegaron <input type="number" min="1" value="${o.qty}" data-o="qty" data-id="${o.id}"> u</label><button class="b p" data-o="lleg" data-id="${o.id}">Llegó: registrar en MIA</button><button class="b" data-o="no" data-id="${o.id}">Ya no viene</button>`;
+    else if(o.estado==='rechazada')act=`<button class="b" data-o="undo" data-id="${o.id}">Deshacer</button>`;
+    else if(o.estado==='error')act=`<button class="b" data-o="ok" data-id="${o.id}">Reintentar</button><button class="b" data-o="no" data-id="${o.id}">Descartar</button>`;
+    return `<li><div class="oh"><span class="ot">${esc(a.name)}</span><span class="est e-${e}">${ESTX[e]}</span><span class="om">«${esc(o.txt)}»</span></div><div>${descOrd(o)}${o.res?`<div class="om">${esc(o.res)}</div>`:''}</div>${act?`<div class="row">${act}</div>`:''}</li>`}).join('');
+}
+function ask(t,body,ok){return new Promise(res=>{$('ah').textContent=t;$('ab').innerHTML=body;$('aerr').hidden=true;$('ago').textContent=ok||'Aprobar y ejecutar';$('ago').disabled=false;$('ago').hidden=false;
+  const done=v=>{$('ago').onclick=$('acan').onclick=null;res(v)};$('ago').onclick=()=>done(true);$('acan').onclick=()=>{$('adlg').close();done(false)};$('adlg').showModal()})}
+function aerr(m){$('aerr').textContent=m;$('aerr').hidden=false;$('ago').hidden=true;$('acan').textContent='Cerrar'}
+const isLive=()=>!!(live&&sb);
+async function runOrd(o){
+  const ag=AGN(o.ag),tid=live?.t?.id;
+  if(o.kind==='tarea'){const a=st.A.find(x=>x.id===o.ag);a.queue.push(o.txt);if(!a.task)next(a);o.estado='hecha';o.res=`Quedó en las tareas de ${a.name}.`;log(`Le diste una orden a ${a.name}: ${o.txt}`);return}
+  if(o.kind==='ingreso'){o.estado='esperando';o.res='';log(`${ag.name} anotó: ingresan ${o.qty} u de ${o.pname||o.prodT||'producto'} ${o.cuando}.`);return}
+  if(o.kind==='lista'){const a=st.A.find(x=>x.id===o.ag);o.estado='hecha';o.res='Abrí la lista de mensajes: apruébalos ahí.';st.sel=a.id;st.tab='rep';render();openSend(a,null);return}
+  if(!isLive()){o.estado='error';o.res='Esto es un ejemplo: conéctate con MIA en tu link de GitHub para ejecutarlo. No se cambió nada.';return}
+  $('acan').textContent='No ejecutar';
+  if(o.kind==='pedido'){
+    const {data,error}=await sb.from('pedidos').select('id, codigo, nombre_cliente, gestion, estado_logistico, monto_cobrar').eq('tienda_id',tid).ilike('codigo',`%${o.cod}%`).limit(5);
+    if(error)throw error;if(!data?.length){o.estado='error';o.res=`No encontré el pedido ${o.cod} en MIA.`;return}
+    const p=data.find(x=>nrm(x.codigo).replace(/^#/,'')===o.cod.replace(/^#/,''))||(data.length===1?data[0]:null);
+    if(!p){o.estado='error';o.res=`Hay varios pedidos que coinciden con ${o.cod}: ${data.map(x=>x.codigo).join(', ')}. Escribe el código completo.`;return}
+    if(!await ask(`¿${o.acc==='confirmado'?'Confirmo':'Cancelo'} este pedido?`,`<b>${esc(p.codigo)}</b> · ${esc(p.nombre_cliente||'')} · ${S2(n(p.monto_cobrar))}<br>Hoy está: ${esc(p.gestion||'sin gestión')} · ${esc(p.estado_logistico||'')}`)){o.estado='propuesta';return}
+    const {error:e2}=await sb.from('pedidos').update(o.acc==='confirmado'?{gestion:'confirmado',metodo_confirmacion:'whatsapp',gestion_detalle:null}:{gestion:'cancelado',metodo_confirmacion:'whatsapp',gestion_detalle:'Cancelado desde la Oficina Unclick'}).eq('id',p.id);
+    if(e2){aerr(e2.message);throw e2}$('adlg').close();o.estado='hecha';o.res=`Pedido ${p.codigo} ${o.acc} en MIA.`;log(`${ag.name}: pedido ${p.codigo} ${o.acc}.`);return}
+  if(o.kind==='bot'){
+    const {data,error}=await sb.from('wa_conversaciones').select('id, nombre, telefono, bot_pausado').eq('tienda_id',tid).ilike('telefono',`%${o.tel.slice(-9)}`).limit(3);
+    if(error)throw error;if(data?.length!==1){o.estado='error';o.res=data?.length?'Hay más de un chat con ese número.':`No encontré un chat con el ${o.tel}.`;return}
+    const c=data[0];if(!await ask(`¿${o.pausar?'Pauso':'Reactivo'} el bot en este chat?`,`<b>${esc(c.nombre||c.telefono)}</b> · ${esc(c.telefono)}<br>Ahora el bot está ${c.bot_pausado?'pausado':'activo'}.`)){o.estado='propuesta';return}
+    const {error:e2}=await sb.from('wa_conversaciones').update({bot_pausado:!!o.pausar}).eq('id',c.id);if(e2){aerr(e2.message);throw e2}
+    $('adlg').close();o.estado='hecha';o.res=`Bot ${o.pausar?'pausado':'reactivado'} en el chat de ${c.nombre||c.telefono}.`;log(`${ag.name}: ${o.res}`);return}
+  if(o.kind==='wa'){
+    if(!await ask('¿Envío este WhatsApp?',`Para <b>${esc(o.tel)}</b>:<br>«${esc(o.msg)}»<br><small>Sale desde tu número de MIA.</small>`)){o.estado='propuesta';return}
+    const {error}=await sb.rpc('wa_enviar',{_tienda:tid,_telefono:o.tel,_texto:o.msg,_pedido:null});if(error){aerr(error.message);throw error}
+    const f=await flushWA(tid);$('adlg').close();o.estado=f?'error':'hecha';o.res=f||'Mensaje enviado.';log(`${ag.name}: WhatsApp al ${o.tel} ${f?'con problema':'enviado'}.`);return}
+}
+async function llego(o){
+  const L=INV||DEMO_INV,p=L.find(x=>x.producto_id&&x.producto_id===o.pid);
+  if(!isLive()){o.res='Esto es un ejemplo: conéctate con MIA para registrar el ingreso. No se cambió nada.';return}
+  if(!p){o.res='Elige primero el producto.';return}
+  if(!await ask('¿Registro este ingreso en MIA?',`Entrada de <b>${o.qty} unidades</b> de <b>${esc(p.nombre)}</b>.<br>Stock ahora: ${n(p.stock)} → quedará en ${n(p.stock)+o.qty}.`,'Aprobar y registrar'))return;
+  const {error}=await sb.rpc('registrar_stock',{_tienda_id:live.t.id,_producto_id:p.producto_id,_variante_id:null,_tipo:'entrada',_cantidad:o.qty,_motivo:`Ingreso desde Oficina Unclick: ${o.txt}`.slice(0,200)});
+  if(error){aerr(error.message);return}
+  $('adlg').close();p.stock=n(p.stock)+o.qty;o.estado='hecha';o.res=`Registrado en MIA: +${o.qty} u de ${p.nombre}.`;log(`Rosa registró el ingreso: +${o.qty} u de ${p.nombre}.`);
+}
+$('of').addEventListener('submit',e=>{e.preventDefault();const t=$('ot').value.trim();if(!t)return;
+  const o={id:Date.now().toString(36),txt:t,estado:'propuesta',ts:Date.now(),...parseOrden(t)};ORD.unshift(o);saveOrd();$('ot').value='';
+  log(`Le diste una orden a ${AGN(o.ag).name}: ${t}`);renderOrd();render()});
+document.querySelector('.ord .ex').addEventListener('click',e=>{const b=e.target.closest('[data-ej]');if(b){$('ot').value=b.textContent;$('ot').focus()}});
+$('ol').addEventListener('change',e=>{const el=e.target.closest('[data-o]');if(!el)return;const o=ORD.find(x=>x.id===el.dataset.id);if(!o)return;
+  if(el.dataset.o==='prod'){const p=(INV||[]).find(x=>String(x.producto_id)===el.value);o.pid=p?.producto_id||null;o.pname=p?.nombre||o.pname}
+  if(el.dataset.o==='qty')o.qty=Math.max(1,Math.round(+el.value||o.qty));saveOrd();renderOrd()});
+$('ol').addEventListener('click',async e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=ORD.find(x=>x.id===b.dataset.id);if(!o)return;
+  const k=b.dataset.o;b.disabled=true;
+  try{if(k==='ok')await runOrd(o);else if(k==='no'){o.estado='rechazada';o.res='No se ejecutó nada.';log(`No aprobaste la orden: ${o.txt}`)}else if(k==='undo'){o.estado='propuesta';o.res=''}else if(k==='lleg')await llego(o)}
+  catch(err){console.error(err);o.estado='error';o.res='No se pudo: '+(err.message||err)}
+  saveOrd();renderOrd();render()});
+function ordFor(a){return ORD.filter(o=>o.ag===a.id&&!['rechazada'].includes(o.estado)).slice(0,5)}
+setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==='esperando'&&o.due<now&&!o.avisado){o.avisado=1;ch=true;log(`Rosa: el ingreso de ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando}) todavía no se registra.`)}});if(ch){saveOrd();renderOrd();render()}},30000);
+renderOrd();
 $('plan').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const rj=e.target.closest('[data-rej]');if(rj){reject(st.pri[+rj.dataset.rej]);renderPlan();render();return}
