@@ -12,6 +12,15 @@
 
 Es un solo archivo, `index.html`, sin dependencias ni compilación. Ábrelo en el navegador.
 
+## Metas
+
+Definidas en `GOAL` dentro de `index.html`:
+
+- **Pedidos:** mínimo 20 al día, y cada día 10% más que los pedidos creados ayer.
+- **ROAS:** 3 o más. Se mide como ROAS estimado: valor de los pedidos creados hoy (sin cancelados ni duplicados) × tasa de entrega ÷ gasto en Meta de hoy.
+
+La Supervisora de ventas y el Trafficker reportan el avance y recomiendan subir o bajar presupuesto según el ROAS.
+
 ## Conexión con MIA y Meta
 
 Con el botón **Conectar con MIA** entras con tu correo y contraseña de MIA ERP. La página lee los datos de hoy de tu tienda y cada agente arma su reporte:

@@ -144,7 +144,7 @@ const T=(t,p,r)=>({t,p,r});
 const R=(res,k,al,ac)=>({res,k,al,ac});
 const seed=[
  ['sup','Sandra','Supervisora de ventas','equipo',0,'#1d2030','#d9a77f','#2a2a2a',T('Armar el plan de ventas de mañana',55,true),['Revisar metas con el equipo'],['Repartió 18 tareas del día'],
-  R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos: faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
+  R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos (136 de ayer + 10%): faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
  ['con','Valeria','Confirmadora de pedidos','pedidos',0,'#2f6bff','#f1c7a1','#3a2418',T('Llamar a 21 clientes que no respondieron',45,false),['Reprogramar entregas del sábado'],['Confirmó 112 pedidos'],
   R('Confirmé 112 de 148 pedidos. El bot hizo la mayoría; yo llamé a los dudosos.',[['Confirmados','112','76%'],['Sin respuesta','21','14%'],['Cancelados','15','10%'],['Tiempo de confirmación','38 min','promedio']],['21 pedidos siguen sin responder desde la mañana'],['Insistir por llamada a los sin respuesta','Ofrecer cambio de fecha en vez de cancelar'])],
  ['rie','Bruno','Analista de riesgo','pedidos',1,'#e0453a','#c99572','#1c1c1c',T('Revisar 11 pedidos con riesgo alto',100,true),['Cruzar duplicados con clientes bloqueados'],['Bloqueó 3 duplicados'],
@@ -185,7 +185,7 @@ function scene(){
     v.forEach((h,i)=>s+=`<rect x="${x+12+i*19}" y="${66-h}" width="12" height="${h}" rx="2" fill="${k===2?'#ff5a36':'#5aa0ff'}"/>`);
   });
   s+=`<rect x="520" y="22" width="160" height="44" rx="22" fill="#fff"/><circle cx="548" cy="44" r="9" fill="#ff5a36"/><text x="566" y="51" font-size="21" font-weight="900" fill="#1d2030">Unclick</text>`;
-  s+=`<rect x="900" y="12" width="250" height="62" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text x="914" y="56" font-size="13" fill="#5c6070">150 pedidos · 85% entregados</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
+  s+=`<rect x="900" y="12" width="250" height="62" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text id="wbt" x="914" y="56" font-size="13" fill="#5c6070">150 pedidos · ROAS 3 o más</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
   s+=`<rect x="20" y="${CY-14}" width="1160" height="28" rx="14" fill="#d9b585" opacity=".55"/>`;
   for(const [id,r] of Object.entries(RM)){
     s+=`<g data-room="${id}" class="room"><rect class="rug" x="${r.x}" y="${r.y}" width="${W}" height="${H}" rx="22" fill="${r.c}" stroke="${r.e}" stroke-width="4"/>`;
@@ -358,6 +358,8 @@ $('add').addEventListener('submit',e=>{
 
 
 /* ---------- Conexión con MIA (Supabase) ---------- */
+/* Metas: mínimo de pedidos al día, crecimiento diario sobre los pedidos de ayer y ROAS mínimo. */
+const GOAL={base:20,crec:0.10,roas:3};
 const MIA={url:'https://blgjrcqikkezsreqfurf.supabase.co',key:'sb_publishable_EaCdXQ1y5nNiMgXNKpVp5w_Fok3gKcV'};
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 const TRANS=['pendiente_envio','en_ruta','en_agencia','en_destino','por_entregar','reprogramado','no_contesto'];
@@ -402,13 +404,19 @@ function calc(D){
   const sinLeads=camps.filter(c=>!n(c.leads));
   const cpp=cre.length&&gasto?gasto/cre.length:null,cpe=ent.length&&gasto?gasto/ent.length:null,roas=gasto?ventas/gasto:null;
   const rec30=cre.filter(p=>p.canal_origen==='recompra'),pend=sinResp+sinGest+faltan;
+  const meta=Math.max(GOAL.base,Math.ceil(creA.length*(1+GOAL.crec))),falta=Math.max(0,meta-cre.length);
+  const resueltos=ent.length+rec.length,tasaEnt=resueltos>=5?ent.length/resueltos:0.8;
+  const valorHoy=sum(cre.filter(p=>!['cancelado','duplicado'].includes(p.gestion)),vta);
+  const roasE=gasto?valorHoy*tasaEnt/gasto:null;
+  const extra=falta&&cpp?falta*cpp:null;
   const L=(a)=>a.filter(Boolean);
   const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
+  calc.meta={meta,roasE};
   return {
-   sup:R(`Hoy van ${cre.length} pedidos creados, ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
-     [['Pedidos creados',String(cre.length),diff(cre.length,creA.length)],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
-     L([pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
-     L([pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
+   sup:R(falta?`Vamos ${cre.length} de ${meta} pedidos de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${cre.length} pedidos de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
+     [['Meta de hoy',`${cre.length} de ${meta}`,pct(cre.length,meta)+(creA.length?` · ayer ${creA.length} + 10%`:' · mínimo 20')],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} o más`],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
+     L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
+     L([falta&&roasE!=null&&roasE>=GOAL.roas&&`El ROAS aguanta: subir el presupuesto${extra?` unos ${M(extra)}`:''} para llegar a la meta`,falta&&roasE!=null&&roasE<GOAL.roas&&'No subir presupuesto todavía: primero mejorar el ROAS',`Meta de mañana: ${Math.max(GOAL.base,Math.ceil(cre.length*(1+GOAL.crec)))} pedidos`,pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
    con:R(cre.length?`Confirmé ${conf.length} pedidos hoy. De los ${cre.length} creados, ${pend} siguen pendientes.`:'Todavía no entran pedidos hoy.',
      [['Confirmados hoy',String(conf.length),pct(conf.length,cre.length)],['Sin respuesta',String(sinResp),''],['Sin gestionar',String(sinGest),''],['Cancelados',String(canc),pct(canc,cre.length)]],
      L([sinGest&&`${sinGest} pedidos nadie los ha tocado todavía`,faltan&&`${faltan} pedidos tienen datos incompletos`]),
@@ -425,10 +433,10 @@ function calc(D){
      [['Pedidos de recompra',String(rec30.length),''],['Ventas por recompra',M(sum(rec30,vta)),''],['Clientes entregados hoy',String(ent.length),'listos para recompra'],['Ventas entregadas',M(ventas),'']],
      L([!rec30.length&&'Ningún pedido de recompra hoy']),
      L([ent.length&&`Mensaje de agradecimiento a los ${ent.length} clientes entregados hoy`,'Oferta para clientes que compraron hace 30 a 60 días'])),
-   tra:R(gasto?`Gasté ${M(gasto)} en anuncios hoy${roas?`; ROAS sobre entregados de ${roas.toFixed(1)}`:''}.`:'Todavía no hay gasto de anuncios registrado hoy. Si tu cuenta de Meta no está conectada en MIA, conéctala en Integraciones.',
-     [['Gasto en ads',M(gasto),gastoA?diff(Math.round(gasto),Math.round(gastoA)):''],['Costo por pedido',cpp?M(cpp):'—','creado'],['Costo por entregado',cpe?M(cpe):'—',''],['Conversaciones',String(leads),cpp&&leads?M(gasto/leads)+' c/u':'']],
-     L([worst&&worst!==best&&`«${worst.nombre}» cuesta ${M(worst.cpl)} por conversación`,sinLeads.length&&`${sinLeads.length} campaña(s) gastan sin traer conversaciones`,roas!=null&&roas<2&&'El ROAS de hoy está por debajo de 2']),
-     L([sinLeads.length&&`Pausar: ${sinLeads.slice(0,2).map(c=>'«'+c.nombre+'»').join(', ')}`,best&&`Subir presupuesto a «${best.nombre}» (${M(best.cpl)} por conversación)`])),
+   tra:R(gasto?`Gasté ${M(gasto)} en anuncios hoy. ROAS estimado ${roasE.toFixed(1)} (meta ${GOAL.roas}): ${roasE>=GOAL.roas?'estamos en meta':'estamos debajo de la meta'}.`:'Todavía no hay gasto de anuncios registrado hoy. Si tu cuenta de Meta no está conectada en MIA, conéctala en Integraciones.',
+     [['Gasto en ads',M(gasto),gastoA?diff(Math.round(gasto),Math.round(gastoA)):''],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} · entregado ${roas!=null?roas.toFixed(1):'—'}`],['Costo por pedido',cpp?M(cpp):'—','creado'],['Pedidos para la meta',`${cre.length} de ${meta}`,falta?`faltan ${falta}`:'cumplida']],
+     L([roasE!=null&&roasE<GOAL.roas&&`ROAS estimado ${roasE.toFixed(1)}, debajo de la meta de ${GOAL.roas}`,worst&&worst!==best&&`«${worst.nombre}» cuesta ${M(worst.cpl)} por conversación`,sinLeads.length&&`${sinLeads.length} campaña(s) gastan sin traer conversaciones`]),
+     L([falta&&roasE!=null&&roasE>=GOAL.roas&&`Escalar ~10% el presupuesto de las campañas con mejor costo${extra?` (unos ${M(extra)} más)`:''} para sumar ${falta} pedidos`,roasE!=null&&roasE<GOAL.roas&&'Bajar presupuesto a lo que no trae pedidos hasta volver a ROAS 3',sinLeads.length&&`Pausar: ${sinLeads.slice(0,2).map(c=>'«'+c.nombre+'»').join(', ')}`,best&&`Subir presupuesto a «${best.nombre}» (${M(best.cpl)} por conversación)`])),
    cre:R(best?`El anuncio que mejor rinde hoy es «${best.nombre}». Hay que hacer más contenido como ese.`:'Todavía no hay datos de campañas hoy para saber qué contenido funciona.',
      [['Campañas con gasto',String(camps.length),''],['Mejor costo por conversación',best?M(best.cpl):'—',''],['Peor costo por conversación',worst?M(worst.cpl):'—',''],['Producto más vendido',top?top.nombre:'—','']],
      L([worst&&worst!==best&&`El contenido de «${worst.nombre}» no está funcionando`]),
@@ -483,6 +491,7 @@ async function refresh(){
   const t=live.t;setConn(`Leyendo los datos de hoy de ${esc(t.nombre||'tu tienda')}…`,true);
   const reps=await fetchLive(t);
   st.A.forEach(a=>{if(reps[a.id])a.rep=reps[a.id]});
+  const wb=$('wbt');if(wb&&calc.meta)wb.textContent=`${calc.meta.meta} pedidos · ROAS ${GOAL.roas} o más`;
   const hh=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
   setConn(`Datos reales de <b>${esc(t.nombre||'tu tienda')}</b> · actualizado ${hh}`,true);
   cbtns((live.ts.length>1?`<select id="tsel" aria-label="Tienda">${live.ts.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nombre||x.id)}</option>`).join('')}</select>`:'')+`<button class="b p" id="crf" type="button">Actualizar</button><button class="b" id="cout" type="button">Salir</button>`);
