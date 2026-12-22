@@ -7,6 +7,9 @@
 - Muestra un plano de la oficina con 12 agentes: Gerente general, Supervisora de ventas, Analista del bot, Confirmadora de pedidos, Analista de riesgo, Atención al cliente, Recompra/CRM, Trafficker analista, Creadora de contenido, Coordinador logístico, Jefa de inventario y Analista financiero.
 - Al hacer clic en un agente se abre su **reporte del día** (resumen, cifras clave, alertas y recomendaciones) y sus **tareas** (asignar, aprobar, pedir cambios, mandar a descansar).
 - Arriba, el **Plan del gerente** junta los reportes de todos y ordena las prioridades del día; cada una se puede asignar al agente con un clic.
+- **Dashboard** con datos reales: pedidos del día frente a la meta, confirmados, venta confirmada, gasto en Meta, ROAS y cierre del bot, con gráficos de los últimos 11 días. Las pantallas de la pared de la oficina muestran esas mismas cifras.
+- **Reporte diario del bot** con el mismo formato que la hoja de Google Sheets (leads, respuesta, interesados, pedidos, ventas, gasto CBOWSP, CPA, ROAS) y el análisis del gerente. Se puede copiar y pegar en Google Sheets.
+- **Modo aprobación:** los agentes solo leen. Lo que el gerente propone pasa a un agente solo cuando lo apruebas, y nada se ejecuta en MIA, Meta ni WhatsApp.
 - Los botones de abajo filtran por área.
 
 ## Cómo abrirla
