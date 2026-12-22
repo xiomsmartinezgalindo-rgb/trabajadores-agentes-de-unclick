@@ -4,7 +4,7 @@
 
 ## Qué hace
 
-- Muestra un plano de la oficina con 10 agentes: Supervisora de ventas, Confirmadora de pedidos, Analista de riesgo, Atención al cliente, Recompra/CRM, Trafficker analista, Creadora de contenido, Coordinador logístico, Jefa de inventario y Analista financiero.
+- Muestra un plano de la oficina con 11 agentes: Supervisora de ventas, Analista de cierre de ventas, Confirmadora de pedidos, Analista de riesgo, Atención al cliente, Recompra/CRM, Trafficker analista, Creadora de contenido, Coordinador logístico, Jefa de inventario y Analista financiero.
 - Al hacer clic en un agente se abre su **reporte del día** (resumen, cifras clave, alertas y recomendaciones) y sus **tareas** (asignar, aprobar, pedir cambios, mandar a descansar).
 - Los botones de abajo filtran por área.
 
@@ -26,6 +26,7 @@ La Supervisora de ventas y el Trafficker reportan el avance y recomiendan subir 
 Con el botón **Conectar con MIA** entras con tu correo y contraseña de MIA ERP. La página lee los datos de hoy de tu tienda y cada agente arma su reporte:
 
 - **Pedidos**: creados, confirmados, entregados, rechazados, riesgo y duplicados.
+- **Bot de WhatsApp**: conversaciones del día, cierre en pedido, clientes con intención alta sin pedido y chats pasados a asesora.
 - **Meta Ads**: gasto por día y por campaña, que MIA sincroniza desde tu cuenta de Meta.
 - **Inventario**, **cobranza a couriers** y **ganancia del día**.
 

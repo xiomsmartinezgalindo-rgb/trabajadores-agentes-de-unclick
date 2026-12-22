@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oficina Unclick</title>
-<meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
+<meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, cierre por WhatsApp, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -145,6 +145,8 @@ const R=(res,k,al,ac)=>({res,k,al,ac});
 const seed=[
  ['sup','Sandra','Supervisora de ventas','equipo',0,'#1d2030','#d9a77f','#2a2a2a',T('Armar el plan de ventas de mañana',55,true),['Revisar metas con el equipo'],['Repartió 18 tareas del día'],
   R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos (136 de ayer + 10%): faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
+ ['cie','Renata','Analista de cierre de ventas','equipo',1,'#b4235a','#e9b994','#1b1b1b',T('Revisar 23 chats calientes que no cerraron',40,true),['Proponer 3 respuestas nuevas para el bot'],['Recuperó 7 ventas por chat'],
+  R('El bot y las asesoras cerraron 121 de 186 conversaciones de hoy (65%). Quedan 23 clientes calientes sin pedido.',[['Conversaciones hoy','186',''],['Cerradas en pedido','121','65%'],['Calientes sin cerrar','23','intención alta'],['Pasadas a asesora','9','el bot no supo responder']],['23 clientes con intención alta no hicieron pedido','La pregunta que más frena la compra es el costo de envío a provincia'],['Que una asesora escriba hoy a los 23 calientes','Agregar al bot la respuesta de envío a provincia con precio exacto'])],
  ['con','Valeria','Confirmadora de pedidos','pedidos',0,'#2f6bff','#f1c7a1','#3a2418',T('Llamar a 21 clientes que no respondieron',45,false),['Reprogramar entregas del sábado'],['Confirmó 112 pedidos'],
   R('Confirmé 112 de 148 pedidos. El bot hizo la mayoría; yo llamé a los dudosos.',[['Confirmados','112','76%'],['Sin respuesta','21','14%'],['Cancelados','15','10%'],['Tiempo de confirmación','38 min','promedio']],['21 pedidos siguen sin responder desde la mañana'],['Insistir por llamada a los sin respuesta','Ofrecer cambio de fecha en vez de cancelar'])],
  ['rie','Bruno','Analista de riesgo','pedidos',1,'#e0453a','#c99572','#1c1c1c',T('Revisar 11 pedidos con riesgo alto',100,true),['Cruzar duplicados con clientes bloqueados'],['Bloqueó 3 duplicados'],
@@ -191,7 +193,7 @@ function scene(){
     s+=`<g data-room="${id}" class="room"><rect class="rug" x="${r.x}" y="${r.y}" width="${W}" height="${H}" rx="22" fill="${r.c}" stroke="${r.e}" stroke-width="4"/>`;
     s+=`<text x="${r.x+18}" y="${r.y+H-16}" font-size="18" font-weight="900" fill="#1d2030" opacity=".8">${r.n}</text>`;
     [0,1].forEach(i=>{if(seed.some(a=>a[3]===id&&a[4]===i))s+=desk(seat(id,i),id,i)});
-    if(id==='equipo')s+=plant(r.x+230,r.y+60)+`<rect x="${r.x+150}" y="${r.y+150}" width="90" height="56" rx="6" fill="#20242e"/><rect x="${r.x+155}" y="${r.y+155}" width="80" height="40" rx="3" fill="#f7f7f4"/><path d="M${r.x+162} ${r.y+186}l14-10 12 6 16-14 18 8" stroke="#ff5a36" stroke-width="3" fill="none"/>`;
+    if(id==='equipo')s+=plant(r.x+40,r.y+222)+`<rect x="${r.x+152}" y="${r.y+22}" width="96" height="58" rx="6" fill="#20242e"/><rect x="${r.x+157}" y="${r.y+27}" width="86" height="42" rx="3" fill="#f7f7f4"/><path d="M${r.x+164} ${r.y+60}l14-10 12 6 16-14 22 6" stroke="#ff5a36" stroke-width="3" fill="none"/>`;
     if(id==='finanzas')s+=plant(r.x+230,r.y+150);
     if(id==='reunion')s+=`<rect x="${r.x+79}" y="${r.y+146}" width="116" height="10" rx="5" fill="rgba(0,0,0,.12)"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="60" rx="20" fill="#b98a5a"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="10" rx="5" fill="#cfa173"/>`+[[50,130],[220,130],[110,180],[165,180]].map(([dx,dy])=>`<circle cx="${r.x+dx}" cy="${r.y+dy}" r="12" fill="#3d4250"/>`).join('')+`<rect x="${r.x+70}" y="${r.y+24}" width="130" height="46" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="${r.x+82}" y="${r.y+52}" font-size="14" font-weight="800" fill="#1d2030">Reporte diario</text>`;
     if(id==='descanso'){
@@ -246,12 +248,13 @@ function next(a){
 }
 function finish(a){a.done.unshift(a.task.t);a.done=a.done.slice(0,6);log(`${a.name} terminó: ${a.task.t}`);next(a)}
 
+function mk([id,name,role,room,s,shirt,skin,hair,task,queue,done,rep]){return {id,name,role,room,s,shirt,skin,hair,task,queue,done,rep,pos:home({room,s}),path:[],dest:'home',mu:0}}
 function boot(d){
-  if(d&&d.A){st=d;st.tab=st.tab||'rep';st.A.forEach(a=>{a.rep=a.rep||seed.find(x=>x[0]===a.id)?.[11];const pt=a.dest==='lounge'?LS[a.spot||0]:home(a);a.pos={...pt};a.path=[];if(a.dest==='meet')a.dest='home';a.mu=0})}
+  if(d&&d.A){st=d;st.tab=st.tab||'rep';st.A.forEach(a=>{a.rep=a.rep||seed.find(x=>x[0]===a.id)?.[11];const pt=a.dest==='lounge'?LS[a.spot||0]:home(a);a.pos={...pt};a.path=[];if(a.dest==='meet')a.dest='home';a.mu=0});seed.filter(x=>!st.A.some(a=>a.id===x[0])).forEach(x=>st.A.push(mk(x)))}
   else{
-    st.A=seed.map(([id,name,role,room,s,shirt,skin,hair,task,queue,done,rep])=>({id,name,role,room,s,shirt,skin,hair,task,queue,done,rep,pos:home({room,s}),path:[],dest:'home',mu:0}));
+    st.A=seed.map(mk);
     st.A.forEach(a=>{if(!a.task){a.dest='lounge';a.spot=freeSpot(a,LS,'lounge');a.pos={...LS[a.spot]}}});
-    log('Sandra repartió las tareas del día');log('Los 10 agentes entregaron su reporte del día');
+    log('Sandra repartió las tareas del día');log('Los 11 agentes entregaron su reporte del día');
   }
   scene();
   $('ags').innerHTML=st.A.map(agentSVG).join('');
@@ -374,7 +377,7 @@ async function client(){await loadLib();if(!sb)sb=window.supabase.createClient(M
 async function all(q){const out=[];for(let i=0;;i+=1000){const {data,error}=await q().range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 
 function calc(D){
-  const {P,G,C,I,cob,trans,dia,ayer,cur}=D,o=D.off;
+  const {P,G,C,I,cob,trans,dia,ayer,cur}=D,W=D.W||[],o=D.off;
   const sd=x=>{if(!x)return null;x=String(x);return x.length<=10?x:new Date(new Date(x).getTime()+o*36e5).toISOString().slice(0,10)};
   const M=v=>money(v,cur);
   const cre=P.filter(p=>sd(p.fecha_creacion)===dia),creA=P.filter(p=>sd(p.fecha_creacion)===ayer);
@@ -409,14 +412,26 @@ function calc(D){
   const valorHoy=sum(cre.filter(p=>!['cancelado','duplicado'].includes(p.gestion)),vta);
   const roasE=gasto?valorHoy*tasaEnt/gasto:null;
   const extra=falta&&cpp?falta*cpp:null;
+  const act=W.filter(w=>sd(w.ultimo_entrante_at)===dia);
+  const chatPed=cre.filter(p=>/whatsapp|bot|crm/i.test(p.canal_origen||''));
+  const cerradas=act.filter(w=>w.pedido_id&&cre.some(p=>p.id===w.pedido_id)).length||chatPed.length;
+  const calientes=act.filter(w=>w.intencion==='alta'&&!(w.pedido_id&&cre.some(p=>p.id===w.pedido_id)));
+  const deriv=act.filter(w=>w.bot_pausado&&w.derivada_motivo),sinLeer=W.filter(w=>n(w.no_leidos)>0).length;
+  const motivos={};deriv.forEach(w=>{motivos[w.derivada_motivo]=(motivos[w.derivada_motivo]||0)+1});
+  const motivo=Object.entries(motivos).sort((a,b)=>b[1]-a[1])[0];
+  const confBot=conf.filter(p=>p.metodo_confirmacion&&p.metodo_confirmacion!=='whatsapp'&&/bot|auto/i.test(p.metodo_confirmacion)).length;
   const L=(a)=>a.filter(Boolean);
   const R=(res,k,al,ac)=>({res,k,al:al.length?al:['Sin alertas por ahora'],ac:ac.length?ac:['Seguir con el plan del día']});
   calc.meta={meta,roasE};
   return {
    sup:R(falta?`Vamos ${cre.length} de ${meta} pedidos de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${cre.length} pedidos de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
      [['Meta de hoy',`${cre.length} de ${meta}`,pct(cre.length,meta)+(creA.length?` · ayer ${creA.length} + 10%`:' · mínimo 20')],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} o más`],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
-     L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
+     L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,calientes.length&&`${calientes.length} clientes calientes en WhatsApp todavía no compran`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
      L([falta&&roasE!=null&&roasE>=GOAL.roas&&`El ROAS aguanta: subir el presupuesto${extra?` unos ${M(extra)}`:''} para llegar a la meta`,falta&&roasE!=null&&roasE<GOAL.roas&&'No subir presupuesto todavía: primero mejorar el ROAS',`Meta de mañana: ${Math.max(GOAL.base,Math.ceil(cre.length*(1+GOAL.crec)))} pedidos`,pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
+   cie:R(act.length?`Hoy hablaron ${act.length} clientes por WhatsApp y ${cerradas} terminaron en pedido (${pct(cerradas,act.length)}). Quedan ${calientes.length} calientes sin cerrar.`:'Todavía no hay conversaciones de WhatsApp hoy en MIA.',
+     [['Conversaciones hoy',String(act.length),leads?`Meta trajo ${leads} conversaciones`:''],['Cerradas en pedido',String(cerradas),pct(cerradas,act.length)+' de cierre'],['Calientes sin cerrar',String(calientes.length),'intención alta'],['Pasadas a asesora',String(deriv.length),motivo?`más común: ${motivo[0]}`:''],['Cierre sobre leads de Meta',leads?pct(cre.length,leads):'—',leads?`${cre.length} pedidos / ${leads} conversaciones`:''],['Chats sin leer',String(sinLeer),confBot?`${confBot} confirmados por el bot`:'']],
+     L([calientes.length&&`${calientes.length} clientes con intención alta no hicieron pedido`,deriv.length&&`El bot pasó ${deriv.length} chats a asesora${motivo?` (sobre todo: ${motivo[0]})`:''}`,sinLeer&&`${sinLeer} chats tienen mensajes sin leer`,act.length>=10&&cerradas/act.length<.3&&'El cierre está por debajo del 30%']),
+     L([calientes.length&&`Que una asesora escriba hoy a los ${calientes.length} calientes: ${calientes.slice(0,3).map(w=>w.nombre||w.telefono).join(', ')}${calientes.length>3?'…':''}`,motivo&&`Enseñarle al bot a responder «${motivo[0]}» para no derivar`,sinLeer&&'Responder primero los chats sin leer'])),
    con:R(cre.length?`Confirmé ${conf.length} pedidos hoy. De los ${cre.length} creados, ${pend} siguen pendientes.`:'Todavía no entran pedidos hoy.',
      [['Confirmados hoy',String(conf.length),pct(conf.length,cre.length)],['Sin respuesta',String(sinResp),''],['Sin gestionar',String(sinGest),''],['Cancelados',String(canc),pct(canc,cre.length)]],
      L([sinGest&&`${sinGest} pedidos nadie los ha tocado todavía`,faltan&&`${faltan} pedidos tienen datos incompletos`]),
@@ -462,16 +477,17 @@ async function fetchLive(t){
   const now=new Date(Date.now()+o*36e5),dia=now.toISOString().slice(0,10),ayer=new Date(now.getTime()-864e5).toISOString().slice(0,10);
   const desde=new Date(Date.parse(ayer+'T00:00:00Z')-o*36e5).toISOString();
   const ped=cols=>all(()=>c.from('pedidos').select(cols).eq('tienda_id',t.id).gte('updated_at',desde).order('updated_at'));
-  let P;try{P=await ped(COLS+', nivel_riesgo, canal_origen')}catch(e){P=await ped(COLS)}
+  let P;try{P=await ped(COLS+', nivel_riesgo, canal_origen, metodo_confirmacion')}catch(e){P=await ped(COLS)}
   const cnt=async st=>{const {count,error}=await c.from('pedidos').select('id',{count:'exact',head:true}).eq('tienda_id',t.id).in('estado_logistico',st);if(error)throw error;return count||0};
   const soft=async f=>{try{const {data,error}=await f();if(error)throw error;return data||[]}catch(e){console.warn(e);return[]}};
-  const [G,C,I,CB,total,pend,nc,rep]=await Promise.all([
+  const [W,G,C,I,CB,total,pend,nc,rep]=await Promise.all([
+    soft(()=>c.rpc('wa_bandeja',{_tienda:t.id})),
     soft(()=>c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:ayer,_hasta:dia})),
     soft(()=>c.rpc('gasto_por_campana',{_tienda_id:t.id,_desde:dia,_hasta:dia})),
     soft(()=>c.rpc('inventario',{_tienda_id:t.id})),
     soft(()=>c.rpc('cobranza_por_courier',{_tienda_id:t.id})),
     cnt(TRANS),cnt(['pendiente_envio']),cnt(['no_contesto']),cnt(['reprogramado'])]);
-  return calc({P,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
+  return calc({P,W,G,C,I,cob:sum(CB,x=>n(x.te_debe)),trans:{total,pend,nc,rep},dia,ayer,off:o,cur:t.moneda});
 }
 const inArtifact=()=>/claude|anthropic/.test(location.hostname)||location.protocol==='blob:';
 function setConn(html,ok){$('conn').classList.toggle('ok',!!ok);$('cmsg').innerHTML=html}
