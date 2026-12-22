@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina Unclick</title>
+<meta name="claude:search" content="Oficina virtual animada vista desde arriba, con agentes de IA que trabajan en áreas de un e-commerce contraentrega: ventas, pedidos, riesgo, atención, recompra, marketing, logística, inventario y finanzas. Haces clic en un trabajador para leer su reporte del día, ver su tarea, aprobar lo que hizo, asignarle trabajo nuevo o mandarlo a descansar. Parece un juego de simulación de oficina con piso de madera, escritorios y personajes que caminan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ede3,#16171c);--ink:light-dark(#1d2030,#eef0f5);--soft:light-dark(#5c6070,#a7abb8);--card:light-dark(#ffffff,#22242c);--line:light-dark(#e4ddd0,#33363f);--acc:#ff5a36;--work:#2f6bff;--rev:#f5a300;--rest:#9aa0ab;--meet:#0aa5a5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding:20px max(3vw,16px) 12px}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:4px 0 0;color:var(--soft)}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.cnt{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+.cnt b{font-size:20px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+main{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) 390px;gap:16px;padding:0 max(3vw,16px) 24px;max-width:1600px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#2b2f3a;border-radius:22px;padding:10px;box-shadow:0 14px 40px rgba(20,20,30,.18)}
+.scene{overflow-x:auto;border-radius:14px}
+svg{display:block;width:100%;min-width:760px;height:auto}
+.ag{cursor:pointer;outline:none}
+.ag:focus-visible .sel{opacity:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px 4px}
+.chip{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #454b5a;background:#353a47;color:#eef0f5;cursor:pointer;display:flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:#fff;color:#1d2030;border-color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{color:#a7abb8;font-size:13px;padding:6px 6px 0}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:20px;margin:0 0 10px;font-weight:900;line-height:1.2}
+.card h3{font-size:15px;margin:16px 0 6px;color:var(--soft);font-weight:800}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+.who h2{margin:0}
+.who p{margin:0;color:var(--soft);font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:light-dark(color-mix(in srgb,var(--c) 75%,#000),color-mix(in srgb,var(--c) 70%,#fff))}
+.task{margin-top:14px;padding:14px;border-radius:14px;background:light-dark(#f6f2ea,#2b2e37)}
+.task p{margin:0 0 8px;font-weight:700}
+.prog{height:10px;border-radius:99px;background:light-dark(#e6dfd2,#3b3f4a);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .6s}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.b{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+ul{list-style:none;margin:0;padding:0}
+li.q{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+li.q span{flex:1}
+li.q button{font:inherit;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--soft);cursor:pointer;font-size:20px}
+li.d{padding:6px 0;font-size:15px;color:var(--soft)}
+li.d::before{content:"✓ ";color:var(--work);font-weight:900}
+form{display:flex;gap:8px;margin-top:10px}
+input{font:inherit;font-size:16px;flex:1;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#1b1d23);color:var(--ink)}
+.team li{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px;cursor:pointer}
+.team li:hover{background:light-dark(#f6f2ea,#2b2e37)}
+.team .tx{flex:1}
+.team b{display:block;font-size:15px}
+.team small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.feed li{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.feed time{color:var(--soft);margin-right:6px;font-weight:700}
+.empty{color:var(--soft);font-size:15px;margin:0}
+.tabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.res{font-size:17px;font-weight:700;margin:12px 0}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kp div{background:light-dark(#f6f2ea,#2b2e37);border-radius:12px;padding:10px 12px}
+.kp small{display:block;color:var(--soft);font-size:13px;font-weight:700}
+.kp b{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.kp em{font-style:normal;font-size:13px;color:var(--soft)}
+li.al,li.ac{padding:7px 0 7px 22px;position:relative;font-size:15px;border-bottom:1px solid var(--line)}
+li.al::before{content:"!";position:absolute;left:4px;color:var(--rev);font-weight:900}
+li.ac::before{content:"→";position:absolute;left:0;color:var(--acc);font-weight:900}
+.back{font:inherit;font-weight:800;border:0;background:none;color:var(--acc);cursor:pointer;padding:0;min-height:36px;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Oficina Unclick</h1>
+    <p>Tu equipo de agentes IA trabajando en la tienda. Haz clic en cualquiera para leer su reporte del día o darle trabajo.</p>
+  </div>
+  <div class="counts" id="counts"></div>
+</header>
+<main>
+  <section class="stage">
+    <div class="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
+    <div class="bar" id="chips"></div>
+    <div class="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
+  </section>
+  <aside>
+    <div class="card" id="info"></div>
+    <div class="card" id="addc" hidden>
+      <h2>Asignar tarea</h2>
+      <form id="add"><input id="nt" placeholder="Ej.: Confirmar pedidos de Lima" aria-label="Nueva tarea"><button class="b p" type="submit">Asignar</button></form>
+    </div>
+    <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
+  </aside>
+</main>
+<script>
+{
+const RM={
+  pedidos:{n:'Pedidos',c:'#bcdcff',e:'#8fb9ea',x:30,y:100},
+  atencion:{n:'Atención y CRM',c:'#ffd3de',e:'#eaa7b8',x:320,y:100},
+  marketing:{n:'Marketing',c:'#ffe4a0',e:'#e5c46c',x:610,y:100},
+  equipo:{n:'Dirección',c:'#d8d1ff',e:'#ada2ee',x:900,y:100},
+  logistica:{n:'Logística e inventario',c:'#c4ecd4',e:'#8fcfaa',x:30,y:440},
+  finanzas:{n:'Finanzas',c:'#c6ecee',e:'#8ccfd3',x:320,y:440},
+  reunion:{n:'Sala de reuniones',c:'#ffd6b8',e:'#ecac80',x:610,y:440},
+  descanso:{n:'Descanso',c:'#ece5d8',e:'#cbbfa8',x:900,y:440}
+};
+const W=270,H=280,CY=410;
+const SC={trabajando:['Trabajando','var(--work)','#2f6bff'],revisar:['Espera tu OK','var(--rev)','#f5a300'],reunion:['En reunión','var(--meet)','#0aa5a5'],descansando:['Descansando','var(--rest)','#9aa0ab']};
+const T=(t,p,r)=>({t,p,r});
+const R=(res,k,al,ac)=>({res,k,al,ac});
+const seed=[
+ ['sup','Sandra','Supervisora de ventas','equipo',0,'#1d2030','#d9a77f','#2a2a2a',T('Armar el plan de ventas de mañana',55,true),['Revisar metas con el equipo'],['Repartió 18 tareas del día'],
+  R('Día bueno en ventas pero se nos escapan pedidos en la confirmación: 21 clientes no respondieron.',[['Pedidos creados','148','+12 vs ayer'],['Confirmados','112','76%'],['Entregados','96','80% de despachados'],['Ventas entregadas','S/ 6,840','+9%']],['Meta del día 150 pedidos: faltaron 2','La tasa de entrega bajó 3 puntos por rechazos en provincia'],['Que Valeria llame mañana a los 21 sin respuesta antes de las 11 a. m.','Que Diego pause los anuncios con costo por pedido arriba de S/ 15'])],
+ ['con','Valeria','Confirmadora de pedidos','pedidos',0,'#2f6bff','#f1c7a1','#3a2418',T('Llamar a 21 clientes que no respondieron',45,false),['Reprogramar entregas del sábado'],['Confirmó 112 pedidos'],
+  R('Confirmé 112 de 148 pedidos. El bot hizo la mayoría; yo llamé a los dudosos.',[['Confirmados','112','76%'],['Sin respuesta','21','14%'],['Cancelados','15','10%'],['Tiempo de confirmación','38 min','promedio']],['21 pedidos siguen sin responder desde la mañana'],['Insistir por llamada a los sin respuesta','Ofrecer cambio de fecha en vez de cancelar'])],
+ ['rie','Bruno','Analista de riesgo','pedidos',1,'#e0453a','#c99572','#1c1c1c',T('Revisar 11 pedidos con riesgo alto',100,true),['Cruzar duplicados con clientes bloqueados'],['Bloqueó 3 duplicados'],
+  R('Analicé los 148 pedidos: 11 tienen riesgo alto de rechazo y bloqueé 3 duplicados.',[['Analizados','148','100%'],['Riesgo alto','11','7%'],['Duplicados bloqueados','3',''],['Ahorro estimado','S/ 88','en envíos']],['4 de los riesgosos son del mismo distrito con rechazos previos'],['Pedir adelanto por Yape a los 11 de riesgo alto','Agregar 2 números a clientes bloqueados'])],
+ ['ate','Lucía','Atención al cliente','atencion',0,'#d9468f','#f3d2b4','#7a3b1d',T('Responder 14 chats sobre tallas y envío',30,false),['Crear plantilla para cambios de talla'],['Resolvió 50 chats'],
+  R('Atendí 64 chats; la duda más repetida fue el tiempo de envío a provincia.',[['Chats atendidos','64',''],['Resueltos','50','78%'],['Respuesta promedio','4 min',''],['Cambios de talla','5','']],['3 clientes molestos por demora en Shalom'],['Publicar tiempos de envío por zona en la web','Plantilla automática para cambios de talla'])],
+ ['crm','Mateo','Recompra y CRM','atencion',1,'#7c4dde','#a8754f','#121212',T('Enviar oferta a clientes de hace 60 días',25,true),[],['Envió 40 mensajes de recompra'],
+  R('Escribí a 40 clientes que ya compraron; 6 volvieron a comprar.',[['Mensajes enviados','40',''],['Recompras','6','15%'],['Ventas por recompra','S/ 420',''],['Clientes listos para recompra','132','']],['Hay 132 clientes sin comprar hace 60 días'],['Oferta de combo para los 132 clientes','Mensaje de agradecimiento a los 96 entregados de hoy'])],
+ ['tra','Diego','Trafficker analista','marketing',0,'#f08a00','#e6b48d','#3b2a1a',T('Pausar anuncios con costo por pedido alto',100,true),['Duplicar la campaña ganadora con 3 públicos nuevos'],['Revisó 9 campañas'],
+  R('Gasté S/ 1,420 en Meta. ROAS sobre entregados de 4.8: rentable, pero 2 anuncios están quemando plata.',[['Gasto en ads','S/ 1,420',''],['Costo por pedido','S/ 9.59','creado'],['Costo por entregado','S/ 14.79',''],['ROAS entregado','4.8','']],['2 anuncios superan S/ 18 por pedido','La campaña de video UGC da el costo más bajo'],['Pausar los 2 anuncios caros','Pasar S/ 200 al anuncio UGC ganador'])],
+ ['cre','Sofía','Creadora de contenido','marketing',1,'#16a3a0','#f6d7bf','#b0532a',T('Guion de 3 videos UGC del producto estrella',20,true),['Escribir 10 ganchos para TikTok'],['Publicó 4 historias'],
+  R('Preparé 3 guiones de video y 10 descripciones nuevas para la tienda.',[['Guiones de video','3',''],['Descripciones','10','en Shopify'],['Publicaciones','4','historias'],['Ganchos probados','6','']],['El video del unboxing es el que más retiene'],['Grabar 2 variaciones del unboxing','Probar el gancho de precio en los primeros 3 segundos'])],
+ ['log','Carlos','Coordinador logístico','logistica',0,'#3c8b4a','#b98262','#1a1a1a',T('Imprimir 42 rótulos para Olva y Shalom',60,false),['Agendar el recojo del courier'],['Despachó 120 pedidos'],
+  R('Despaché 120 pedidos: 96 entregados, 15 rechazados y 9 reprogramados.',[['Despachados','120',''],['Entregados','96','Olva 58 · Shalom 38'],['Rechazados','15','12.5%'],['En tránsito','34','']],['Shalom tiene 6 envíos atrasados más de 3 días','9 devoluciones aún no llegan al almacén'],['Reclamar a Shalom por los atrasados','Avisar a los clientes de mañana a primera hora'])],
+ ['inv','Rosa','Jefa de inventario','logistica',1,'#c2410c','#f0cba8','#2d1b12',T('Contar el stock del producto estrella',35,false),['Pedir reposición al proveedor'],['Registró 9 devoluciones'],
+  R('El producto estrella se acaba en 4 días al ritmo de hoy. Hay 1 producto agotado.',[['Productos con stock bajo','3',''],['Agotados','1',''],['Cobertura del estrella','4 días',''],['Devoluciones ingresadas','9','']],['Producto estrella: quedan 92 unidades','1 producto agotado sigue con anuncios activos'],['Pedir 300 unidades al proveedor hoy','Que Diego apague el anuncio del producto agotado'])],
+ ['fin','Pablo','Analista financiero','finanzas',0,'#0f766e','#e3b089','#2b2b2b',T('Cuadrar la liquidación de Olva',50,true),['Proyectar la ganancia de la semana'],['Revisó 7 vouchers de Yape'],
+  R('Ganancia del día S/ 1,946 (28.5% de margen) después de producto, envíos y publicidad.',[['Ventas entregadas','S/ 6,840',''],['Ganancia neta','S/ 1,946','28.5%'],['Por cobrar a couriers','S/ 4,210',''],['Costo de rechazos','S/ 120','']],['Olva debe S/ 4,210 de 3 liquidaciones','No incluye gastos fijos del mes'],['Cobrar la liquidación de Olva esta semana','Subir el precio del combo en S/ 5 para cubrir envío'])]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seat=(room,i)=>{const r=RM[room];return i===0?{x:r.x+80,y:r.y+132}:{x:r.x+190,y:r.y+222}};
+const LS=[[960,560],[1030,560],[1100,560],[990,640],[1070,640],[1140,640]].map(([x,y])=>({x,y}));
+const MS=[[668,585],[822,585],[720,632],[775,632]].map(([x,y])=>({x,y}));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let st={A:[],feed:[],sel:null,filter:'todo',draft:'',tab:'rep'};
+const svg=document.getElementById('svg');
+const $=id=>document.getElementById(id);
+
+function scene(){
+  let s=`<defs><pattern id="pl" width="60" height="24" patternUnits="userSpaceOnUse"><rect width="60" height="24" fill="#e6c595"/><path d="M0 23.5H60M30 0V24" stroke="#d6b07c" stroke-width="1.2"/></pattern>
+  <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5cff"/><stop offset="1" stop-color="#1d2a8a"/></linearGradient></defs>`;
+  s+=`<rect width="1200" height="760" fill="url(#pl)"/>`;
+  s+=`<rect width="1200" height="86" fill="#2b2f3a"/><rect y="82" width="1200" height="8" fill="#1f222b"/>`;
+  [['Pedidos hoy',[14,22,18,30,26,36]],['Entregas',[10,16,20,18,28,32]],['ROAS',[20,14,24,22,30,28]]].forEach(([t,v],k)=>{
+    const x=40+k*150;
+    s+=`<rect x="${x}" y="14" width="130" height="58" rx="6" fill="#151821" stroke="#454b5a"/><text x="${x+10}" y="32" fill="#cfd3dc" font-size="13" font-weight="700">${t}</text>`;
+    v.forEach((h,i)=>s+=`<rect x="${x+12+i*19}" y="${66-h}" width="12" height="${h}" rx="2" fill="${k===2?'#ff5a36':'#5aa0ff'}"/>`);
+  });
+  s+=`<rect x="520" y="22" width="160" height="44" rx="22" fill="#fff"/><circle cx="548" cy="44" r="9" fill="#ff5a36"/><text x="566" y="51" font-size="21" font-weight="900" fill="#1d2030">Unclick</text>`;
+  s+=`<rect x="900" y="12" width="250" height="62" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text x="914" y="56" font-size="13" fill="#5c6070">150 pedidos · 85% entregados</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
+  s+=`<rect x="20" y="${CY-14}" width="1160" height="28" rx="14" fill="#d9b585" opacity=".55"/>`;
+  for(const [id,r] of Object.entries(RM)){
+    s+=`<g data-room="${id}" class="room"><rect class="rug" x="${r.x}" y="${r.y}" width="${W}" height="${H}" rx="22" fill="${r.c}" stroke="${r.e}" stroke-width="4"/>`;
+    s+=`<text x="${r.x+18}" y="${r.y+H-16}" font-size="18" font-weight="900" fill="#1d2030" opacity=".8">${r.n}</text>`;
+    [0,1].forEach(i=>{if(seed.some(a=>a[3]===id&&a[4]===i))s+=desk(seat(id,i),id,i)});
+    if(id==='equipo')s+=plant(r.x+230,r.y+60)+`<rect x="${r.x+150}" y="${r.y+150}" width="90" height="56" rx="6" fill="#20242e"/><rect x="${r.x+155}" y="${r.y+155}" width="80" height="40" rx="3" fill="#f7f7f4"/><path d="M${r.x+162} ${r.y+186}l14-10 12 6 16-14 18 8" stroke="#ff5a36" stroke-width="3" fill="none"/>`;
+    if(id==='finanzas')s+=plant(r.x+230,r.y+150);
+    if(id==='reunion')s+=`<rect x="${r.x+79}" y="${r.y+146}" width="116" height="10" rx="5" fill="rgba(0,0,0,.12)"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="60" rx="20" fill="#b98a5a"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="10" rx="5" fill="#cfa173"/>`+[[50,130],[220,130],[110,180],[165,180]].map(([dx,dy])=>`<circle cx="${r.x+dx}" cy="${r.y+dy}" r="12" fill="#3d4250"/>`).join('')+`<rect x="${r.x+70}" y="${r.y+24}" width="130" height="46" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="${r.x+82}" y="${r.y+52}" font-size="14" font-weight="800" fill="#1d2030">Reporte diario</text>`;
+    if(id==='descanso'){
+      s+=`<rect x="${r.x+30}" y="${r.y+160}" width="210" height="70" rx="22" fill="#e86c4f"/><rect x="${r.x+30}" y="${r.y+150}" width="210" height="30" rx="14" fill="#f08566"/><rect x="${r.x+30}" y="${r.y+160}" width="22" height="70" rx="10" fill="#cf5638"/><rect x="${r.x+218}" y="${r.y+160}" width="22" height="70" rx="10" fill="#cf5638"/>`;
+      s+=`<rect x="${r.x+26}" y="${r.y+26}" width="48" height="64" rx="8" fill="#3d4250"/><rect x="${r.x+34}" y="${r.y+36}" width="32" height="14" rx="3" fill="#9fe3ff"/><rect x="${r.x+42}" y="${r.y+64}" width="16" height="16" rx="3" fill="#fff"/><text x="${r.x+26}" y="${r.y+108}" font-size="13" font-weight="800" fill="#5c6070">Café</text>`;
+      s+=plant(r.x+240,r.y+58)+plant(r.x+120,r.y+50);
+      s+=`<rect x="${r.x+120}" y="${r.y+96}" width="90" height="34" rx="10" fill="#c49a6c"/>`;
+    }
+  }
+  s+=plant(1176,420)+plant(24,420)+plant(590,740);
+  s+=`<g id="ags"></g>`;
+  svg.innerHTML=s;
+}
+function desk(p,id,i){
+  const x=p.x,y=p.y,lit=i===0?'url(#scr)':'#2a3350';
+  return `<rect x="${x-50}" y="${y-62}" width="100" height="10" rx="5" fill="rgba(0,0,0,.13)"/>
+  <rect x="${x-48}" y="${y-100}" width="96" height="42" rx="6" fill="#f6f4ee"/><rect x="${x-48}" y="${y-62}" width="96" height="7" rx="3" fill="#cfc8b8"/>
+  <rect x="${x-19}" y="${y-114}" width="38" height="26" rx="4" fill="#20242e"/><rect x="${x-16}" y="${y-111}" width="32" height="20" rx="2" fill="${lit}"/>
+  <rect x="${x-4}" y="${y-88}" width="8" height="8" fill="#20242e"/><rect x="${x-16}" y="${y-76}" width="32" height="7" rx="2" fill="#d8d3c7"/>
+  <rect x="${x+24}" y="${y-84}" width="12" height="12" rx="3" fill="#ffffff" stroke="#d8d3c7"/>
+  <circle cx="${x}" cy="${y-12}" r="15" fill="#3d4250"/>`;
+}
+function plant(x,y){return `<ellipse cx="${x}" cy="${y+4}" rx="14" ry="5" fill="rgba(0,0,0,.15)"/><rect x="${x-10}" y="${y-14}" width="20" height="18" rx="5" fill="#b5653a"/><circle cx="${x-7}" cy="${y-22}" r="10" fill="#3f9c5a"/><circle cx="${x+7}" cy="${y-24}" r="10" fill="#4fb46b"/><circle cx="${x}" cy="${y-33}" r="10" fill="#5cc278"/>`}
+
+function agentSVG(a){
+  const w=a.name.length*8.6+20;
+  return `<g class="ag" id="ag-${a.id}" data-id="${a.id}" tabindex="0" role="button" aria-label="${esc(a.name+', '+a.role)}">
+  <ellipse class="sel" rx="23" ry="9" fill="none" stroke="#ff5a36" stroke-width="4" opacity="0"/>
+  <ellipse rx="14" ry="5" fill="rgba(0,0,0,.2)"/>
+  <g class="bd"><rect x="-12" y="-30" width="24" height="27" rx="10" fill="${a.shirt}"/><circle cy="-40" r="11" fill="${a.skin}"/><path d="M-11,-40 a11,11 0 0 1 22,0 q-4,-5 -11,-4 q-7,-1 -11,4z" fill="${a.hair}"/>
+  <circle class="sd" cx="13" cy="-50" r="6" stroke="#fff" stroke-width="2.5" fill="#999"/>
+  <g class="bub" opacity="0"><rect x="-11" y="-80" width="22" height="20" rx="6" fill="#f5a300"/><text y="-64" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">!</text></g></g>
+  <rect x="${-w/2}" y="6" width="${w}" height="22" rx="8" fill="#1f2330" opacity=".88"/><text y="22" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">${esc(a.name)}</text></g>`;
+}
+
+const status=a=>a.dest==='meet'?'reunion':!a.task?'descansando':(a.task.p>=100&&a.task.r)?'revisar':'trabajando';
+const home=a=>seat(a.room,a.s);
+function route(f,t){
+  if(Math.abs(f.x-t.x)<1&&Math.abs(f.y-t.y)<1)return[];
+  const same=Object.values(RM).some(r=>f.x>=r.x&&f.x<=r.x+W&&t.x>=r.x&&t.x<=r.x+W&&f.y>=r.y&&f.y<=r.y+H&&t.y>=r.y&&t.y<=r.y+H);
+  return same?[t]:[{x:f.x,y:CY},{x:t.x,y:CY},t];
+}
+function go(a,dest,pt){a.dest=dest;a.path=route(a.pos,pt);if(reduce||!a.path.length){a.pos={...pt};a.path=[]}}
+function freeSpot(a,list,kind){const used=new Set(st.A.filter(b=>b!==a&&b.dest===kind).map(b=>b.spot));const i=list.findIndex((_,k)=>!used.has(k));return i<0?0:i}
+function toLounge(a){a.spot=freeSpot(a,LS,'lounge');go(a,'lounge',LS[a.spot])}
+function toHome(a){go(a,'home',home(a))}
+function log(m){const d=new Date();st.feed.unshift([`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,m]);st.feed=st.feed.slice(0,7)}
+function next(a){
+  a.task=a.queue.length?T(a.queue.shift(),0,Math.random()<.35):null;
+  if(a.task){if(a.dest!=='home')toHome(a);log(`${a.name} empezó: ${a.task.t}`)}
+  else if(a.dest!=='lounge'){toLounge(a);log(`${a.name} terminó todo y se fue a descansar`)}
+}
+function finish(a){a.done.unshift(a.task.t);a.done=a.done.slice(0,6);log(`${a.name} terminó: ${a.task.t}`);next(a)}
+
+function boot(d){
+  if(d&&d.A){st=d;st.tab=st.tab||'rep';st.A.forEach(a=>{a.rep=a.rep||seed.find(x=>x[0]===a.id)?.[11];const pt=a.dest==='lounge'?LS[a.spot||0]:home(a);a.pos={...pt};a.path=[];if(a.dest==='meet')a.dest='home';a.mu=0})}
+  else{
+    st.A=seed.map(([id,name,role,room,s,shirt,skin,hair,task,queue,done,rep])=>({id,name,role,room,s,shirt,skin,hair,task,queue,done,rep,pos:home({room,s}),path:[],dest:'home',mu:0}));
+    st.A.forEach(a=>{if(!a.task){a.dest='lounge';a.spot=freeSpot(a,LS,'lounge');a.pos={...LS[a.spot]}}});
+    log('Sandra repartió las tareas del día');log('Los 10 agentes entregaron su reporte del día');
+  }
+  scene();
+  $('ags').innerHTML=st.A.map(agentSVG).join('');
+  st.A.forEach(a=>a.el=$('ag-'+a.id));
+  $('nt').value=st.draft||'';
+  chips();render();
+  setInterval(tick,1000);
+  requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot(()=>({A:st.A.map(({el,_s,...a})=>a),feed:st.feed,sel:st.sel,filter:st.filter,draft:st.draft,tab:st.tab}));
+
+let last=0,meetAt=Date.now()+9000;
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;const now=Date.now();
+  for(const a of st.A){
+    if(a.path.length){const p=a.path[0],dx=p.x-a.pos.x,dy=p.y-a.pos.y,dd=Math.hypot(dx,dy),sp=120*dt;
+      if(dd<=sp){a.pos={...p};a.path.shift()}else{a.pos.x+=dx/dd*sp;a.pos.y+=dy/dd*sp}}
+    else if(a.dest==='meet'){if(!a.mu)a.mu=now+6000;else if(now>a.mu){a.mu=0;toHome(a);log(`${a.name} salió de la reunión con Sandra`)}}
+    const s=status(a),bob=(!reduce&&s==='trabajando'&&!a.path.length)?Math.sin(t/260+a.s*2)*1.3:0;
+    const walk=a.path.length&&!reduce?Math.abs(Math.sin(t/90))*-3:0;
+    a.el.setAttribute('transform',`translate(${a.pos.x.toFixed(1)},${a.pos.y.toFixed(1)})`);
+    a.el.querySelector('.bd').setAttribute('transform',`translate(0,${(bob+walk).toFixed(1)})`);
+    if(a._s!==s){a._s=s;a.el.querySelector('.sd').setAttribute('fill',SC[s][2]);a.el.querySelector('.bub').setAttribute('opacity',s==='revisar'?1:0)}
+    a.el.style.opacity=(st.filter==='todo'||a.room===st.filter||(st.filter==='descanso'&&a.dest==='lounge'))?1:.25;
+    a.el.querySelector('.sel').setAttribute('opacity',st.sel===a.id?1:0);
+  }
+  requestAnimationFrame(loop);
+}
+function tick(){
+  for(const a of st.A){
+    if(status(a)==='trabajando'&&!a.path.length&&a.dest==='home'){
+      a.task.p=Math.min(100,a.task.p+2+Math.random()*4);
+      if(a.task.p>=100){if(a.task.r)log(`${a.name} necesita tu OK: ${a.task.t}`);else finish(a)}
+    }
+  }
+  if(Date.now()>meetAt){meetAt=Date.now()+16000;
+    const c=st.A.filter(a=>a.id!=='sup'&&status(a)==='trabajando'&&!a.path.length);
+    if(c.length){const a=c[Math.floor(Math.random()*c.length)];a.spot=freeSpot(a,MS,'meet');go(a,'meet',MS[a.spot]);log(`${a.name} fue a reunirse con Sandra`)}}
+  render();
+}
+
+function chips(){
+  $('chips').innerHTML=[['todo','Ver toda'],...Object.entries(RM).map(([k,r])=>[k,r.n])].map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${k==='todo'?'':`<span class="dot" style="background:${RM[k].c}"></span>`}${n}</button>`).join('');
+  svg.querySelectorAll('.rug').forEach(r=>{const id=r.parentNode.dataset.room;r.setAttribute('opacity',st.filter==='todo'||st.filter===id?1:.45)});
+}
+function counts(){
+  const c={trabajando:0,revisar:0,reunion:0,descansando:0};st.A.forEach(a=>c[status(a)]++);
+  $('counts').innerHTML=Object.entries(c).map(([k,v])=>`<span class="cnt"><span class="dot" style="background:${SC[k][1]}"></span><b>${v}</b>${SC[k][0]}</span>`).join('');
+}
+function render(){
+  counts();
+  $('feed').innerHTML=st.feed.map(([t,m])=>`<li><time>${t}</time>${esc(m)}</li>`).join('');
+  const a=st.A.find(x=>x.id===st.sel);
+  $('addc').hidden=!a||st.tab!=='tar';
+  if(!a){
+    const list=st.A.filter(x=>st.filter==='todo'||x.room===st.filter||(st.filter==='descanso'&&x.dest==='lounge'));
+    $('info').innerHTML=`<h2>${st.filter==='todo'?'Reportes del día':esc(RM[st.filter].n)}</h2><p class="empty" style="margin-bottom:8px">${today()} · toca un agente para ver su reporte completo</p>`+(list.length?`<ul class="team">${list.map(x=>{const s=status(x);return `<li data-id="${x.id}" tabindex="0"><span class="av" style="background:${x.shirt};width:36px;height:36px;font-size:15px">${esc(x.name[0])}</span><span class="tx"><b>${esc(x.name)} · ${esc(x.role)}</b><small>${esc(x.rep.res)}</small></span><span class="dot" style="background:${SC[s][1]}" title="${SC[s][0]}"></span></li>`}).join('')}</ul>`:`<p class="empty">Nadie está aquí ahora.</p>`);
+    return;
+  }
+  const s=status(a),c=SC[s][1];
+  $('info').innerHTML=`<button class="back" data-act="back">← Todo el equipo</button>
+  <div class="who"><span class="av" style="background:${a.shirt}">${esc(a.name[0])}</span><div><h2>${esc(a.name)}</h2><p>${esc(a.role)} · ${esc(RM[a.room].n)}</p></div></div>
+  <div style="margin-top:10px"><span class="pill" style="--c:${c}"><span class="dot" style="background:${c}"></span>${SC[s][0]}</span></div>
+  <div class="tabs" role="tablist"><button role="tab" data-act="tab" data-t="rep" aria-selected="${st.tab==='rep'}">Reporte del día</button><button role="tab" data-act="tab" data-t="tar" aria-selected="${st.tab==='tar'}">Tareas</button></div>
+  ${st.tab==='rep'?report(a):`${a.task?`<div class="task" style="--c:${c}"><p>${esc(a.task.t)}</p><div class="prog"><i style="width:${Math.round(a.task.p)}%"></i></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between;color:var(--soft);font-size:14px"><span>${Math.round(a.task.p)}%</span><span>${a.task.r?'Necesita tu OK al terminar':'Se entrega solo'}</span></div>
+    ${s==='revisar'?`<div class="row"><button class="b p" data-act="ok">Aprobar</button><button class="b" data-act="cambios">Pedir cambios</button></div>`:''}</div>`:`<div class="task"><p class="empty">Sin tarea ahora. Asígnale algo abajo.</p></div>`}
+  <div class="row">${a.task?`<button class="b" data-act="rest">Mandar a descansar</button>`:`<button class="b" data-act="work" ${a.queue.length?'':'disabled'}>Volver al trabajo</button>`}</div>
+  <h3>En cola (${a.queue.length})</h3>${a.queue.length?`<ul>${a.queue.map((q,i)=>`<li class="q"><span>${esc(q)}</span><button data-act="rm" data-i="${i}" aria-label="Quitar tarea">×</button></li>`).join('')}</ul>`:`<p class="empty">Nada en cola.</p>`}
+  <h3>Hecho</h3>${a.done.length?`<ul>${a.done.slice(0,5).map(d=>`<li class="d">${esc(d)}</li>`).join('')}</ul>`:`<p class="empty">Todavía nada hoy.</p>`}`}`;
+}
+function today(){return new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}
+function report(a){const p=a.rep;return `<div class="rep"><p class="res">${esc(p.res)}</p>
+  <div class="kp">${p.k.map(([l,v,c])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${c?`<em>${esc(c)}</em>`:''}</div>`).join('')}</div>
+  <h3>Alertas</h3><ul>${p.al.map(x=>`<li class="al">${esc(x)}</li>`).join('')}</ul>
+  <h3>Recomienda hacer</h3><ul>${p.ac.map(x=>`<li class="ac">${esc(x)}</li>`).join('')}</ul>
+  <p class="empty" style="margin-top:12px;font-size:13px">Reporte de ejemplo · ${today()}</p></div>`}
+function select(id){st.sel=id;render();}
+
+svg.addEventListener('click',e=>{const g=e.target.closest('.ag');if(g)select(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.ag');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(g.dataset.id)}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.filter=b.dataset.f;st.sel=null;chips();render()});
+$('info').addEventListener('click',e=>{
+  const li=e.target.closest('.team li');if(li)return select(li.dataset.id);
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=st.A.find(x=>x.id===st.sel),act=b.dataset.act;
+  if(act==='back'){st.sel=null}
+  else if(act==='tab'){st.tab=b.dataset.t}
+  else if(act==='ok'){log(`Aprobaste: ${a.task.t}`);finish(a)}
+  else if(act==='cambios'){a.task.p=55;a.task.r=false;log(`Pediste cambios a ${a.name}: ${a.task.t}`)}
+  else if(act==='rest'){a.queue.unshift(a.task.t);a.task=null;toLounge(a);log(`Mandaste a ${a.name} a descansar`)}
+  else if(act==='work'){next(a)}
+  else if(act==='rm'){a.queue.splice(+b.dataset.i,1)}
+  render();
+});
+$('info').addEventListener('keydown',e=>{const li=e.target.closest('.team li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(li.dataset.id)}});
+$('nt').addEventListener('input',e=>{st.draft=e.target.value});
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('nt').value.trim(),a=st.A.find(x=>x.id===st.sel);if(!v||!a)return;
+  a.queue.push(v);log(`Le asignaste a ${a.name}: ${v}`);if(!a.task)next(a);
+  $('nt').value='';st.draft='';render();
+});
+
+const h=window.claude?.hot;
+h?.ready?h.ready(boot):boot(h?.data??null);
+}
+</script>
+</body>
+</html>
