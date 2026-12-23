@@ -101,6 +101,7 @@ dialog input{width:100%}
 .lerr{color:#d23a2a;font-weight:700;margin:10px 0 0}
 .plan{margin:0 max(3vw,16px) 12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.05)}
 .ph{display:flex;gap:12px;align-items:flex-start}
+.ph{flex-wrap:wrap}#askm{white-space:nowrap;flex:none}
 .plan h2{margin:0;font-size:17px;font-weight:900;line-height:1.2}
 .plan p{margin:2px 0 0;color:var(--soft);max-width:90ch;font-size:14px}
 .plan .ph p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.plan .ph p.open{display:block}
@@ -540,7 +541,7 @@ function renderPlan(){
   savePlan();
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
-  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
+  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div style="flex:1;min-width:0"><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
   <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol>
   ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
   ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button>${(()=>{const v=(st.pri||[]).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length;return v>3?`<button class="b" data-planall>${st.planAll?'Ver menos':`Ver las ${v}`}</button>`:''})()}<span class="pn" style="font-size:12px">Aprobar ejecuta lo que se puede en MIA; lo demás queda como tarea. Descartar la quita.</span></div>`:''}`;
@@ -1215,7 +1216,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261223233856';
+const APPV='20261223235207';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1378,7 +1379,7 @@ function buildAlerts(){
   ORD.filter(o=>o.estado==='esperando'&&o.due<Date.now()).forEach(o=>A.push({k:'ord-'+o.id,t:`No llegó: ${o.qty} u de ${o.pname||o.prodT||'producto'} (${o.cuando})`}));
   return A}
 function renderAlerts(){const A=buildAlerts();
-  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${!hasCentral()&&!inArtifact()?'<button class="b p" id="kcon" type="button">Conectar central (avisos y celular + laptop)</button>':''}${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
+  $('alr').innerHTML=A.map(a=>`<span class="al ${a.hi?'hi':''}"><i></i>${esc(a.t)}</span>`).join('')+`<button class="b" id="rsum" type="button">Resumen del día</button>${!/^https:/.test(CENTRAL)&&!inArtifact()?'<button class="b p" id="kcon" type="button">Conectar central (avisos y celular + laptop)</button>':''}${hasCentral()?(localStorage.getItem('unclick-push-on')&&'Notification' in window&&Notification.permission==='granted'?'<span class="al"><i style="background:#10b981"></i>Avisos activos</span>':'<button class="b" id="nfy" type="button">Activar avisos</button>')+'<span class="al" id="csync" title="Lo aprobado y las órdenes se ven igual en todos tus aparatos">Sincronizado</span>':('Notification' in window&&Notification.permission!=='granted'?'<button class="b" id="nfy" type="button">Activar avisos</button>':'')}`;
   notify(A)}
 async function notify(A){
   if(!('Notification' in window)||Notification.permission!=='granted'||(hasCentral()&&localStorage.getItem('unclick-push-on')))return;
