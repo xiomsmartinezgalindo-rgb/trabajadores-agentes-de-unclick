@@ -307,7 +307,7 @@ h1{letter-spacing:-.025em;font-weight:800}
 </form></dialog>
 <dialog id="cdlg"><form id="cf">
   <h2>Activar avisos con la app cerrada</h2>
-  <p class="empty" style="font-size:14px">Tu central revisa MIA cada 15 minutos y te avisa aunque la oficina esté cerrada. Para eso abre <b>su propia sesión</b> en MIA (no cierra la tuya). Escribe tu correo y contraseña de MIA: van directo a MIA y no se guardan; la central solo guarda la sesión, en tu propio Supabase.</p>
+  <p class="empty" style="font-size:14px">Tu central revisa MIA cada hora y te avisa aunque la oficina esté cerrada. Para eso abre <b>su propia sesión</b> en MIA (no cierra la tuya). Escribe tu correo y contraseña de MIA: van directo a MIA y no se guardan; la central solo guarda la sesión, en tu propio Supabase.</p>
   <label for="ce">Correo de MIA</label><input id="ce" type="email" autocomplete="username" required>
   <label for="cp">Contraseña de MIA</label><input id="cp" type="password" autocomplete="current-password" required>
   <p id="cerr" class="lerr" hidden></p>
@@ -1215,7 +1215,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261222180155';
+const APPV='20261223233856';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1365,7 +1365,7 @@ $('cf').addEventListener('submit',async e=>{e.preventDefault();$('cok').disabled
   try{const c2=window.supabase.createClient(MIA.url,MIA.key,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'unclick-central-tmp'}});
     const {data,error}=await c2.auth.signInWithPassword({email:$('ce').value.trim(),password:$('cp').value});if(error)throw error;$('cp').value='';
     await central('sesion',{refresh:data.session.refresh_token});$('cdlg').close();await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}
-    log('Avisos activados: la central revisa MIA cada 15 minutos y te avisa aunque la oficina esté cerrada.');renderAlerts()}
+    log('Avisos activados: la central revisa MIA cada hora y te avisa aunque la oficina esté cerrada.');renderAlerts()}
   catch(err){$('cerr').textContent='No se pudo: '+(err.message||err);$('cerr').hidden=false}finally{$('cok').disabled=false}});
 
 /* ---------- Alertas ---------- */

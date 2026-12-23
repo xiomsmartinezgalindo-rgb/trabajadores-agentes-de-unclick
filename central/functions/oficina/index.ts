@@ -1,6 +1,6 @@
 // Central de la Oficina Unclick (Supabase Edge Function "oficina").
 // - Guarda lo aprobado, descartado y las órdenes para verlo igual en todos tus aparatos.
-// - Cada 15 minutos (pg_cron) revisa MIA y manda avisos al celular aunque la app esté cerrada.
+// - Cada hora (pg_cron) revisa MIA y manda avisos al celular aunque la app esté cerrada.
 // Seguridad: cada pedido trae tu sesión de MIA y se comprueba con MIA. Solo la primera cuenta
 // de MIA que la usa (la dueña) puede entrar. Las tablas no son accesibles con la clave pública.
 import webpush from "npm:web-push@3.6.7";
@@ -18,7 +18,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const n = (x: unknown) => Number(x) || 0;
 
 
-// Se instala sola: crea tablas, permisos y la revisión cada 15 minutos la primera vez que se usa.
+// Se instala sola: crea tablas, permisos y la revisión cada hora la primera vez que se usa.
 const FUNC_URL = (Deno.env.get("SUPABASE_URL") || "") + "/functions/v1/oficina";
 const SCHEMA = `
 create table if not exists oficina_config (clave text primary key, valor text not null);
@@ -37,7 +37,7 @@ insert into oficina_config (clave, valor) values ('cron', replace(gen_random_uui
 const CRON = `
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
-select cron.schedule('oficina-revisar', '*/15 * * * *', $c$
+select cron.schedule('oficina-revisar', '0 * * * *', $c$
   select net.http_post(url := '${FUNC_URL}',
     headers := jsonb_build_object('content-type', 'application/json', 'x-cron', (select valor from public.oficina_config where clave = 'cron')),
     body := '{"accion":"revisar"}'::jsonb, timeout_milliseconds := 60000);
