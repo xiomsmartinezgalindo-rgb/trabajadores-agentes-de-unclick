@@ -269,6 +269,23 @@ li[data-sw=a]::after{content:"✓ Aprobar";left:100%;margin-left:10px;color:ligh
 li[data-sw=d]::after{content:"✕ Descartar";right:100%;margin-right:10px;color:var(--soft)}
 .swh{display:none;font-size:12.5px;color:var(--soft);margin:8px 0 0}
 @media(pointer:coarse){.swh{display:block}}
+.thb{font:inherit;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;cursor:pointer;flex:none}
+.thb svg{width:18px;min-width:0;height:18px}
+.team{display:none}
+@media(max-width:900px){
+  body[data-v=inicio] #svg{min-width:0}
+  body[data-v=inicio] #swipe,body[data-v=inicio] #chips{display:none}
+  body[data-v=inicio] .stage{padding:6px;border-radius:12px}
+  body[data-v=inicio] main{padding-bottom:8px}
+  .team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 max(3vw,16px) 14px}
+  .team button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px 7px;text-align:center;position:relative;cursor:pointer}
+  .team .f{width:36px;height:36px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+  .team b{display:block;font-size:13px;line-height:1.2}
+  .team small{display:none}
+  .team .stt{display:inline-flex;align-items:center;gap:3px;margin-top:2px;font-size:9.5px;font-weight:600;color:var(--soft);white-space:nowrap}
+  .team .stt i{width:7px;height:7px;border-radius:50%}
+  .team .nb{position:absolute;top:4px;right:4px;min-width:19px;height:19px;border-radius:999px;background:var(--rev);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -301,7 +318,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   <button type="button" data-v="analisis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análisis</span></button>
 </nav>
 <div class="app">
-<div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span><span class="pill" id="vp">Datos de ejemplo</span><button class="b p" type="button" id="vo">Dar una orden</button></div>
+<div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span><span class="pill" id="vp">Datos de ejemplo</span><button class="thb" type="button" id="thb" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button><button class="b p" type="button" id="vo">Dar una orden</button></div>
 <header data-view="equipo">
   <div>
     <p>Tu equipo de agentes IA trabajando en la tienda. Haz clic en cualquiera para leer su reporte del día o darle trabajo.</p>
@@ -344,6 +361,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
     <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
   </aside>
 </main>
+<section class="team" id="team" data-view="inicio" aria-label="Tu equipo"></section>
 <section class="dash" id="dash" data-view="inicio analisis" aria-labelledby="dth">
   <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
   <div class="tiles" id="tiles"></div>
@@ -1287,7 +1305,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261224063233';
+const APPV='20261224064405';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1447,6 +1465,14 @@ new MutationObserver(navPill).observe($('conn'),{childList:true,subtree:true,cha
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',()=>{dx=0;end()});
   document.addEventListener('click',e=>{if(Math.abs(dx)>14&&e.isTrusted&&e.target.closest('#plan li,#ol li')){e.stopPropagation();e.preventDefault();dx=0}},true)})();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)setView(e.data.go)});
+
+function team(){const pend={};(st.pri||[]).forEach(p=>{const k=p.id+'|'+p.t;if(!(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k))pend[p.id]=(pend[p.id]||0)+1});
+  $('team').innerHTML=st.A.map(a=>{const s=SC[status(a)];return `<button type="button" data-ag="${a.id}">${pend[a.id]?`<span class="nb">${pend[a.id]}</span>`:''}<span class="f" style="background:${a.shirt}">${esc(a.name[0])}</span><b>${esc(a.name)}</b><small>${esc(a.role)}</small><span class="stt"><i style="background:${s[1]}"></i>${s[0]}</span></button>`}).join('')}
+{const c0=counts;counts=function(){c0();try{team()}catch(e){console.warn(e)}}}
+$('team').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;select(b.dataset.ag);setView('equipo',true);$('info').scrollIntoView({block:'start'})});
+new MutationObserver(()=>{try{team()}catch{}}).observe($('plan'),{childList:true});try{team()}catch{}
+{const th=()=>{try{return localStorage.getItem('unclick-theme')}catch{return null}};const ap=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};ap(th());
+ $('thb').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const t=dark?'light':'dark';try{localStorage.setItem('unclick-theme',t)}catch{}ap(t)})}
 setView(location.hash.slice(1),true);
 
 $('kcan').addEventListener('click',()=>$('kdlg').close());
