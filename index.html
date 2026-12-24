@@ -239,6 +239,7 @@ h1{letter-spacing:-.025em;font-weight:800}
   </div>
   <div class="counts" id="counts"></div>
 </header>
+<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que descartas se quita y no se ejecuta. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
 <div class="conn" id="conn"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
 <dialog id="sdlg"><form id="sf" method="dialog">
   <h2 id="sh">Enviar por WhatsApp</h2>
@@ -259,22 +260,6 @@ h1{letter-spacing:-.025em;font-weight:800}
     <div class="row"><button class="b p" type="submit" id="lsub">Entrar</button><button class="b" type="button" id="lcan">Cancelar</button></div>
   </form>
 </dialog>
-<main>
-  <section class="stage">
-    <p class="swipe" id="swipe">Desliza a los lados para ver toda la oficina →</p><div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
-    <div class="bar" id="chips"></div>
-    <div class="note" id="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
-  </section>
-  <aside>
-    <div class="card" id="info"></div>
-    <div class="card" id="addc" hidden>
-      <h2>Asignar tarea</h2>
-      <form id="add"><input id="nt" placeholder="Ej.: Confirmar pedidos de Lima" aria-label="Nueva tarea"><button class="b p" type="submit">Asignar</button></form>
-    </div>
-    <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
-  </aside>
-</main>
-<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que descartas se quita y no se ejecuta. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
 <section class="alr" id="alr" aria-label="Alertas"></section>
 <section class="plan" id="plan" aria-label="Plan del gerente"></section>
 <section class="ord" aria-label="Dar una orden">
@@ -351,6 +336,21 @@ h1{letter-spacing:-.025em;font-weight:800}
   <div class="tabs" role="tablist" id="antabs"><button role="tab" data-an="camp" aria-selected="true">Campañas</button><button role="tab" data-an="prod">Productos</button><button role="tab" data-an="ase">Asesoras</button><button role="tab" data-an="rep">Reposición</button></div>
   <div id="anbody"></div>
 </section>
+<main>
+  <section class="stage">
+    <p class="swipe" id="swipe">Desliza a los lados para ver toda la oficina →</p><div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
+    <div class="bar" id="chips"></div>
+    <div class="note" id="note">Datos de ejemplo: los agentes y tareas son una simulación para mostrar cómo se vería tu equipo.</div>
+  </section>
+  <aside>
+    <div class="card" id="info"></div>
+    <div class="card" id="addc" hidden>
+      <h2>Asignar tarea</h2>
+      <form id="add"><input id="nt" placeholder="Ej.: Confirmar pedidos de Lima" aria-label="Nueva tarea"><button class="b p" type="submit">Asignar</button></form>
+    </div>
+    <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
+  </aside>
+</main>
 <section class="botr" id="botr" aria-labelledby="bth">
   <div class="bhead">
     <div><h2 id="bth">Reporte diario del bot · análisis de Martín</h2><p id="bsub">Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.</p></div>
@@ -1216,7 +1216,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261224055156';
+const APPV='20261224055337';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
