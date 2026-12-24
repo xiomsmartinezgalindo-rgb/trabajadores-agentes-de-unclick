@@ -258,6 +258,17 @@ body[data-v=aprobar] .plan .pt{flex:1 1 auto;order:-1}
 body[data-v=aprobar] .plan .who2,body[data-v=aprobar] .plan li button.b{flex:none;white-space:nowrap}
 @media(max-width:900px){.topb #vo{display:none}.topb #vd{display:none}
   body[data-v=aprobar] .plan li{flex-wrap:wrap}body[data-v=aprobar] .plan .pt{flex-basis:100%;order:0}}
+/* deslizar para aprobar o descartar */
+.plan li,.ol li{touch-action:pan-y}
+li.swp{transition:none!important;position:relative;z-index:1}
+li.swb{transition:transform .18s ease,opacity .18s ease}
+li[data-sw=a]{box-shadow:inset 0 0 0 2px light-dark(#059669,#34d399);background:light-dark(#ecfdf5,#10261c)!important}
+li[data-sw=d]{box-shadow:inset 0 0 0 2px light-dark(#9ca3af,#6b7280);background:light-dark(#f3f4f6,#22252f)!important}
+li[data-sw]::after{position:absolute;top:50%;transform:translateY(-50%);font-weight:800;font-size:13px;white-space:nowrap}
+li[data-sw=a]::after{content:"✓ Aprobar";left:100%;margin-left:10px;color:light-dark(#047857,#4cc67a)}
+li[data-sw=d]::after{content:"✕ Descartar";right:100%;margin-right:10px;color:var(--soft)}
+.swh{display:none;font-size:12.5px;color:var(--soft);margin:8px 0 0}
+@media(pointer:coarse){.swh{display:block}}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -601,7 +612,7 @@ function renderPlan(){
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
   $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#1d4ed8">M</span><div style="flex:1 1 190px;min-width:0"><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
-  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol>
+  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol><p class="swh">Desliza una propuesta a la izquierda para aprobarla o a la derecha para descartarla.</p>
   ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
   ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button>${(()=>{const v=(st.pri||[]).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length;return v>3?`<button class="b" data-planall>${st.planAll?'Ver menos':`Ver las ${v}`}</button>`:''})()}<span class="pn" style="font-size:12px">Aprobar ejecuta lo que se puede en MIA; lo demás queda como tarea. Descartar la quita.</span></div>`:''}`;
 }
@@ -1276,7 +1287,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261224061857';
+const APPV='20261224063233';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1378,7 +1389,7 @@ $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre==
 /* ---------- Central en Supabase: sincroniza aparatos y manda avisos con la app cerrada ---------- */
 let CENTRAL=(()=>{try{return localStorage.getItem('unclick-central')||''}catch{return ''}})()||'https://ngwbfzmjkdsupqpskebw.supabase.co/functions/v1/oficina';
 const hasCentral=()=>/^https:\/\//.test(CENTRAL)&&live&&sb;
-const SYNC=['unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
+const SYNC=['unclick-pend','unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
 const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
 function syncT(){try{return JSON.parse(localStorage.getItem('unclick-sync-t')||'{}')}catch{return {}}}
 let SYQ=new Set(),SYTM=null,SYNCING=false;
@@ -1417,12 +1428,25 @@ function setView(v,keep){if(!VIEWS[v])v='inicio';document.body.dataset.v=v;$('vt
 window.setView=setView;
 $('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 $('vd').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
-function navBadge(){const n=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)}).length;$('nvb').textContent=n;$('nvb').hidden=!n}
+function navBadge(){const n=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)}).length;$('nvb').textContent=n;$('nvb').hidden=!n;if(live&&sb){const P=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)}),v=JSON.stringify({day:new Date(Date.now()-5*3600e3).toISOString().slice(0,10),n,top:P[0]?String(P[0].t).slice(0,120):''});try{if(localStorage.getItem('unclick-pend')!==v)localStorage.setItem('unclick-pend',v)}catch{}}}
 new MutationObserver(navBadge).observe($('plan'),{childList:true,subtree:true});navBadge();
 $('svg').addEventListener('click',e=>{if(document.body.dataset.v==='inicio'&&e.target.closest('.ag'))setTimeout(()=>{setView('equipo',true);$('info').scrollIntoView({block:'nearest'})},0)});
 $('vo').addEventListener('click',()=>{setView('ordenes');$('ot').focus()});
 function navPill(){const on=!!(live&&sb),sy=on&&/^https:/.test(CENTRAL);$('vp').textContent=on?(sy?'● Datos reales · sincronizado':'● Datos reales'):'Datos de ejemplo';$('vp').classList.toggle('on',on)}
 new MutationObserver(navPill).observe($('conn'),{childList:true,subtree:true,characterData:true});new MutationObserver(navPill).observe($('alr'),{childList:true});navPill();
+
+// Deslizar: izquierda aprueba, derecha descarta (usa los mismos botones, con sus confirmaciones).
+(function(){let li=null,x0=0,y0=0,dx=0,on=false;
+  const btn=(l,ok)=>l.querySelector(ok?'[data-asg],[data-o=ok]':'[data-rej],[data-o=del]');
+  const end=()=>{if(!li)return;const l=li,d=dx;li=null;on=false;l.classList.remove('swp');l.classList.add('swb');
+    if(Math.abs(d)>90&&btn(l,d<0)){l.style.transform=`translateX(${d<0?-110:110}%)`;l.style.opacity='0';setTimeout(()=>{const b=btn(l,d<0);l.style.transform='';l.style.opacity='';l.removeAttribute('data-sw');l.classList.remove('swb');b&&b.click()},170)}
+    else{l.style.transform='';l.removeAttribute('data-sw');setTimeout(()=>l.classList.remove('swb'),200)}};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const l=e.target.closest('#plan li,#ol li');if(!l||!btn(l,true)||e.target.closest('select,input'))return;li=l;x0=e.clientX;y0=e.clientY;dx=0;on=false},{passive:true});
+  document.addEventListener('pointermove',e=>{if(!li)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(!on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){li=null;return}if(Math.abs(dx)<14)return;on=true;li.classList.add('swp')}
+    li.style.transform=`translateX(${dx}px)`;li.dataset.sw=dx<0?'a':'d'},{passive:true});
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',()=>{dx=0;end()});
+  document.addEventListener('click',e=>{if(Math.abs(dx)>14&&e.isTrusted&&e.target.closest('#plan li,#ol li')){e.stopPropagation();e.preventDefault();dx=0}},true)})();
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)setView(e.data.go)});
 setView(location.hash.slice(1),true);
 
 $('kcan').addEventListener('click',()=>$('kdlg').close());

@@ -87,12 +87,12 @@ async function refresh(rt: string) {
 }
 
 // ---- Avisos
-async function pushTo(user: string, tienda: string, title: string, body: string) {
+async function pushTo(user: string, tienda: string, title: string, body: string, go = "") {
   await vapid();
   const subs = await sql`select endpoint, sub from oficina_suscripciones where mia_user = ${user} and tienda = ${tienda}`;
   let sent = 0;
   for (const s of subs) {
-    try { await webpush.sendNotification(s.sub, JSON.stringify({ title, body, url: APP_URL }), { TTL: 3600 }); sent++; }
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title, body, url: APP_URL + (go ? "#" + go : "") }), { TTL: 3600 }); sent++; }
     catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await sql`delete from oficina_suscripciones where endpoint = ${s.endpoint}`; else console.warn("push", e?.statusCode, e?.body, e?.message); }
   }
   return sent;
@@ -142,11 +142,15 @@ async function revisar(row: any) {
   const ords = (EST[0]?.valor?.v || []) as any[];
   for (const o of ords) if (o.estado === "esperando" && n(o.due) && n(o.due) < Date.now()) A.push({ k: "ord-" + o.id, t: `Rosa: no se registró la llegada de ${o.qty || ""} u de ${o.pname || o.prodT || "producto"} (${o.cuando || "hoy"}).` });
 
+  const PEND = await sql`select valor from oficina_estado where mia_user = ${user} and tienda = ${tienda} and clave = 'unclick-pend'`;
+  let pend: any = PEND[0]?.valor?.v; if (typeof pend === "string") { try { pend = JSON.parse(pend); } catch { pend = null; } }
+  if (hora >= 9 && pend && pend.day === dia && n(pend.n) > 0) A.push({ k: "pend", t: `Tienes ${n(pend.n)} propuesta${n(pend.n) > 1 ? "s" : ""} por aprobar.${pend.top ? " La más urgente: " + String(pend.top).slice(0, 120) : ""}` });
+
   let enviados = 0;
   for (const a of A) {
     const r = await sql`insert into oficina_avisos (mia_user, tienda, clave, dia) values (${user}, ${tienda}, ${a.k}, ${dia}) on conflict do nothing returning clave`;
     if (!r.length) continue;
-    const k = await pushTo(user, tienda, a.k === "buenos-dias" ? "Martín · resumen" : "Oficina Unclick", a.t);
+    const k = await pushTo(user, tienda, a.k === "buenos-dias" ? "Martín · resumen" : a.k === "pend" ? "Por aprobar" : "Oficina Unclick", a.t, a.k === "pend" || a.k === "buenos-dias" ? "aprobar" : "");
     if (k) enviados += k; else await sql`delete from oficina_avisos where mia_user = ${user} and tienda = ${tienda} and clave = ${a.k} and dia = ${dia}`; // se reintenta en la próxima revisión
   }
   return { tienda, alertas: A.length, enviados, prog, meta };
