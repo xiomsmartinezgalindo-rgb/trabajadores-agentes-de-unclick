@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="theme-color" content="#f6f7fb">
+<meta name="theme-color" content="#f7f8fa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#111318);--ink:light-dark(#1e2235,#eceef4);--soft:light-dark(#5d6378,#a3a9b9);--card:light-dark(#ffffff,#1b1e26);--line:light-dark(#e4e7ee,#2c303b);--acc:#4f46e5;--work:#3b82f6;--rev:#f59e0b;--rest:#9aa0ab;--meet:#0aa5a5}
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fa,#0f1115);--ink:light-dark(#1e2235,#eceef4);--soft:light-dark(#5d6378,#a3a9b9);--card:light-dark(#ffffff,#1b1e26);--line:light-dark(#e4e7ee,#2c303b);--acc:light-dark(#1d4ed8,#3b82f6);--work:#3b82f6;--rev:#f59e0b;--rest:#9aa0ab;--meet:#0aa5a5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -56,7 +56,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button.b{font:inherit;font-weight:600;font-size:14px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.p,a.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
-button.p:hover,a.b.p:hover{background:#4338ca}
+button.p:hover,a.b.p:hover{background:#1e40af}
 button.b:disabled{opacity:.45;cursor:default}
 ul{list-style:none;margin:0;padding:0}
 li.q{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -109,7 +109,7 @@ dialog input{width:100%}
 .plan ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px}
 .plan li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:light-dark(#f8f9fc,#22252f);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .plan .pt{flex:1 1 100%;font-weight:700;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.plan .pt.open{display:block}
-.who2{font:inherit;font-size:13px;font-weight:700;background:light-dark(#eef0ff,#2a2d4a);color:light-dark(#3730a3,#c7c9ff);border:0;border-radius:999px;min-height:26px;padding:0 10px;cursor:pointer}
+.who2{font:inherit;font-size:13px;font-weight:700;background:light-dark(#eef0ff,#2a2d4a);color:light-dark(#1e3a8a,#c7c9ff);border:0;border-radius:999px;min-height:26px;padding:0 10px;cursor:pointer}
 .who2 small{font-weight:600;color:var(--soft)}
 .plan .b{background:var(--card);color:var(--ink);border-color:var(--line);min-height:32px;padding:0 12px;font-size:14px}
 .plan .bb{margin-left:auto}
@@ -229,18 +229,62 @@ h1{letter-spacing:-.025em;font-weight:800}
 .qex{display:flex;flex-wrap:wrap;gap:6px}.qex .b{min-height:32px;font-size:13px}
 .qf{display:flex;gap:8px;align-items:flex-end}.qf textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}
+
+/* —— Diseño J: panel con menú —— */
+body{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.app{min-width:0;padding-bottom:28px}
+.sb{position:sticky;top:0;height:100vh;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.sb .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;padding:4px 8px 16px}
+.sb .logo i{width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px}
+.sb button{font:inherit;font-size:14px;font-weight:500;color:var(--soft);background:none;border:0;border-radius:8px;padding:9px 10px;min-height:40px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left}
+.sb button:hover{background:light-dark(#f3f4f6,#1b1e26)}
+.sb button[aria-current=page]{background:light-dark(#eff4ff,#172341);color:var(--acc);font-weight:650}
+.sb b{margin-left:auto;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.sb .smt{display:none}
+.sb svg{width:20px;min-width:0;height:20px;flex:none}
+.topb{position:sticky;top:0;z-index:5;min-height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;padding:15px max(3vw,16px) 13px;margin-bottom:16px}
+.topb h1{font-size:17px;font-weight:700;line-height:1.3}
+.topb span{color:var(--soft);font-size:13px}
+body[data-v=inicio] [data-view]:not([data-view~=inicio]),body[data-v=aprobar] [data-view]:not([data-view~=aprobar]),body[data-v=equipo] [data-view]:not([data-view~=equipo]),body[data-v=ordenes] [data-view]:not([data-view~=ordenes]),body[data-v=analisis] [data-view]:not([data-view~=analisis]){display:none!important}
+header[data-view]{padding-top:0}
+.ro{font-size:13px;font-weight:500;margin-top:0}
+.conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
+.plan{border-left:1px solid var(--line)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+body[data-v=inicio] #dash{background:none;border:0;padding:0}
+body[data-v=inicio] #dash .dh,body[data-v=inicio] #dash details,body[data-v=inicio] #dash .charts figure:nth-child(n+2){display:none}
+body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+@media(max-width:900px){
+  body{display:block}
+  .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .sb{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line)}
+  .sb .logo{display:none}
+  .sb button{flex:1;flex-direction:column;gap:3px;font-size:11px;font-weight:600;padding:6px 2px;min-height:52px;justify-content:center;position:relative;text-align:center}
+  .sb button[aria-current=page]{background:none}
+  .sb .lgt{display:none}.sb .smt{display:inline}
+  .sb b{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+}
 </style>
 </head>
-<body>
-<header>
+<body data-v="inicio">
+<nav class="sb" id="sb" aria-label="Menú">
+  <div class="logo"><i>U</i>Unclick</div>
+  <button type="button" data-v="inicio" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></button>
+  <button type="button" data-v="aprobar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="lgt">Aprobaciones</span><span class="smt">Aprobar</span><b id="nvb" hidden></b></button>
+  <button type="button" data-v="equipo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.800a3.500 3.500 0 010 6.400M18.500 14.800c1.600.8 2.600 2.500 3 5.200"/></svg><span>Equipo</span></button>
+  <button type="button" data-v="ordenes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Órdenes</span></button>
+  <button type="button" data-v="analisis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análisis</span></button>
+</nav>
+<div class="app">
+<div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span></div>
+<header data-view="equipo">
   <div>
-    <h1>Oficina Unclick</h1>
     <p>Tu equipo de agentes IA trabajando en la tienda. Haz clic en cualquiera para leer su reporte del día o darle trabajo.</p>
   </div>
   <div class="counts" id="counts"></div>
 </header>
-<p class="ro">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que descartas se quita y no se ejecuta. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
-<div class="conn" id="conn"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
+<p class="ro" data-view="aprobar">Modo aprobación: los agentes solo leen tus datos y proponen. Lo que apruebas se ejecuta; lo que descartas se quita y no se ejecuta. Hoy lo único que se ejecuta solo es enviar los WhatsApp que apruebes, desde tu número de MIA y siempre después de que confirmes.</p>
+<div class="conn" id="conn" data-view="inicio"><span id="cmsg">Mostrando datos de ejemplo.</span><span class="cbtn"><button class="b p" id="cgo" type="button">Conectar con MIA</button></span></div>
 <dialog id="sdlg"><form id="sf" method="dialog">
   <h2 id="sh">Enviar por WhatsApp</h2>
   <p class="empty" id="sto"></p>
@@ -260,9 +304,20 @@ h1{letter-spacing:-.025em;font-weight:800}
     <div class="row"><button class="b p" type="submit" id="lsub">Entrar</button><button class="b" type="button" id="lcan">Cancelar</button></div>
   </form>
 </dialog>
-<section class="alr" id="alr" aria-label="Alertas"></section>
-<section class="plan" id="plan" aria-label="Plan del gerente"></section>
-<section class="ord" aria-label="Dar una orden">
+<section class="dash" id="dash" data-view="inicio analisis" aria-labelledby="dth">
+  <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="charts">
+    <figure><figcaption>Pedidos programados por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Programados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="150"></svg></figure>
+    <figure><figcaption>ROAS por día (venta confirmada ÷ gasto en Meta)</figcaption><svg id="ch2" height="150"></svg></figure>
+    <figure><figcaption>Gasto en Meta y venta confirmada por día</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Venta confirmada</span><span><i style="background:var(--s2)"></i>Gasto en Meta</span></div><svg id="ch3" height="150"></svg></figure>
+  </div>
+  <details><summary>Ver los datos en tabla</summary><div class="scroll"><table id="dtab"></table></div></details>
+  <div class="tip" id="tip" hidden></div>
+</section>
+<section class="alr" id="alr" data-view="inicio" aria-label="Alertas"></section>
+<section class="plan" id="plan" data-view="inicio aprobar" aria-label="Plan del gerente"></section>
+<section class="ord" data-view="ordenes" aria-label="Dar una orden">
   <h2>Dar una orden</h2>
   <p class="empty">Escríbela como se la dirías a tu equipo. El agente la convierte en una propuesta y solo se ejecuta cuando la apruebas.</p>
   <form id="of"><input id="ot" placeholder="Ej.: Rosa, hoy ingresan 50 unidades de faja reductora en la tarde" aria-label="Orden"><button class="b p" type="submit">Dar orden</button></form>
@@ -278,7 +333,7 @@ h1{letter-spacing:-.025em;font-weight:800}
   <div class="row"><button class="b p" type="submit" id="mok">Conectar</button><button class="b" type="button" id="mcan">Cancelar</button><button class="b" type="button" id="mout" hidden>Desconectar</button></div>
 </form></dialog>
 <dialog id="qdlg" class="qd"><div class="qbox">
-  <div class="qh"><span class="av" style="background:#4f46e5">M</span><div><h2>Pregúntale a Martín</h2><p class="om" id="qsub">Martín lee los reportes, el análisis y las alertas de hoy y te responde.</p></div><button class="b" type="button" id="qcl" aria-label="Cerrar">Cerrar</button></div>
+  <div class="qh"><span class="av" style="background:#1d4ed8">M</span><div><h2>Pregúntale a Martín</h2><p class="om" id="qsub">Martín lee los reportes, el análisis y las alertas de hoy y te responde.</p></div><button class="b" type="button" id="qcl" aria-label="Cerrar">Cerrar</button></div>
   <form id="qkf" hidden>
     <p style="font-size:14px;margin:0 0 6px">Para que Martín pueda pensar necesita tu propia clave de la API de Claude. Se guarda solo en este navegador.</p>
     <ol class="steps"><li>Entra a <b>platform.claude.com</b> con tu correo (es distinta de claude.ai) y carga saldo en <b>Billing</b>.</li><li>Ve a <b>API Keys</b> → <b>Create Key</b>, cópiala y pégala aquí.</li></ol>
@@ -320,23 +375,12 @@ h1{letter-spacing:-.025em;font-weight:800}
   <p id="aerr" class="lerr" hidden></p>
   <div class="row"><button class="b p" type="button" id="ago">Aprobar y ejecutar</button><button class="b" type="button" id="acan">No ejecutar</button></div>
 </form></dialog>
-<section class="dash" id="dash" aria-labelledby="dth">
-  <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
-  <div class="tiles" id="tiles"></div>
-  <div class="charts">
-    <figure><figcaption>Pedidos programados por día frente a la meta</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Programados</span><span><i class="tk"></i>Meta del día</span></div><svg id="ch1" height="150"></svg></figure>
-    <figure><figcaption>ROAS por día (venta confirmada ÷ gasto en Meta)</figcaption><svg id="ch2" height="150"></svg></figure>
-    <figure><figcaption>Gasto en Meta y venta confirmada por día</figcaption><div class="lg"><span><i style="background:var(--s1)"></i>Venta confirmada</span><span><i style="background:var(--s2)"></i>Gasto en Meta</span></div><svg id="ch3" height="150"></svg></figure>
-  </div>
-  <details><summary>Ver los datos en tabla</summary><div class="scroll"><table id="dtab"></table></div></details>
-  <div class="tip" id="tip" hidden></div>
-</section>
-<section class="an" id="an" aria-label="Análisis">
+<section class="an" id="an" data-view="analisis" aria-label="Análisis">
   <div class="dh"><div><h2>Análisis</h2><p id="ansub">Datos de ejemplo. Conéctate con MIA para ver los tuyos.</p></div><div class="dact"><button class="b" type="button" id="mbtn">Conectar Meta</button></div></div>
   <div class="tabs" role="tablist" id="antabs"><button role="tab" data-an="camp" aria-selected="true">Campañas</button><button role="tab" data-an="prod">Productos</button><button role="tab" data-an="ase">Asesoras</button><button role="tab" data-an="rep">Reposición</button></div>
   <div id="anbody"></div>
 </section>
-<main>
+<main data-view="equipo">
   <section class="stage">
     <p class="swipe" id="swipe">Desliza a los lados para ver toda la oficina →</p><div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 760" role="img" aria-label="Plano de la oficina con los agentes en sus escritorios"></svg></div>
     <div class="bar" id="chips"></div>
@@ -351,7 +395,7 @@ h1{letter-spacing:-.025em;font-weight:800}
     <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
   </aside>
 </main>
-<section class="botr" id="botr" aria-labelledby="bth">
+<section class="botr" id="botr" data-view="analisis" aria-labelledby="bth">
   <div class="bhead">
     <div><h2 id="bth">Reporte diario del bot · análisis de Martín</h2><p id="bsub">Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.</p></div>
     <div class="dact"><button class="b" id="bcopy" type="button">Copiar para Google Sheets</button><button class="b p xl" type="button">Descargar Excel</button></div>
@@ -360,6 +404,7 @@ h1{letter-spacing:-.025em;font-weight:800}
   <div class="ana" id="bana"></div>
   <p class="empty" id="bnote" style="font-size:13px;margin-top:10px">Datos de ejemplo. Conéctate con MIA para ver los tuyos.</p>
 </section>
+</div>
 <script>
 {
 /* Metas: mínimo de pedidos al día, crecimiento diario sobre los pedidos de ayer y ROAS mínimo. */
@@ -426,12 +471,12 @@ function scene(){
   <path d="M704 74V52h14v-12h12v34M736 74V46h16v28M758 74V56h10v-20h14v38M788 74V50h18v24M812 74V40h12v14h10v20M840 74V58h8v16" fill="${night?'#1a2240':'#6b88a8'}"/>
   ${night?'<circle cx="826" cy="26" r="7" fill="#fdf3c4"/><g fill="#ffd98a"><rect x="744" y="54" width="3" height="3"/><rect x="792" y="58" width="3" height="3"/><rect x="816" y="50" width="3" height="3"/></g>':'<circle cx="826" cy="28" r="9" fill="#ffe27a"/>'}
   <path d="M775 12V74M700 43H850" stroke="#4a5163" stroke-width="3"/>
-  <circle cx="876" cy="43" r="17" fill="#fff" stroke="#4a5163" stroke-width="3"/><line id="hh" x1="876" y1="43" x2="876" y2="33" stroke="#1d2030" stroke-width="3" stroke-linecap="round"/><line id="mh" x1="876" y1="43" x2="876" y2="29" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>`;
+  <circle cx="876" cy="43" r="17" fill="#fff" stroke="#4a5163" stroke-width="3"/><line id="hh" x1="876" y1="43" x2="876" y2="33" stroke="#1d2030" stroke-width="3" stroke-linecap="round"/><line id="mh" x1="876" y1="43" x2="876" y2="29" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>`;
   ['Programados por día','Confirmados','ROAS'].forEach((t,k)=>{
     const x=40+k*150;
     s+=`<rect x="${x}" y="14" width="130" height="58" rx="8" fill="#151821" stroke="#4a5163"/><text x="${x+10}" y="31" fill="#c9ced8" font-size="12" font-weight="700">${t}</text><text id="wv${k}" x="${x+120}" y="31" text-anchor="end" fill="#fff" font-size="12" font-weight="900"></text><g id="ws${k}"></g>`;
   });
-  s+=`<rect x="520" y="22" width="160" height="44" rx="22" fill="#fff"/><circle cx="548" cy="44" r="9" fill="#4f46e5"/><text x="566" y="51" font-size="21" font-weight="900" fill="#1e2235">Unclick</text>`;
+  s+=`<rect x="520" y="22" width="160" height="44" rx="22" fill="#fff"/><circle cx="548" cy="44" r="9" fill="#1d4ed8"/><text x="566" y="51" font-size="21" font-weight="900" fill="#1e2235">Unclick</text>`;
   s+=`<rect x="900" y="12" width="250" height="62" rx="8" fill="#fff" stroke="#d5d9e2"/><text x="914" y="34" font-size="14" font-weight="800" fill="#1d2030">Meta del día</text><text id="wbt" x="914" y="56" font-size="13" fill="#5c6070">${GOAL.base} programados (+10% diario) · ROAS ${GOAL.roas}+</text><rect x="1100" y="70" width="34" height="5" fill="#c9c9c0"/>`;
   s+=`<rect x="20" y="${CY-14}" width="1160" height="28" rx="14" fill="#e3e6ee" opacity=".8"/>`;
   for(const [id,r] of Object.entries(RM)){
@@ -443,7 +488,7 @@ function scene(){
     s+=props(id,r);
     s+=`<text x="${r.x+18}" y="${r.y+H-16}" font-size="17" font-weight="800" fill="#2f3547" opacity=".75">${r.n}</text>`;
     [0,1].forEach(i=>{if(id!=='reunion'&&seed.some(a=>a[3]===id&&a[4]===i))s+=desk(seat(id,i),id,i)});
-    if(id==='equipo')s+=plant(r.x+40,r.y+222)+`<rect x="${r.x+152}" y="${r.y+22}" width="96" height="58" rx="6" fill="#20242e"/><rect x="${r.x+157}" y="${r.y+27}" width="86" height="42" rx="3" fill="#f7f7f4"/><path d="M${r.x+164} ${r.y+60}l14-10 12 6 16-14 22 6" stroke="#4f46e5" stroke-width="3" fill="none"/>`;
+    if(id==='equipo')s+=plant(r.x+40,r.y+222)+`<rect x="${r.x+152}" y="${r.y+22}" width="96" height="58" rx="6" fill="#20242e"/><rect x="${r.x+157}" y="${r.y+27}" width="86" height="42" rx="3" fill="#f7f7f4"/><path d="M${r.x+164} ${r.y+60}l14-10 12 6 16-14 22 6" stroke="#1d4ed8" stroke-width="3" fill="none"/>`;
     if(id==='reunion')s+=`<rect x="${r.x+79}" y="${r.y+146}" width="116" height="10" rx="5" fill="rgba(0,0,0,.12)"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="60" rx="20" fill="#b98a5a"/><rect x="${r.x+75}" y="${r.y+90}" width="120" height="10" rx="5" fill="#cfa173"/>`+[[50,130],[220,130],[110,180],[165,180]].map(([dx,dy])=>`<circle cx="${r.x+dx}" cy="${r.y+dy}" r="12" fill="#3d4250"/>`).join('')+`<rect x="${r.x+184}" y="${r.y+14}" width="78" height="40" rx="4" fill="#f7f7f4" stroke="#c9c9c0"/><text x="${r.x+192}" y="${r.y+39}" font-size="12" font-weight="800" fill="#1d2030">Plan del día</text>`;
     if(id==='descanso'){
       s+=`<rect x="${r.x+30}" y="${r.y+160}" width="210" height="70" rx="22" fill="#6b7a99"/><rect x="${r.x+30}" y="${r.y+150}" width="210" height="30" rx="14" fill="#8392b0"/><rect x="${r.x+30}" y="${r.y+160}" width="22" height="70" rx="10" fill="#57647f"/><rect x="${r.x+218}" y="${r.y+160}" width="22" height="70" rx="10" fill="#57647f"/>`;
@@ -466,7 +511,7 @@ function props(id,r){
     <line x1="${x+178}" y1="${y+58}" x2="${x+168}" y2="${y+88}" stroke="#3d4250" stroke-width="3"/><line x1="${x+178}" y1="${y+58}" x2="${x+188}" y2="${y+88}" stroke="#3d4250" stroke-width="3"/><rect x="${x+164}" y="${y+40}" width="28" height="20" rx="4" fill="#20242e"/><circle cx="${x+178}" cy="${y+50}" r="6" fill="#4a5a8a" stroke="#9fb4c8" stroke-width="2"/><circle cx="${x+188}" cy="${y+44}" r="2" fill="#ff3b30"/>`;
   if(id==='logistica')return [[160,20],[196,20],[232,20],[176,0],[212,0],[194,-20]].map(([dx,dy])=>`<g><rect x="${x+dx}" y="${y+40+dy}" width="34" height="26" rx="3" fill="#c8955b"/><rect x="${x+dx}" y="${y+40+dy}" width="34" height="6" fill="#d9a86f"/><rect x="${x+dx+14}" y="${y+40+dy}" width="6" height="26" fill="#e9d3a8"/></g>`).join('')+`<rect x="${x+156}" y="${y+86}" width="114" height="8" rx="2" fill="#a77a48"/><text x="${x+160}" y="${y+108}" font-size="11" font-weight="800" fill="#2f6b45">Por despachar</text>`;
   if(id==='finanzas')return plant(x+245,y+60)+`<rect x="${x+170}" y="${y+170}" width="62" height="62" rx="8" fill="#4a5060"/><rect x="${x+176}" y="${y+176}" width="50" height="50" rx="5" fill="#5c6374"/><circle cx="${x+201}" cy="${y+201}" r="12" fill="#c9ced8"/><circle cx="${x+201}" cy="${y+201}" r="4" fill="#4a5060"/><line x1="${x+226}" y1="${y+190}" x2="${x+226}" y2="${y+212}" stroke="#c9ced8" stroke-width="4" stroke-linecap="round"/>`+[0,1,2].map(i=>`<rect x="${x+143+i*14}" y="${y+226-i*5}" width="13" height="${10+i*5}" rx="2" fill="#f0c44c"/><ellipse cx="${x+149.5+i*14}" cy="${y+226-i*5}" rx="6.5" ry="2.5" fill="#ffe08a"/>`).join('');
-  if(id==='equipo')return `<rect x="${x+20}" y="${y+14}" width="20" height="60" rx="3" fill="#8b6a4a"/>`+['#4f46e5','#2f6bff','#16a3a0','#f5a300'].map((c,i)=>`<rect x="${x+23}" y="${y+18+i*14}" width="14" height="10" rx="1" fill="${c}"/>`).join('');
+  if(id==='equipo')return `<rect x="${x+20}" y="${y+14}" width="20" height="60" rx="3" fill="#8b6a4a"/>`+['#1d4ed8','#2f6bff','#16a3a0','#f5a300'].map((c,i)=>`<rect x="${x+23}" y="${y+18+i*14}" width="14" height="10" rx="1" fill="${c}"/>`).join('');
   return '';
 }
 function desk(p,id,i){
@@ -484,11 +529,11 @@ function plant(x,y){return `<ellipse cx="${x}" cy="${y+4}" rx="14" ry="5" fill="
 function agentSVG(a){
   const w=a.name.length*8.6+20;
   return `<g class="ag" id="ag-${a.id}" data-id="${a.id}" tabindex="0" role="button" aria-label="${esc(a.name+', '+a.role)}">
-  <ellipse class="sel" rx="23" ry="9" fill="none" stroke="#4f46e5" stroke-width="4" opacity="0"/>
+  <ellipse class="sel" rx="23" ry="9" fill="none" stroke="#1d4ed8" stroke-width="4" opacity="0"/>
   <ellipse rx="14" ry="5" fill="rgba(0,0,0,.2)"/>
   <g class="lg"><rect class="l1" x="-8" y="-6" width="7" height="10" rx="3" fill="#2b2f3a"/><rect class="l2" x="1" y="-6" width="7" height="10" rx="3" fill="#2b2f3a"/></g>
   <g class="bd"><rect x="-17" y="-27" width="7" height="17" rx="3.5" fill="${a.shirt}" class="arm1"/><rect x="10" y="-27" width="7" height="17" rx="3.5" fill="${a.shirt}" class="arm2"/><circle cx="-13.5" cy="-10" r="3.5" fill="${a.skin}"/><circle cx="13.5" cy="-10" r="3.5" fill="${a.skin}"/>
-  <rect x="-12" y="-30" width="24" height="27" rx="10" fill="${a.shirt}"/>${a.id==='ger'?'<path d="M-3,-29 L0,-14 L3,-29z" fill="#4f46e5"/>':''}<circle cy="-40" r="11" fill="${a.skin}"/><path d="M-11,-40 a11,11 0 0 1 22,0 q-4,-5 -11,-4 q-7,-1 -11,4z" fill="${a.hair}"/>
+  <rect x="-12" y="-30" width="24" height="27" rx="10" fill="${a.shirt}"/>${a.id==='ger'?'<path d="M-3,-29 L0,-14 L3,-29z" fill="#1d4ed8"/>':''}<circle cy="-40" r="11" fill="${a.skin}"/><path d="M-11,-40 a11,11 0 0 1 22,0 q-4,-5 -11,-4 q-7,-1 -11,4z" fill="${a.hair}"/>
   ${['con','ate','cie','crm'].includes(a.id)?'<path d="M-12,-40 a12,12 0 0 1 24,0" fill="none" stroke="#20242e" stroke-width="3"/><rect x="-15" y="-43" width="6" height="9" rx="2" fill="#20242e"/><rect x="9" y="-43" width="6" height="9" rx="2" fill="#20242e"/><path d="M-12,-36 q2,8 9,8" fill="none" stroke="#20242e" stroke-width="2"/>':''}
   ${['tra','fin','rie','inv'].includes(a.id)?'<g fill="none" stroke="#20242e" stroke-width="1.8"><circle cx="-4.5" cy="-39" r="3.6"/><circle cx="4.5" cy="-39" r="3.6"/><path d="M-1,-39h2"/></g>':''}
   <circle class="sd" cx="13" cy="-50" r="6" stroke="#fff" stroke-width="2.5" fill="#999"/>
@@ -541,7 +586,7 @@ function renderPlan(){
   savePlan();
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
-  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#4f46e5">M</span><div style="flex:1;min-width:0"><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
+  $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#1d4ed8">M</span><div style="flex:1 1 190px;min-width:0"><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
   <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol>
   ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
   ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button>${(()=>{const v=(st.pri||[]).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length;return v>3?`<button class="b" data-planall>${st.planAll?'Ver menos':`Ver las ${v}`}</button>`:''})()}<span class="pn" style="font-size:12px">Aprobar ejecuta lo que se puede en MIA; lo demás queda como tarea. Descartar la quita.</span></div>`:''}`;
@@ -1216,7 +1261,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261224055337';
+const APPV='20261224061024';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1352,6 +1397,15 @@ async function activarCentral(){
   if(h.sesion!==true){$('cerr').hidden=true;$('cp').value='';$('cdlg').showModal();return}
   await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}log('Avisos activados: la central te avisará en este aparato aunque la oficina esté cerrada.');renderAlerts()}
 window.unclickSync=pullSync;
+const VIEWS={inicio:'Inicio',aprobar:'Aprobaciones',equipo:'Equipo',ordenes:'Órdenes',analisis:'Análisis'};
+function setView(v,keep){if(!VIEWS[v])v='inicio';document.body.dataset.v=v;$('vt').textContent=VIEWS[v];document.querySelectorAll('#sb [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));try{history.replaceState(null,'','#'+v)}catch{}if(!keep)scrollTo(0,0)}
+window.setView=setView;
+$('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('vd').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
+function navBadge(){const n=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)}).length;$('nvb').textContent=n;$('nvb').hidden=!n}
+new MutationObserver(navBadge).observe($('plan'),{childList:true,subtree:true});navBadge();
+setView(location.hash.slice(1),true);
+
 $('kcan').addEventListener('click',()=>$('kdlg').close());
 $('kcopy').addEventListener('click',async()=>{const b=$('kcopy');try{const r=await fetch('central/functions/oficina/index.ts',{cache:'no-store'});if(!r.ok)throw new Error(r.status);await navigator.clipboard.writeText(await r.text());b.textContent='Código copiado ✓'}catch(e){b.textContent='No se pudo copiar: ábrelo desde tu link de la oficina'}});
 $('kf').addEventListener('submit',async e=>{e.preventDefault();const u=$('kurl').value.trim().replace(/\/+$/,'');$('kerr').hidden=true;
@@ -1473,7 +1527,7 @@ $('qf').addEventListener('submit',async e=>{
   }finally{$('qgo').disabled=false}
 });
 $('plan').addEventListener('click',e=>{
-  const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const go=e.target.closest('[data-go]');if(go){st.sel=go.dataset.go;st.tab='rep';render();setView('equipo',true);$('info').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(e.target.closest('[data-showrej]')){st.showRej=!st.showRej;renderPlan();return}
   if(e.target.closest('[data-planall]')){st.planAll=!st.planAll;renderPlan();return}
   const tx=e.target.closest('.pt,.ph p');if(tx){tx.classList.toggle('open');return}
