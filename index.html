@@ -246,6 +246,18 @@ body{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
 .topb h1{font-size:17px;font-weight:700;line-height:1.3}
 .topb span{color:var(--soft);font-size:13px}
 body[data-v=inicio] [data-view]:not([data-view~=inicio]),body[data-v=aprobar] [data-view]:not([data-view~=aprobar]),body[data-v=equipo] [data-view]:not([data-view~=equipo]),body[data-v=ordenes] [data-view]:not([data-view~=ordenes]),body[data-v=analisis] [data-view]:not([data-view~=analisis]){display:none!important}
+.tpb{display:block;height:5px;border-radius:9px;background:var(--line);margin:6px 0 4px}.tpb i{display:block;height:5px;border-radius:9px;background:var(--acc)}
+.topb{align-items:center;flex-wrap:wrap}
+.topb .pill{margin-left:auto;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--soft);background:var(--bg)}
+.topb .pill.on{color:light-dark(#047857,#4cc67a);background:light-dark(#ecfdf5,#10261c);border-color:light-dark(#a7f3d0,#1f5a3f)}
+.topb #vo{min-height:36px;padding:0 14px}
+body[data-v=ordenes] #vo{display:none}
+body[data-v=aprobar] .plan ol{grid-template-columns:1fr}
+body[data-v=aprobar] .plan li{flex-wrap:nowrap;padding:10px 12px;gap:12px}
+body[data-v=aprobar] .plan .pt{flex:1 1 auto;order:-1}
+body[data-v=aprobar] .plan .who2,body[data-v=aprobar] .plan li button.b{flex:none;white-space:nowrap}
+@media(max-width:900px){.topb #vo{display:none}.topb #vd{display:none}
+  body[data-v=aprobar] .plan li{flex-wrap:wrap}body[data-v=aprobar] .plan .pt{flex-basis:100%;order:0}}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -278,7 +290,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   <button type="button" data-v="analisis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análisis</span></button>
 </nav>
 <div class="app">
-<div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span></div>
+<div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span><span class="pill" id="vp">Datos de ejemplo</span><button class="b p" type="button" id="vo">Dar una orden</button></div>
 <header data-view="equipo">
   <div>
     <p>Tu equipo de agentes IA trabajando en la tienda. Haz clic en cualquiera para leer su reporte del día o darle trabajo.</p>
@@ -1051,14 +1063,15 @@ function withMeta(Dd){let prev=null;return Dd.map(d=>{const m=Math.max(GOAL.base
 const dd=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}`};
 function renderDash(Dd,botR,real){
   DD=withMeta(Dd);const t=DD[DD.length-1],y=DD[DD.length-2]||{},T=btot(botR||[]);
-  const tile=(l,v,e,cls)=>`<div class="tile"><small>${l}</small><b>${esc(v)}</b><em class="${cls||''}">${esc(e)}</em></div>`;
+  const tile=(l,v,e,cls,pct)=>`<div class="tile"><small>${l}</small><b>${esc(v)}</b>${pct!=null?`<span class="tpb"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span>`:''}<em class="${cls||''}">${esc(e)}</em></div>`;
+  const vs=(a,b,f)=>b==null?'':`${a>b?'▲':a<b?'▼':'='} ayer ${f?f(b):b}`;
   const r3=v=>v==null?'—':v.toFixed(1).replace('.',',');
   $('tiles').innerHTML=[
-    tile('Programados hoy',String(t.prog),`meta ${t.meta} · ${t.prog>=t.meta?'cumplida':'faltan '+(t.meta-t.prog)}`,t.prog>=t.meta?'ok':'bad'),
-    tile('Pedidos creados hoy',String(t.ped),y.ped!=null?`ayer ${y.ped}`:''),
-    tile('Confirmados hoy',String(t.conf),y.conf!=null?`ayer ${y.conf}`:''),
-    tile('Venta confirmada hoy',S0(t.venta),y.venta!=null?`ayer ${S0(y.venta)}`:''),
-    tile('Gasto en Meta hoy',S0(t.gasto),y.gasto!=null?`ayer ${S0(y.gasto)}`:''),
+    tile('Programados hoy',String(t.prog),`meta ${t.meta} · ${t.prog>=t.meta?'cumplida':'faltan '+(t.meta-t.prog)}`,t.prog>=t.meta?'ok':'bad',t.meta?t.prog/t.meta*100:0),
+    tile('Pedidos creados hoy',String(t.ped),vs(t.ped,y.ped)),
+    tile('Confirmados hoy',String(t.conf),vs(t.conf,y.conf)),
+    tile('Venta confirmada hoy',S0(t.venta),vs(t.venta,y.venta,S0)),
+    tile('Gasto en Meta hoy',S0(t.gasto),vs(t.gasto,y.gasto,S0)),
     tile('ROAS hoy',r3(t.roas),`meta ${GOAL.roas} o más`,t.roas==null?'':t.roas>=GOAL.roas?'ok':'bad'),
     tile('Cierre del bot (11 días)',T.leads?P1(T.ven,T.leads):'—',T.leads?`${T.ven} ventas de ${T.leads} leads`:'')
   ].join('');
@@ -1263,7 +1276,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261224061513';
+const APPV='20261224061857';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1400,13 +1413,16 @@ async function activarCentral(){
   await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}log('Avisos activados: la central te avisará en este aparato aunque la oficina esté cerrada.');renderAlerts()}
 window.unclickSync=pullSync;
 const VIEWS={inicio:'Inicio',aprobar:'Aprobaciones',equipo:'Oficina',ordenes:'Órdenes',analisis:'Análisis'};
-function setView(v,keep){if(!VIEWS[v])v='inicio';document.body.dataset.v=v;$('vt').textContent=VIEWS[v];document.querySelectorAll('#sb [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));try{history.replaceState(null,'','#'+v)}catch{}if(!keep)scrollTo(0,0)}
+function setView(v,keep){if(!VIEWS[v])v='inicio';document.body.dataset.v=v;$('vt').textContent=VIEWS[v];document.querySelectorAll('#sb [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));try{history.replaceState(null,'','#'+v)}catch{}const all=v==='aprobar';if(!!st.planAll!==all){st.planAll=all;try{renderPlan()}catch{}}if(!keep)scrollTo(0,0)}
 window.setView=setView;
 $('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 $('vd').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
 function navBadge(){const n=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)}).length;$('nvb').textContent=n;$('nvb').hidden=!n}
 new MutationObserver(navBadge).observe($('plan'),{childList:true,subtree:true});navBadge();
 $('svg').addEventListener('click',e=>{if(document.body.dataset.v==='inicio'&&e.target.closest('.ag'))setTimeout(()=>{setView('equipo',true);$('info').scrollIntoView({block:'nearest'})},0)});
+$('vo').addEventListener('click',()=>{setView('ordenes');$('ot').focus()});
+function navPill(){const on=!!(live&&sb),sy=on&&/^https:/.test(CENTRAL);$('vp').textContent=on?(sy?'● Datos reales · sincronizado':'● Datos reales'):'Datos de ejemplo';$('vp').classList.toggle('on',on)}
+new MutationObserver(navPill).observe($('conn'),{childList:true,subtree:true,characterData:true});new MutationObserver(navPill).observe($('alr'),{childList:true});navPill();
 setView(location.hash.slice(1),true);
 
 $('kcan').addEventListener('click',()=>$('kdlg').close());
