@@ -42,16 +42,22 @@ select cron.schedule('oficina-revisar', '0 * * * *', $c$
     headers := jsonb_build_object('content-type', 'application/json', 'x-cron', (select valor from public.oficina_config where clave = 'cron')),
     body := '{"accion":"revisar"}'::jsonb, timeout_milliseconds := 60000);
 $c$);
+select cron.schedule('oficina-asesora', '2-59/5 * * * *', $c$
+  select net.http_post(url := '${FUNC_URL}',
+    headers := jsonb_build_object('content-type', 'application/json', 'x-cron', (select valor from public.oficina_config where clave = 'cron')),
+    body := '{"accion":"asesora"}'::jsonb, timeout_milliseconds := 60000);
+$c$);
 select cron.schedule('oficina-limpiar', '17 9 * * *', $c$ delete from public.oficina_avisos where dia < current_date - 7 $c$);
 `;
+const INST = FUNC_URL + "#2"; // sube el número cuando cambie SCHEMA o CRON, para que se reinstale
 let ready: Promise<void> | null = null;
 function instalar() {
   if (!ready) ready = (async () => {
     const hecho = await sql`select to_regclass('public.oficina_config') as t`.then(r => r[0].t && sql`select valor from oficina_config where clave = 'instalado'`).catch(() => null);
-    if (hecho && hecho.length && hecho[0].valor === FUNC_URL) return;
+    if (hecho && hecho.length && hecho[0].valor === INST) return;
     await sql.unsafe(SCHEMA);
     if (!Deno.env.get("OFICINA_SIN_CRON")) await sql.unsafe(CRON);
-    await setCfg("instalado", FUNC_URL);
+    await setCfg("instalado", INST);
   })().catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -87,12 +93,12 @@ async function refresh(rt: string) {
 }
 
 // ---- Avisos
-async function pushTo(user: string, tienda: string, title: string, body: string, go = "") {
+async function pushTo(user: string, tienda: string, title: string, body: string, go = "", url = "") {
   await vapid();
   const subs = await sql`select endpoint, sub from oficina_suscripciones where mia_user = ${user} and tienda = ${tienda}`;
   let sent = 0;
   for (const s of subs) {
-    try { await webpush.sendNotification(s.sub, JSON.stringify({ title, body, url: APP_URL + (go ? "#" + go : "") }), { TTL: 3600 }); sent++; }
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title, body, url: url || APP_URL + (go ? "#" + go : "") }), { TTL: 3600 }); sent++; }
     catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await sql`delete from oficina_suscripciones where endpoint = ${s.endpoint}`; else console.warn("push", e?.statusCode, e?.body, e?.message); }
   }
   return sent;
@@ -161,12 +167,42 @@ async function revisar(row: any) {
   return { tienda, alertas: A.length, enviados, prog, meta };
 }
 
+// Chats que el bot pasó a una asesora: avisa una vez por chat y abre ese chat en MIA al tocar el aviso.
+async function asesora(row: any) {
+  const { mia_user: user, tienda } = row;
+  let s;
+  try { s = await refresh(row.refresh); await sql`update oficina_sesiones set refresh = ${s.refresh}, ok = true, error = null, actualizado = now() where mia_user = ${user} and tienda = ${tienda}`; }
+  catch (e: any) { return { tienda, error: String(e.message || e) }; } // la revisión de cada hora se encarga de avisar si la sesión se cerró
+  const L = ((await rpc(s.access, "wa_para_asesora", { _tienda: tienda })) || []) as any[];
+  const dia = new Date(Date.now() + OFF * 36e5).toISOString().slice(0, 10);
+  const nuevos = L.filter(c => c.espera_desde && Date.now() - new Date(c.espera_desde).getTime() < 45 * 60e3);
+  let enviados = 0;
+  for (const c of nuevos.slice(0, 4)) {
+    const k = "ase-" + c.id + "-" + String(c.espera_desde).slice(0, 16);
+    const r = await sql`insert into oficina_avisos (mia_user, tienda, clave, dia) values (${user}, ${tienda}, ${k}, ${dia}) on conflict do nothing returning clave`;
+    if (!r.length) continue;
+    const quien = c.nombre || c.telefono || "Un cliente", cod = c.pedido_codigo ? ` · Pedido #${String(c.pedido_codigo).replace(/^#/, "")}` : "";
+    const n2 = await pushTo(user, tienda, (c.urgente ? "🔴 Urgente: " : "🙋 ") + quien + " necesita asesora", (String(c.derivada_motivo || "El bot pasó este chat a una asesora.") + cod).slice(0, 180), "", "https://mia-erp.pages.dev/whatsapp?chat=" + encodeURIComponent(c.id));
+    if (n2) enviados += n2; else await sql`delete from oficina_avisos where mia_user = ${user} and tienda = ${tienda} and clave = ${k} and dia = ${dia}`;
+  }
+  return { tienda, esperando: L.length, nuevos: nuevos.length, enviados };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     await instalar();
     const b = await req.json().catch(() => ({}));
     // Revisión programada (la llama pg_cron con el código guardado en oficina_config)
+    if (b.accion === "asesora") {
+      const cron = await cfg("cron");
+      if (!cron || req.headers.get("x-cron") !== cron) return json({ ok: false, error: "no autorizado" }, 401);
+      const hora = new Date(Date.now() + OFF * 36e5).getUTCHours();
+      if (hora < 7 || hora >= 23) return json({ ok: true, dormido: true });
+      const S = await sql`select * from oficina_sesiones where ok = true`;
+      const out = []; for (const s of S) out.push(await asesora(s).catch(e => ({ tienda: s.tienda, error: String(e) })));
+      return json({ ok: true, out });
+    }
     if (b.accion === "revisar") {
       const cron = await cfg("cron");
       if (!cron || req.headers.get("x-cron") !== cron) return json({ ok: false, error: "no autorizado" }, 401);
