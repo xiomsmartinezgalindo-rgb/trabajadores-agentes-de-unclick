@@ -333,6 +333,14 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   .sb .lgt{display:none}.sb .smt{display:inline}
   .sb b{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
 }
+.ases{margin:0 max(3vw,16px) 14px;padding:14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ases.hay{border-color:light-dark(#f59e0b,#b45309)}
+.ases h2{margin:0;font-size:17px}.ases p{margin:4px 0 0;color:var(--soft);font-size:14px}.ases p.er{color:light-dark(#b91c1c,#f87171)}
+.ases ul{list-style:none;margin:10px 0 0;padding:0}
+.ases li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.ases li>div{min-width:0}.ases li b{overflow-wrap:anywhere}.ases li small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px;overflow-wrap:anywhere}
+.ases .urg{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:light-dark(#b91c1c,#f87171)}
+.ases a.b{flex:none;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px}
 </style>
 </head>
 <body data-v="inicio">
@@ -389,6 +397,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
     <div class="card"><h2>Actividad</h2><ul class="feed" id="feed"></ul></div>
   </aside>
 </main>
+<section class="ases" id="ases" data-view="inicio" aria-label="Chats que necesitan asesora" hidden></section>
 <section class="team" id="team" data-view="inicio" aria-label="Tu equipo"></section>
 <section class="dash" id="dash" data-view="inicio analisis" aria-labelledby="dth">
   <div class="dh"><div><h2 id="dth">Dashboard</h2><p id="dsub">Datos de ejemplo. Conéctate con MIA para ver tus cifras reales.</p></div><div class="dact"><button class="b p xl" type="button">Descargar Excel</button></div></div><p class="xmsg" hidden></p>
@@ -714,11 +723,12 @@ function loop(t){
 }
 const SAY={ger:['Priorizando el día','Revisando la meta','Juntando reportes'],sup:['¿Cómo va la meta?','Revisando ventas','Ajustando el plan'],cie:['Leyendo chats','Cliente caliente 🔥','Mejorando el bot'],con:['Confirmando pedido','Llamando cliente','Pedido confirmado'],rie:['Revisando riesgo','Duplicado detectado','Pedido seguro'],ate:['Respondiendo chat','Cambio de talla','Cliente atendido'],crm:['Oferta de recompra','Cliente fiel','Mensaje enviado'],tra:['Revisando ROAS','Ajustando presupuesto','Pausando anuncio'],cre:['Grabando video','Nuevo gancho','Editando creativo'],log:['Imprimiendo rótulos','Llamando al courier','Envío en camino'],inv:['Contando stock','Revisando almacén','Pidiendo reposición'],fin:['Cuadrando caja','Calculando margen','Revisando cobros']};
 let sayAt=0;
+const ASE={L:[],tid:null,ids:null,busy:false,all:false}; // chats que el bot pasó a una asesora y nadie atendió
 function says(){
   const now=Date.now();
   st.A.forEach(a=>{if(a.sayUntil&&now>a.sayUntil){a.sayUntil=0;a.el.querySelector('.say').setAttribute('opacity',0)}});
   if(now<sayAt)return;sayAt=now+2200;
-  const c=st.A.filter(a=>!a.sayUntil&&!a.path.length&&SAY[a.id]&&['trabajando','reunion'].includes(status(a)));
+  const c=st.A.filter(a=>!a.sayUntil&&!a.path.length&&SAY[a.id]&&!(a.id==='ate'&&ASE.L.length)&&['trabajando','reunion'].includes(status(a)));
   if(!c.length)return;const a=c[Math.floor(Math.random()*c.length)],t=SAY[a.id][Math.floor(Math.random()*SAY[a.id].length)];
   const g=a.el.querySelector('.say'),w=t.length*7.4+22;g.querySelector('.st').textContent=t;const sr=g.querySelector('.sr');sr.setAttribute('x',-w/2);sr.setAttribute('width',w);g.setAttribute('opacity',1);a.sayUntil=now+3200;
 }
@@ -984,6 +994,7 @@ async function goLive(){
   const t0=ts.find(x=>x.id===pick)||ts[0];
   const {data:t}=await c.from('tiendas').select('*').eq('id',t0.id).single();
   live={t:{...t0,...(t||{})},ts};
+  readAses();
   await refresh();
 }
 async function refresh(){
@@ -1010,7 +1021,7 @@ $('conn').addEventListener('click',async e=>{
   if(id==='crf')refresh().catch(fail);
   if(id==='cout'){await sb.auth.signOut();location.reload()}
 });
-$('conn').addEventListener('change',e=>{if(e.target.id!=='tsel')return;const t=live.ts.find(x=>x.id===e.target.value);try{localStorage.setItem('unclick-tienda',t.id)}catch{}sb.from('tiendas').select('*').eq('id',t.id).single().then(({data})=>{live.t={...t,...(data||{})};return refresh()}).catch(fail)});
+$('conn').addEventListener('change',e=>{if(e.target.id!=='tsel')return;const t=live.ts.find(x=>x.id===e.target.value);try{localStorage.setItem('unclick-tienda',t.id)}catch{}sb.from('tiendas').select('*').eq('id',t.id).single().then(({data})=>{live.t={...t,...(data||{})};readAses();return refresh()}).catch(fail)});
 $('lcan').addEventListener('click',()=>$('dlg').close());
 $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('lerr').hidden=true;$('lsub').disabled=true;
@@ -1334,7 +1345,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261226003433';
+const APPV='20261226045605';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1644,6 +1655,27 @@ let PLANACT={};
 function renderAll(){campToDiego();setGer();renderPlan();renderAn();renderAlerts();render();morningBrief()}
 renderAn();renderAlerts();
 setInterval(()=>{if(live&&sb&&!document.hidden)refresh().catch(e=>console.warn(e));else renderAlerts()},10*60e3);
+
+/* ---------- Lucía: chats que necesitan asesora (cada 30 s, solo con la sesión de MIA) ---------- */
+const haceT=x=>{const m=Math.max(0,Math.floor((Date.now()-new Date(x))/6e4));return m<1?'menos de 1 min':m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`:`${Math.floor(m/1440)} día${m>=2880?'s':''}`};
+function luciaSay(){const a=st.A.find(x=>x.id==='ate'),g=a&&a.el&&a.el.querySelector('.say');if(!g)return;const k=ASE.L.length;
+  if(!k){if(ASE.on){ASE.on=0;a.sayUntil=0;g.setAttribute('opacity',0)}return}
+  const t=k===1?'1 chat necesita asesora':`${k} chats necesitan asesora`,w=t.length*7.4+22,sr=g.querySelector('.sr');g.querySelector('.st').textContent=t;sr.setAttribute('x',-w/2);sr.setAttribute('width',w);g.setAttribute('opacity',1);a.sayUntil=0;ASE.on=1}
+function renderAses(err){const E=$('ases'),L=ASE.L,k=L.length;E.hidden=false;E.classList.toggle('hay',!!k);
+  const er=err?`<p class="er">No se pudo actualizar esta lista: ${esc(err)}. Se vuelve a intentar sola.</p>`:'';
+  E.innerHTML=(k?`<h2>🙋 Necesitan asesora (${k})</h2>`:`<h2>Chats para asesora</h2>${err?'':'<p>Ningún chat está esperando a una asesora.</p>'}`)+er+(k?`<ul>${(ASE.all?L:L.slice(0,5)).map(c=>`<li><div><b>${esc(c.nombre||c.telefono||'Cliente')}</b>${c.urgente?'<span class="urg">Urgente</span>':''}<small>Espera hace ${haceT(c.espera_desde)}${c.pedido_codigo?` · Pedido #${esc(String(c.pedido_codigo).replace(/^#/,''))}`:''}</small><small>${esc(c.derivada_motivo||'')}</small></div><a class="b p" href="https://mia-erp.pages.dev/whatsapp?chat=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">Abrir chat</a></li>`).join('')}</ul>${k>5?`<button class="b" type="button" id="asall">${ASE.all?'Ver menos':`Ver los ${k}`}</button>`:''}`:'');
+  luciaSay()}
+async function readAses(){if(!live||!sb||ASE.busy)return;ASE.busy=true;const tid=live.t.id;
+  if(ASE.tid!==tid){ASE.tid=tid;ASE.L=[];ASE.ids=null;ASE.all=false}
+  let err='';
+  try{const {data,error}=await sb.rpc('wa_para_asesora',{_tienda:tid});if(error)throw error;
+    if(live.t.id===tid){ASE.L=data||[];const nw=ASE.ids?ASE.L.filter(c=>!ASE.ids.has(c.id)):[];ASE.ids=new Set(ASE.L.map(c=>c.id));
+      if(nw.length){nw.forEach(c=>log(`Lucía: ${c.nombre||c.telefono} necesita asesora`));render()}}}
+  catch(e){console.warn(e);err=e.message||String(e)}
+  ASE.busy=false;if(live.t.id!==tid)return readAses();renderAses(err)}
+$('ases').addEventListener('click',e=>{if(e.target.id==='asall'){ASE.all=!ASE.all;renderAses()}});
+setInterval(()=>{if(!document.hidden)readAses()},30e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)readAses()});
 
 /* ---------- Pregúntale a Martín (Claude API, con la clave del usuario) ---------- */
 const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.24.0/+esm';
