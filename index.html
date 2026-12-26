@@ -262,14 +262,15 @@ body[data-v=aprobar] .plan .who2,body[data-v=aprobar] .plan li button.b{flex:non
 @media(max-width:900px){.topb #vo{display:none}.topb #vd{display:none}
   body[data-v=aprobar] .plan li{flex-wrap:wrap}body[data-v=aprobar] .plan .pt{flex-basis:100%;order:0}}
 /* deslizar para aprobar o descartar */
-.plan li,.ol li{touch-action:pan-y}
+.plan li,.ol li{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#plan,#ol{overflow-x:clip}
 li.swp{transition:none!important;position:relative;z-index:1}
 li.swb{transition:transform .18s ease,opacity .18s ease}
 li[data-sw=a]{box-shadow:inset 0 0 0 2px light-dark(#059669,#34d399);background:light-dark(#ecfdf5,#10261c)!important}
 li[data-sw=d]{box-shadow:inset 0 0 0 2px light-dark(#9ca3af,#6b7280);background:light-dark(#f3f4f6,#22252f)!important}
 li[data-sw]::after{position:absolute;top:50%;transform:translateY(-50%);font-weight:800;font-size:13px;white-space:nowrap}
-li[data-sw=a]::after{content:"✓ Aprobar";left:100%;margin-left:10px;color:light-dark(#047857,#4cc67a)}
-li[data-sw=d]::after{content:"✕ Descartar";right:100%;margin-right:10px;color:var(--soft)}
+li[data-sw=a]::after{content:"✓ Aprobar";right:100%;margin-right:10px;color:light-dark(#047857,#4cc67a)}
+li[data-sw=d]::after{content:"✕ Descartar";left:100%;margin-left:10px;color:var(--soft)}
 .swh{display:none;font-size:12.5px;color:var(--soft);margin:8px 0 0}
 @media(pointer:coarse){.swh{display:block}}
 .thb{font:inherit;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;cursor:pointer;flex:none}
@@ -396,16 +397,16 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
 <dialog id="qdlg" class="qd"><div class="qbox">
   <div class="qh"><span class="av" style="background:#1d4ed8">M</span><div><h2>Pregúntale a Martín</h2><p class="om" id="qsub">Martín lee los reportes, el análisis y las alertas de hoy y te responde.</p></div><button class="b" type="button" id="qcl" aria-label="Cerrar">Cerrar</button></div>
   <form id="qkf" hidden>
-    <p style="font-size:14px;margin:0 0 6px">Para que Martín pueda pensar necesita tu propia clave de la API de Claude. Se guarda solo en este navegador.</p>
+    <p style="font-size:14px;margin:0 0 6px"><b>Opcional.</b> Martín ya responde sin clave las preguntas de los botones. Con tu propia clave de la API de Claude además responde cualquier pregunta libre. Se guarda solo en este navegador.</p>
     <ol class="steps"><li>Entra a <b>platform.claude.com</b> con tu correo (es distinta de claude.ai) y carga saldo en <b>Billing</b>.</li><li>Ve a <b>API Keys</b> → <b>Create Key</b>, cópiala y pégala aquí.</li></ol>
     <p class="anote" style="margin:0 0 8px">Cada pregunta cuesta unos centavos de dólar. Nunca la pegues en un chat.</p>
     <label for="qkey">Clave de la API de Claude</label><input id="qkey" type="password" autocomplete="off" required>
-    <div class="row"><button class="b p" type="submit">Guardar clave</button></div>
+    <div class="row"><button class="b p" type="submit">Guardar clave</button><button class="b" type="button" id="qkx">Ahora no</button></div>
   </form>
   <div id="qlog" class="qlog" aria-live="polite"></div>
-  <div class="qex" id="qex"><button class="b" type="button">¿Por qué no llegamos a la meta ayer?</button><button class="b" type="button">¿Qué campaña debería escalar?</button><button class="b" type="button">¿Qué producto me conviene empujar esta semana?</button></div>
+  <div class="qex" id="qex"><button class="b" type="button">¿Cómo voy con la meta hoy?</button><button class="b" type="button">¿Qué hago primero?</button><button class="b" type="button">¿Qué campaña escalo y cuál pauso?</button><button class="b" type="button">¿Qué producto me conviene empujar?</button><button class="b" type="button">¿Qué asesora rinde más?</button><button class="b" type="button">¿Qué tengo que reponer?</button><button class="b" type="button">¿Cómo nos fue ayer?</button></div>
   <form id="qf" class="qf"><textarea id="qin" rows="2" placeholder="Escribe tu pregunta…" required></textarea><button class="b p" type="submit" id="qgo">Preguntar</button></form>
-  <p class="anote" id="qfoot"><button class="lnk" type="button" id="qforget">Borrar mi clave de este navegador</button></p>
+  <p class="anote" id="qfoot"><button class="lnk" type="button" id="qkon">Activar preguntas libres con IA (opcional)</button><button class="lnk" type="button" id="qforget">Borrar mi clave de este navegador</button></p>
 </div></dialog>
 <dialog id="kdlg" class="qd"><form id="kf" class="qbox" style="overflow:auto">
   <h2 style="margin:0">Conectar tu central</h2>
@@ -633,7 +634,7 @@ function renderPlan(){
   const g=st.A.find(a=>a.id==='ger');if(!g||!g.rep)return;
   const asg=new Set(st.asg||[]);
   $('plan').innerHTML=`<div class="ph"><span class="av" style="background:#1d4ed8">M</span><div style="flex:1 1 190px;min-width:0"><h2>Plan del gerente para hoy</h2><p>${esc(g.rep.res)}</p></div><button class="b p" type="button" id="askm">Pregúntale a Martín</button></div>
-  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol><p class="swh">Desliza una propuesta a la izquierda para aprobarla o a la derecha para descartarla.</p>
+  <ol>${(st.pri||[]).map((p,i)=>{const key=p.id+'|'+p.t,done=asg.has(key),no=(st.rej||[]).includes(key);if(no&&!st.showRej)return '';if(!st.planAll&&(st.pri||[]).slice(0,i).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length>=3)return '';return `<li class="${no?'rej':''}"><button class="who2" data-go="${p.id}">${esc(p.name)} <small>${esc(p.role)}</small></button><span class="pt">${esc(p.t)}</span>${done?'<button class="b" disabled>Aprobada</button>':no?`<span class="nop">Descartada</span><button class="b" data-unrej="${i}">Restaurar</button>`:`<span class="bb"><button class="b p" data-asg="${i}">Aprobar</button><button class="b" data-rej="${i}">Descartar</button></span>`}</li>`}).join('')}</ol><p class="swh">Desliza una propuesta a la derecha → para aprobarla o a la izquierda ← para descartarla.</p>
   ${(()=>{const nr=(st.pri||[]).filter(p=>(st.rej||[]).includes(p.id+'|'+p.t)).length;return nr?`<p class="pn" style="margin:8px 0 0">${nr} descartada${nr>1?'s':''} · <button class="lk" data-showrej>${st.showRej?'Ocultar':'Ver'}</button></p>`:''})()}
   ${(st.pri||[]).length>1?`<div class="row"><button class="b" data-asg="all">Aprobar todas</button>${(()=>{const v=(st.pri||[]).filter(q=>!(st.rej||[]).includes(q.id+'|'+q.t)).length;return v>3?`<button class="b" data-planall>${st.planAll?'Ver menos':`Ver las ${v}`}</button>`:''})()}<span class="pn" style="font-size:12px">Aprobar ejecuta lo que se puede en MIA; lo demás queda como tarea. Descartar la quita.</span></div>`:''}`;
 }
@@ -1308,7 +1309,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261225225759';
+const APPV='20261226003138';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1456,15 +1457,15 @@ $('vo').addEventListener('click',()=>{setView('ordenes');$('ot').focus()});
 function navPill(){const on=!!(live&&sb),sy=on&&/^https:/.test(CENTRAL);$('vp').textContent=on?(sy?'● Datos reales · sincronizado':'● Datos reales'):'Datos de ejemplo';$('vp').classList.toggle('on',on)}
 new MutationObserver(navPill).observe($('conn'),{childList:true,subtree:true,characterData:true});new MutationObserver(navPill).observe($('alr'),{childList:true});navPill();
 
-// Deslizar: izquierda aprueba, derecha descarta (usa los mismos botones, con sus confirmaciones).
+// Deslizar: derecha aprueba, izquierda descarta (usa los mismos botones, con sus confirmaciones).
 (function(){let li=null,x0=0,y0=0,dx=0,on=false;
   const btn=(l,ok)=>l.querySelector(ok?'[data-asg],[data-o=ok]':'[data-rej],[data-o=del]');
   const end=()=>{if(!li)return;const l=li,d=dx;li=null;on=false;l.classList.remove('swp');l.classList.add('swb');
-    if(Math.abs(d)>90&&btn(l,d<0)){l.style.transform=`translateX(${d<0?-110:110}%)`;l.style.opacity='0';setTimeout(()=>{const b=btn(l,d<0);l.style.transform='';l.style.opacity='';l.removeAttribute('data-sw');l.classList.remove('swb');b&&b.click()},170)}
+    if(Math.abs(d)>80&&btn(l,d>0)){l.style.transform=`translateX(${d<0?-110:110}%)`;l.style.opacity='0';setTimeout(()=>{const b=btn(l,d>0);l.style.transform='';l.style.opacity='';l.removeAttribute('data-sw');l.classList.remove('swb');b&&b.click()},170)}
     else{l.style.transform='';l.removeAttribute('data-sw');setTimeout(()=>l.classList.remove('swb'),200)}};
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const l=e.target.closest('#plan li,#ol li');if(!l||!btn(l,true)||e.target.closest('select,input'))return;li=l;x0=e.clientX;y0=e.clientY;dx=0;on=false},{passive:true});
   document.addEventListener('pointermove',e=>{if(!li)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(!on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){li=null;return}if(Math.abs(dx)<14)return;on=true;li.classList.add('swp')}
-    li.style.transform=`translateX(${dx}px)`;li.dataset.sw=dx<0?'a':'d'},{passive:true});
+    li.style.transform=`translateX(${dx}px)`;li.dataset.sw=dx>0?'a':'d'},{passive:true});
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',()=>{dx=0;end()});
   document.addEventListener('click',e=>{if(Math.abs(dx)>14&&e.isTrusted&&e.target.closest('#plan li,#ol li')){e.stopPropagation();e.preventDefault();dx=0}},true)})();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)setView(e.data.go)});
@@ -1571,17 +1572,51 @@ function qContext(){
     asesoras_14d:aseRows().map(o=>({nombre:o.nombre,asignados:o.asg,confirmados:o.conf,entregados:o.ent,venta:Math.round(o.venta)})),
     reposicion:repRows().map(o=>({producto:o.nombre,disponible:o.disp,vende_por_dia:+o.rate.toFixed(1),dias_que_alcanza:Math.floor(o.dias),pedir:o.sug})),
     alertas:buildAlerts().map(a=>a.t),ordenes:ORD.slice(0,15).map(o=>({orden:o.txt,estado:o.estado})),agentes:ag}}
+
+// Martín sin clave: responde con reglas sobre los datos que ya están en la página.
+function qLocal(q){
+  const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),has=(...w)=>w.some(x=>t.includes(x));
+  const D=DD||[],h=D[D.length-1]||{},y=D[D.length-2]||{},r2=v=>v==null?'—':v.toFixed(1).replace('.',',');
+  const demo=EXT?'':'\n\n(Son datos de ejemplo: conéctate con MIA para ver los tuyos.)';
+  const pend=(st.pri||[]).filter(p=>{const k=p.id+'|'+p.t;return !(st.rej||[]).includes(k)&&!(st.asg||[]).includes(k)});
+  const hoy=()=>`Hoy llevas ${h.prog??0} pedidos programados de una meta de ${h.meta??GOAL.base}${(h.prog??0)>=(h.meta??GOAL.base)?': meta cumplida.':`: faltan ${(h.meta??GOAL.base)-(h.prog??0)}.`}\nCreados: ${h.ped??0} · Confirmados: ${h.conf??0} · Venta confirmada: ${S0(h.venta||0)}.\nGasto en Meta: ${S0(h.gasto||0)} · ROAS: ${r2(h.roas)} (tu meta es ${GOAL.roas} o más).`;
+  const ayer=()=>y.f?`Ayer (${dd(y.f)}) cerraste con ${y.prog} programados de una meta de ${y.meta}${y.prog>=y.meta?': cumplida.':`: faltaron ${y.meta-y.prog}.`}\nCreados: ${y.ped} · Confirmados: ${y.conf} · Venta confirmada: ${S0(y.venta||0)} · Gasto: ${S0(y.gasto||0)} · ROAS: ${r2(y.roas)}.${y.prog<y.meta?`\nPara llegar, de ${y.ped} pedidos creados solo ${y.prog} quedaron programados: revisa en Aprobaciones lo de confirmación y seguimiento.`:''}`:'Todavía no tengo los datos de ayer.';
+  const camp=()=>{const C=campRows().filter(c=>n(c.gasto)>0);if(!C.length)return 'No veo campañas con gasto en los últimos 14 días. Conecta Meta en Análisis > Campañas.';
+    const ok=C.filter(c=>c.roas>=GOAL.roas).sort((a,b)=>b.roas-a.roas).slice(0,2),mal=C.filter(c=>!n(c.pedidos)||(c.roas!=null&&c.roas<GOAL.roas)).sort((a,b)=>n(b.gasto)-n(a.gasto)).slice(0,2);
+    return `Últimos 14 días:\n`+(ok.length?`Para escalar: ${ok.map(c=>`«${c.nombre}» (ROAS ${r2(c.roas)}, ${n(c.pedidos)} pedidos, gasto ${S0(n(c.gasto))})`).join(' y ')}.\n`:'Ninguna campaña supera tu ROAS meta todavía.\n')+(mal.length?`Para pausar o revisar: ${mal.map(c=>`«${c.nombre}» (gasto ${S0(n(c.gasto))}, ${n(c.pedidos)} pedidos${c.roas!=null?', ROAS '+r2(c.roas):''})`).join(' y ')}.\n`:'')+`Los cambios se aprueban en Análisis > Campañas.`};
+  const prod=()=>{const P=prodRows().slice().sort((a,b)=>b.gan-a.gan);if(!P.length)return 'No tengo ventas por producto en los últimos 14 días.';const a=P[0],z=P.filter(o=>o.ped>=3).sort((x,y)=>y.dev/y.ped-x.dev/x.ped)[0];
+    return `El que más deja es ${a.nombre}: ${a.ped} pedidos, ${a.ent} entregados y ${S0(a.gan)} de ganancia antes de anuncios en 14 días.${P[1]?`\nLe sigue ${P[1].nombre} con ${S0(P[1].gan)}.`:''}${z&&z.dev?`\nOjo con ${z.nombre}: ${z.dev} devueltos de ${z.ped} pedidos.`:''}\nAntes de empujarlo revisa su stock en Análisis > Reposición.`};
+  const ase=()=>{const A=aseRows().filter(o=>o.asg>0).sort((a,b)=>b.venta-a.venta);if(!A.length)return 'No tengo pedidos asignados a asesoras en los últimos 14 días.';
+    return `Últimos 14 días:\n`+A.slice(0,4).map((o,i)=>`${i+1}. ${o.nombre}: ${o.conf} confirmados de ${o.asg} asignados (${Math.round(o.conf/o.asg*100)}%), ${o.ent} entregados, ${S0(o.venta)}.`).join('\n')};
+  const rep=()=>{const R=repRows().filter(o=>o.sug>0||o.dias<=7).sort((a,b)=>a.dias-b.dias);if(!R.length)return 'Ningún producto está por quedarse sin stock esta semana.';
+    return 'Para reponer:\n'+R.slice(0,5).map(o=>`• ${o.nombre}: ${o.disp<=0||o.dias<=0?'sin stock disponible':`quedan ${o.disp} u, alcanza para ${Math.floor(o.dias)} día(s)`}${o.sug?`; pide ${o.sug} u`:''}.`).join('\n')+'\nCuando llegue, díselo a Rosa en Órdenes.'};
+  const plan=()=>pend.length?`Tienes ${pend.length} propuesta(s) por decidir. En este orden:\n`+pend.slice(0,3).map((p,i)=>`${i+1}. ${p.t} (${p.name})`).join('\n')+'\nApruébalas o descártalas en Aprobaciones.':'No tienes propuestas pendientes. Buen momento para revisar Análisis.';
+  const alr=()=>{const A=buildAlerts();return A.length?'Alertas de hoy:\n'+A.map(a=>'• '+a.t).join('\n'):'Hoy no hay alertas.'};
+  let out;
+  if(has('ayer'))out=ayer();
+  else if(has('campan','anuncio','escal','paus','ads','roas','trafic'))out=camp();
+  else if(has('producto','empuj','vender mas','que vendo'))out=prod();
+  else if(has('asesora','vendedora','equipo de ventas','quien vende','rinde'))out=ase();
+  else if(has('repon','stock','inventario','falta mercader','compr'))out=rep();
+  else if(has('alerta','problema','urgente'))out=alr();
+  else if(has('que hago','primero','prioridad','plan','aprob','recomiend','pendiente'))out=plan();
+  else if(has('meta','hoy','como voy','programad','pedido','venta','resumen','como vamos'))out=hoy();
+  else out=hoy()+'\n\n'+plan()+'\n\nSin clave respondo sobre: meta de hoy, ayer, campañas, productos, asesoras, reposición, alertas y qué hacer primero. Para preguntas libres toca «Activar preguntas libres con IA» abajo.';
+  return out+demo}
 function qAdd(cls,t){const d=document.createElement('div');d.className='qm '+cls;d.textContent=t;$('qlog').appendChild(d);$('qlog').scrollTop=1e9;return d}
-function qShow(){const k=!!CKEY.v;$('qkf').hidden=k;$('qf').hidden=!k;$('qex').hidden=!k||QH.length>0;$('qfoot').hidden=!k}
-$('plan').addEventListener('click',e=>{if(e.target.id==='askm'){e.stopPropagation();QCTX=null;qShow();$('qdlg').showModal();if(CKEY.v)$('qin').focus()}},true);
+function qShow(){const k=!!CKEY.v;$('qkf').hidden=true;$('qf').hidden=false;$('qex').hidden=false;$('qfoot').hidden=false;$('qkon').hidden=k;$('qforget').hidden=!k;$('qsub').textContent=k?'Martín lee los reportes de hoy y responde cualquier pregunta.':'Toca una pregunta o escribe la tuya. Martín responde con los datos de hoy.'}
+$('plan').addEventListener('click',e=>{if(e.target.id==='askm'){e.stopPropagation();QCTX=null;qShow();$('qdlg').showModal()}},true);
 $('qcl').addEventListener('click',()=>$('qdlg').close());
 $('qkf').addEventListener('submit',e=>{e.preventDefault();const v=$('qkey').value.trim();if(!v)return;CKEY.v=v;$('qkey').value='';qShow();$('qin').focus()});
 $('qforget').addEventListener('click',()=>{CKEY.v='';QH=[];$('qlog').innerHTML='';qShow()});
 $('qex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('qin').value=b.textContent;$('qf').requestSubmit()}});
+$('qkon').addEventListener('click',()=>{$('qkf').hidden=false;$('qkey').focus()});$('qkx').addEventListener('click',()=>{$('qkf').hidden=true});
 $('qin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('qf').requestSubmit()}});
 $('qf').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('qin').value.trim();if(!q||$('qgo').disabled)return;
-  $('qin').value='';$('qex').hidden=true;qAdd('u',q);const out=qAdd('a','Martín está revisando los reportes…');$('qgo').disabled=true;
+  $('qin').value='';qAdd('u',q);
+  if(!CKEY.v){const o=qAdd('a','');o.style.whiteSpace='pre-wrap';try{o.textContent=qLocal(q)}catch(err){console.warn(err);o.textContent='No pude leer los datos de hoy. Toca Actualizar en Inicio y vuelve a preguntar.'}return}
+  const out=qAdd('a','Martín está revisando los reportes…');$('qgo').disabled=true;
   if(!QCTX)QCTX=qContext();
   const msgs=[...QH,{role:'user',content:QH.length?q:`<datos>\n${JSON.stringify(QCTX)}\n</datos>\n\n${q}`}];
   let A;
