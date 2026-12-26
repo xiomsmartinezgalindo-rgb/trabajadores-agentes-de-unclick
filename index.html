@@ -245,7 +245,7 @@ body{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
 .topb{position:sticky;top:0;z-index:5;min-height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;padding:15px max(3vw,16px) 13px;margin-bottom:16px}
 .topb h1{font-size:17px;font-weight:700;line-height:1.3}
 .topb span{color:var(--soft);font-size:13px}
-body[data-v=inicio] [data-view]:not([data-view~=inicio]),body[data-v=aprobar] [data-view]:not([data-view~=aprobar]),body[data-v=equipo] [data-view]:not([data-view~=equipo]),body[data-v=ordenes] [data-view]:not([data-view~=ordenes]),body[data-v=analisis] [data-view]:not([data-view~=analisis]){display:none!important}
+body[data-v=inicio] [data-view]:not([data-view~=inicio]),body[data-v=aprobar] [data-view]:not([data-view~=aprobar]),body[data-v=equipo] [data-view]:not([data-view~=equipo]),body[data-v=ordenes] [data-view]:not([data-view~=ordenes]),body[data-v=analisis] [data-view]:not([data-view~=analisis]),body[data-v=metas] [data-view]:not([data-view~=metas]){display:none!important}
 .tpb{display:block;height:5px;border-radius:9px;background:var(--line);margin:6px 0 4px}.tpb i{display:block;height:5px;border-radius:9px;background:var(--acc)}
 .topb{align-items:center;flex-wrap:wrap}
 .topb .pill{margin-left:auto;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--soft);background:var(--bg)}
@@ -290,6 +290,29 @@ li[data-sw=d]::after{content:"✕ Descartar";left:100%;margin-left:10px;color:va
   .team .stt i{width:7px;height:7px;border-radius:50%}
   .team .nb{position:absolute;top:4px;right:4px;min-width:19px;height:19px;border-radius:999px;background:var(--rev);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 }
+/* Metas mensuales */
+.mt h2{margin:0;font-size:18px}.mt h3{margin:18px 0 8px;font-size:15px}
+.mt .mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.mt .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mt .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--card);color:var(--soft);padding:8px 12px;cursor:pointer;text-transform:capitalize}
+.mt .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.mt .sub{margin:4px 0 0;color:var(--soft);font-size:13px}
+.mt .mf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.mt .mf input{font:inherit;width:120px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink)}
+.mt .sg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mt .sg button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:6px 10px;cursor:pointer}
+.mt .tw{overflow-x:auto}
+.mt table{border-collapse:collapse;width:100%;font-size:13.5px}
+.mt th,.mt td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mt th{font-size:12px;color:var(--soft);font-weight:600}
+.mt td.num,.mt th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mt .pb{display:inline-block;vertical-align:middle;width:min(34vw,150px);height:8px;border-radius:9px;background:var(--line);margin-right:8px}
+.mt .pb i{display:block;height:8px;border-radius:9px;background:var(--acc)}
+.mt .pb.g i{background:light-dark(#059669,#34d399)}
+.mt .up{color:light-dark(#047857,#4cc67a);font-weight:700}.mt .dn{color:light-dark(#b91c1c,#f87171);font-weight:700}
+.mt ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.mt .cur td{background:light-dark(#eff6ff,#172033)}
+@media(max-width:900px){.sb button span{font-size:10.5px}.mt .pb{width:56px;margin-right:6px}.mt th,.mt td{padding:8px 5px;font-size:12.5px}.mt .hm{display:none}.mt th,.mt td{white-space:normal}}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -320,6 +343,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   <button type="button" data-v="equipo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.800a3.500 3.500 0 010 6.400M18.500 14.800c1.600.8 2.600 2.500 3 5.200"/></svg><span>Oficina</span></button>
   <button type="button" data-v="ordenes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Órdenes</span></button>
   <button type="button" data-v="analisis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análisis</span></button>
+  <button type="button" data-v="metas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></button>
 </nav>
 <div class="app">
 <div class="topb"><h1 id="vt">Inicio</h1><span id="vd"></span><span class="pill" id="vp">Datos de ejemplo</span><button class="b" type="button" id="vn">🔔 Activar avisos</button><button class="thb" type="button" id="thb" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button><button class="b p" type="button" id="vo">Dar una orden</button></div>
@@ -442,6 +466,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   <div class="tabs" role="tablist" id="antabs"><button role="tab" data-an="camp" aria-selected="true">Campañas</button><button role="tab" data-an="prod">Productos</button><button role="tab" data-an="ase">Asesoras</button><button role="tab" data-an="rep">Reposición</button></div>
   <div id="anbody"></div>
 </section>
+<section class="dash mt" id="mt" data-view="metas" aria-label="Metas mensuales"></section>
 <section class="botr" id="botr" data-view="analisis" aria-labelledby="bth">
   <div class="bhead">
     <div><h2 id="bth">Reporte diario del bot · análisis de Martín</h2><p id="bsub">Últimos 11 días de WhatsApp: leads, cierre, gasto en anuncios CBOWSP y ROAS.</p></div>
@@ -1309,7 +1334,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261226003138';
+const APPV='20261226003433';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1411,7 +1436,7 @@ $('stp').addEventListener('change',()=>{const t=(X().tpl||[]).find(x=>x.nombre==
 /* ---------- Central en Supabase: sincroniza aparatos y manda avisos con la app cerrada ---------- */
 let CENTRAL=(()=>{try{return localStorage.getItem('unclick-central')||''}catch{return ''}})()||'https://ngwbfzmjkdsupqpskebw.supabase.co/functions/v1/oficina';
 const hasCentral=()=>/^https:\/\//.test(CENTRAL)&&live&&sb;
-const SYNC=['unclick-pend','unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
+const SYNC=['unclick-metas','unclick-pend','unclick-ordenes','unclick-enviados','unclick-enviados-wa','unclick-rechazados','unclick-plan','unclick-lead'];
 const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
 function syncT(){try{return JSON.parse(localStorage.getItem('unclick-sync-t')||'{}')}catch{return {}}}
 let SYQ=new Set(),SYTM=null,SYNCING=false;
@@ -1445,7 +1470,7 @@ async function activarCentral(){
   if(h.sesion!==true){$('cerr').hidden=true;$('cp').value='';$('cdlg').showModal();return}
   await central('probar');try{localStorage.setItem('unclick-push-on','1')}catch{}log('Avisos activados: la central te avisará en este aparato aunque la oficina esté cerrada.');renderAlerts()}
 window.unclickSync=pullSync;
-const VIEWS={inicio:'Inicio',aprobar:'Aprobaciones',equipo:'Oficina',ordenes:'Órdenes',analisis:'Análisis'};
+const VIEWS={inicio:'Inicio',aprobar:'Aprobaciones',equipo:'Oficina',ordenes:'Órdenes',analisis:'Análisis',metas:'Metas'};
 function setView(v,keep){if(!VIEWS[v])v='inicio';document.body.dataset.v=v;$('vt').textContent=VIEWS[v];document.querySelectorAll('#sb [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));try{history.replaceState(null,'','#'+v)}catch{}const all=v==='aprobar';if(!!st.planAll!==all){st.planAll=all;try{renderPlan()}catch{}}if(!keep)scrollTo(0,0)}
 window.setView=setView;
 $('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
@@ -1482,6 +1507,72 @@ new MutationObserver(navBell).observe($('alr'),{childList:true});navBell();
 $('vn').addEventListener('click',async()=>{if(!(live&&sb)){await ask('Primero conéctate con MIA','Para recibir avisos en este aparato, entra primero con tu correo y contraseña de MIA. Después vuelve a tocar <b>🔔 Activar avisos</b>.','Conectar con MIA');try{$('adlg').close()}catch{}$('cgo').click();return}
   if(!hasCentral()){log('La central de avisos no está conectada.');return}
   try{await activarCentral()}catch(e){console.warn(e);await ask('No se pudo activar','No se pudieron activar los avisos en este aparato: '+esc(String(e.message||e)),'Entendido');try{$('adlg').close()}catch{}}navBell()});
+
+/* ---------- Metas mensuales: análisis del mes, meta del siguiente y reparto por semanas ---------- */
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+const mName=ym=>MESN[+ym.slice(5)-1],mAdd=(ym,k)=>{let [y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const mDays=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m,0)).getUTCDate()};
+const tzo=()=>n(live&&live.t&&live.t.timezone_offset!=null?live.t.timezone_offset:-5)||-5,todayISO=()=>new Date(Date.now()+tzo()*36e5).toISOString().slice(0,10);
+let MM=null,MSEL=null,MBUSY=false,MREAL=false;
+const METAS={get v(){try{return JSON.parse(localStorage.getItem('unclick-metas')||'{}')||{}}catch{return {}}},set(ym,x){const o=this.v;if(x>0)o[ym]={prog:Math.round(x)};else delete o[ym];try{localStorage.setItem('unclick-metas',JSON.stringify(o))}catch{}}};
+const MK=['ped','prog','conf','ent','venta','ventaEnt','gasto'];
+function mAgg(P,PF,GA,o){const sd=x=>x?new Date(new Date(x).getTime()+o*36e5).toISOString().slice(0,10):null,okv=p=>p.confirmado===true||p.gestion==='confirmado';
+  const days={},d=f=>days[f]||(days[f]={ped:0,prog:0,conf:0,ent:0,venta:0,ventaEnt:0,gasto:0});
+  P.forEach(p=>{const f=sd(p.fecha_creacion);if(!f)return;const x=d(f),v=n(p.monto_cobrar)+n(p.adelanto);x.ped++;if(okv(p)&&!['cancelado','duplicado'].includes(p.gestion)){x.conf++;x.venta+=v}if(p.estado_logistico==='entregado'){x.ent++;x.ventaEnt+=v}if(isProg(p)){const g=sd(progDate(p,PF));if(g)d(g).prog++}});
+  (GA||[]).forEach(g=>{d(String(g.fecha).slice(0,10)).gasto+=n(g.monto)});return days}
+async function fetchMonths(t){const c=await client(),o=tzo(),hoy=todayISO(),ini=mAdd(hoy.slice(0,7),-11)+'-01',desde=new Date(Date.parse(ini+'T00:00:00Z')-o*36e5).toISOString();
+  const P=await all(()=>c.from('pedidos').select('id, fecha_creacion, gestion, confirmado, monto_cobrar, adelanto, estado_logistico, fecha_confirmacion').eq('tienda_id',t.id).gte('fecha_creacion',desde).order('id'));
+  let PF={};try{const {data,error}=await c.rpc('programados_fechas',{_tienda:t.id});if(error)throw error;PF=progMap(data)}catch(e){console.warn(e)}
+  let GA=[];try{const {data,error}=await c.rpc('gasto_ads_por_dia',{_tienda_id:t.id,_desde:ini,_hasta:hoy});if(error)throw error;GA=data||[]}catch(e){console.warn(e)}
+  return mAgg(P,PF,GA,o)}
+function demoMonths(){const days={},hoy=todayISO(),t0=Date.parse(hoy+'T00:00:00Z');
+  for(let i=364;i>=0;i--){const dt=new Date(t0-i*864e5),f=dt.toISOString().slice(0,10),w=dt.getUTCDay(),g=3+(364-i)/364*7,k=(i*37)%11/10;
+    const prog=Math.max(0,Math.round(g*(w===0?.5:w===6?.8:1.1)+k*3-1)),ped=Math.round(prog*1.7+k*2),conf=Math.round(prog*1.05),ent=Math.round(prog*.78);
+    days[f]={ped,prog,conf,ent,venta:conf*112,ventaEnt:ent*112,gasto:Math.round(conf*112/(4.2+k))}}
+  return days}
+function mSum(ym,upTo){const o={ped:0,prog:0,conf:0,ent:0,venta:0,ventaEnt:0,gasto:0,ok:0,nd:0,best:null};Object.entries(MM||{}).forEach(([f,x])=>{if(f.slice(0,7)!==ym||(upTo&&f>upTo))return;MK.forEach(k=>o[k]+=x[k]);o.nd++;if(x.prog>=GOAL.base)o.ok++;if(!o.best||x.prog>o.best.prog)o.best={f,prog:x.prog}});o.roas=o.gasto?o.venta/o.gasto:null;return o}
+function mWeeks(ym,meta){const N=mDays(ym),[y,m]=ym.split('-').map(Number),W=[];let cur=null;
+  for(let d=1;d<=N;d++){const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();if(!cur||wd===1){cur={a:d,b:d};W.push(cur)}else cur.b=d}
+  let acc=0;W.forEach((w,i)=>{w.n=w.b-w.a+1;w.meta=i===W.length-1?meta-acc:Math.round(meta*w.n/N);acc+=w.meta;w.real=0;for(let d=w.a;d<=w.b;d++){const x=(MM||{})[ym+'-'+String(d).padStart(2,'0')];if(x)w.real+=x.prog}});return W}
+async function loadMetas(force){if(MBUSY)return;if(MM&&!force){renderMetas();return}MBUSY=true;renderMetas();
+  try{if(live&&sb){MM=await fetchMonths(live.t);MREAL=true}else{MM=demoMonths();MREAL=false}}catch(e){console.warn(e);MM=MM||demoMonths();MREAL=false;log('No pude leer los meses de MIA; muestro un ejemplo.')}
+  MBUSY=false;renderMetas()}
+function renderMetas(){const el=$('mt');if(!el)return;
+  if(!MM){el.innerHTML='<h2>Metas</h2><p class="sub">Leyendo tus ventas de los últimos 12 meses…</p>';return}
+  const hoy=todayISO(),cur=hoy.slice(0,7),nxt=mAdd(cur,1),dnow=+hoy.slice(8);if(!MSEL)MSEL=dnow>=21?nxt:cur;
+  const M=MSEL,B=mAdd(M,-1),PV=mAdd(B,-1),N=mDays(M),isCur=M===cur,bCur=B===cur;
+  const b=mSum(B),bEl=bCur?dnow:mDays(B),bProj=bCur?Math.round(b.prog/Math.max(1,bEl)*mDays(B)):b.prog;
+  const pv=mSum(PV,bCur?PV+'-'+String(Math.min(dnow,mDays(PV))).padStart(2,'0'):null);
+  const meta=(METAS.v[M]||{}).prog||0,real=mSum(M),W=mWeeks(M,meta);
+  const pct=(a,c)=>c?Math.round((a-c)/c*100):null,dl=(a,c)=>{const v=pct(a,c);return v==null?'':`<span class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${Math.abs(v)}%</span> vs ${mName(PV)}`};
+  const tile=(l,v,e)=>`<div class="tile"><small>${l}</small><b>${v}</b><em>${e||''}</em></div>`,r1=v=>v==null?'—':v.toFixed(1).replace('.',',');
+  const sug=[['+10%',Math.round(bProj*1.1)],['+20%',Math.round(bProj*1.2)],['+30%',Math.round(bProj*1.3)],[`${GOAL.base} por día`,GOAL.base*N]];
+  const left=Math.max(0,meta-real.prog),dleft=isCur?N-dnow+1:N;
+  const bien=[],mal=[],cr=b.ped?b.conf/b.ped:0,er=b.conf?b.ent/b.conf:0,gp=pct(b.prog,pv.prog),gv=pct(b.venta,pv.venta);
+  if(gp!=null)(gp>=0?bien:mal).push(`Programados: ${gp>=0?'subieron':'bajaron'} ${Math.abs(gp)}% frente a ${mName(PV)}${bCur?' (mismos días)':''}: ${b.prog} contra ${pv.prog}.`);
+  if(gv!=null)(gv>=0?bien:mal).push(`Venta confirmada: ${gv>=0?'creció':'cayó'} ${Math.abs(gv)}% (${S0(b.venta)} contra ${S0(pv.venta)}).`);
+  if(b.roas!=null)(b.roas>=GOAL.roas?bien:mal).push(`ROAS del mes: ${r1(b.roas)} con ${S0(b.gasto)} de gasto en Meta (tu meta es ${GOAL.roas} o más).`);
+  if(b.ped)(cr>=.6?bien:mal).push(`Se confirmó el ${Math.round(cr*100)}% de los pedidos creados (${b.conf} de ${b.ped}).${cr<.6?' Cada punto que subas aquí son ventas sin gastar más en anuncios.':''}`);
+  if(b.conf&&!bCur)(er>=.7?bien:mal).push(`Se entregó el ${Math.round(er*100)}% de lo confirmado (${b.ent} de ${b.conf}).${er<.7?' Revisa rechazos y reprogramaciones con Carlos y Bruno.':''}`);
+  mal.push(`Solo ${b.ok} de ${b.nd} días llegaron a ${GOAL.base} programados.${b.best?` Tu mejor día fue el ${dd(b.best.f)} con ${b.best.prog}.`:''}`);
+  const months=[];for(let i=11;i>=0;i--)months.push(mAdd(cur,-i));const MS=months.map(ym=>({ym,...mSum(ym)})),mx=Math.max(1,...MS.map(x=>x.prog));
+  el.innerHTML=`<div class="mh"><h2>Metas de <span style="text-transform:capitalize">${mName(M)}</span></h2><span class="seg">${[cur,nxt].map(ym=>`<button type="button" data-ms="${ym}" aria-pressed="${ym===M}">${mName(ym)}</button>`).join('')}</span></div>
+  <p class="sub">${MREAL?'Con tus datos reales de MIA y Meta.':'Datos de ejemplo. Conéctate con MIA para ver tus meses reales.'} ${MBUSY?'Actualizando…':''}</p>
+  <h3>1. Tu meta de pedidos programados para ${mName(M)}</h3>
+  <form class="mf" id="mtf"><label for="mti">Meta del mes</label><input id="mti" type="number" min="0" step="1" inputmode="numeric" value="${meta||''}" placeholder="Ej.: ${sug[1][1]}"><button class="b p" type="submit">Guardar meta</button></form>
+  <div class="sg"><span class="sub" style="margin:0;align-self:center">Sugerencias sobre ${mName(B)} (${bCur?`va en ${b.prog}, cerraría en ~${bProj}`:b.prog}):</span>${sug.map(([l,v])=>`<button type="button" data-sg="${v}">${l} → ${v}</button>`).join('')}</div>
+  ${meta?`<div class="tiles">${tile('Meta del mes',meta,`${N} días`)}${tile('Por semana',Math.round(meta/N*7),'en promedio')}${tile('Por día',r1(meta/N),'en promedio')}${isCur?tile('Llevas',real.prog,`${Math.round(real.prog/meta*100)}% de la meta`)+tile('Ritmo que falta',r1(left/Math.max(1,dleft)),`por día, ${dleft} días restantes`):tile('Crecimiento',(pct(meta,bProj)>=0?'+':'')+pct(meta,bProj)+'%',`sobre ${mName(B)}`)}</div>
+  <h3>Reparto por semanas</h3><div class="tw"><table><thead><tr><th>Semana</th><th>Días</th><th class="num">Meta</th><th>Avance</th></tr></thead><tbody>${W.map((w,i)=>{const pc=w.meta?Math.min(100,Math.round(w.real/w.meta*100)):0,fut=!isCur||(M===cur&&w.a>dnow);return `<tr class="${isCur&&dnow>=w.a&&dnow<=w.b?'cur':''}"><td>Semana ${i+1}</td><td>${w.a}–${w.b} de ${mName(M).slice(0,3)}</td><td class="num">${w.meta}</td><td>${fut&&!w.real?'<span class="sub">por empezar</span>':`<span class="pb ${w.real>=w.meta?'g':''}"><i style="width:${pc}%"></i></span>${w.real} de ${w.meta}`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">Escribe una meta o toca una sugerencia para ver el reparto por semanas.</p>'}
+  <h3>2. Análisis de ${mName(B)}${bCur?` (en curso, al día ${dnow})`:''}</h3>
+  <div class="tiles">${tile('Programados',b.prog,dl(b.prog,pv.prog))}${tile('Pedidos creados',b.ped,dl(b.ped,pv.ped))}${tile('Confirmados',b.conf,b.ped?Math.round(cr*100)+'% de los creados':'')}${tile('Entregados',b.ent,b.conf?Math.round(er*100)+'% de lo confirmado':'')}${tile('Venta confirmada',S0(b.venta),dl(b.venta,pv.venta))}${tile('Gasto en Meta',S0(b.gasto),dl(b.gasto,pv.gasto))}${tile('ROAS',r1(b.roas),`meta ${GOAL.roas} o más`)}</div>
+  ${bien.length?`<h3>Qué salió bien</h3><ul>${bien.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<h3>Qué mejorar</h3><ul>${mal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3>3. Crecimiento de los últimos 12 meses</h3><div class="tw"><table><thead><tr><th>Mes</th><th>Programados</th><th class="num">Venta confirmada</th><th class="num hm">ROAS</th><th>Cambio</th></tr></thead><tbody>${MS.map((x,i)=>{const pr=i?MS[i-1].prog:0,v=i?pct(x.prog,pr):null;return `<tr class="${x.ym===cur?'cur':''}"><td><span style="text-transform:capitalize">${mName(x.ym).slice(0,3)}</span> ${x.ym.slice(0,4)}${x.ym===cur?' · en curso':''}</td><td><span class="pb hm"><i style="width:${Math.round(x.prog/mx*100)}%"></i></span>${x.prog}</td><td class="num">${S0(x.venta)}</td><td class="num hm">${r1(x.roas)}</td><td>${v==null||x.ym===cur?'—':`<span class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${Math.abs(v)}%</span>`}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="sub">«Programado» se cuenta en el día en que quedó programado; lo demás, por la fecha en que se creó el pedido. La meta se guarda y se ve igual en tu celular y tu laptop.</p>`}
+$('mt').addEventListener('click',e=>{const a=e.target.closest('[data-ms]'),g=e.target.closest('[data-sg]');if(a){MSEL=a.dataset.ms;renderMetas()}else if(g){METAS.set(MSEL,+g.dataset.sg);renderMetas()}});
+$('mt').addEventListener('submit',e=>{e.preventDefault();METAS.set(MSEL,+$('mti').value||0);renderMetas();log(`Meta de ${mName(MSEL)} guardada.`)});
+$('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v=metas]');if(b)loadMetas()});
+$('conn').addEventListener('click',e=>{if(e.target.id==='crf'||e.target.id==='cout'){MM=null;if(document.body.dataset.v==='metas')setTimeout(()=>loadMetas(true),1500)}});
+if(location.hash==='#metas')setTimeout(()=>loadMetas(),800);
 setView(location.hash.slice(1),true);
 
 $('kcan').addEventListener('click',()=>$('kdlg').close());
