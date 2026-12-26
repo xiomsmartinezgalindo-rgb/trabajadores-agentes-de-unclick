@@ -314,6 +314,12 @@ li[data-sw=d]::after{content:"✕ Descartar";left:100%;margin-left:10px;color:va
 .mt .cur td{background:light-dark(#eff6ff,#172033)}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sb button span{font-size:10.5px}.mt .pb{width:56px;margin-right:6px}.mt th,.mt td{padding:8px 5px;font-size:12.5px}.mt .hm{display:none}.mt th,.mt td{white-space:normal}}
 main>*{min-width:0}
+.cmp .mh{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.cmpf{display:flex;gap:8px;margin:12px 0 4px}.cmpf input{font:inherit;flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--ink)}
+#cmpo{font-size:14px;line-height:1.5}#cmpo .ok{color:light-dark(#047857,#4cc67a);font-weight:700}#cmpo .bad{color:light-dark(#b91c1c,#f87171);font-weight:700}
+#cmpo .gr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}#cmpo .gr.rep{border-color:light-dark(#f59e0b,#b45309)}
+#cmpo .gr ul{list-style:none;margin:6px 0 0;padding:0}#cmpo .gr li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+#cmpo .gr li small{display:block;color:var(--soft);overflow-wrap:anywhere}#cmpo .gr li a{flex:none;white-space:nowrap}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -476,6 +482,7 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
   <div class="tabs" role="tablist" id="antabs"><button role="tab" data-an="camp" aria-selected="true">Campañas</button><button role="tab" data-an="prod">Productos</button><button role="tab" data-an="ase">Asesoras</button><button role="tab" data-an="rep">Reposición</button></div>
   <div id="anbody"></div>
 </section>
+<section class="dash cmp" id="cmp" data-view="analisis" aria-label="Comprobantes repetidos"><div class="mh"><div><h2 style="margin:0;font-size:18px">Comprobantes de pago repetidos</h2><p class="sub" style="margin:4px 0 0;color:var(--soft);font-size:13.5px">Bruno revisa los chats de WhatsApp y te avisa si el mismo número de operación (Yape, Plin, transferencia) aparece en más de un chat.</p></div><button class="b p" type="button" id="cmpgo">Revisar comprobantes</button></div><form id="cmpf" class="cmpf"><input id="cmpq" inputmode="numeric" placeholder="Buscar un número de operación, p. ej. 00556940" aria-label="Número de operación"><button class="b" type="submit">Buscar</button></form><div id="cmpo" aria-live="polite"></div></section>
 <section class="dash mt" id="mt" data-view="metas" aria-label="Metas mensuales"></section>
 <section class="botr" id="botr" data-view="analisis" aria-labelledby="bth">
   <div class="bhead">
@@ -1349,7 +1356,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261226072538';
+const APPV='20261226133733';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1589,6 +1596,39 @@ $('mt').addEventListener('submit',e=>{e.preventDefault();METAS.set(MSEL,+$('mti'
 $('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v=metas]');if(b)loadMetas()});
 $('conn').addEventListener('click',e=>{if(e.target.id==='crf'||e.target.id==='cout'){MM=null;if(document.body.dataset.v==='metas')setTimeout(()=>loadMetas(true),1500)}});
 if(location.hash==='#metas')setTimeout(()=>loadMetas(),800);
+
+/* ---------- Bruno: comprobantes de pago repetidos entre chats (solo lectura) ---------- */
+const CMP={rows:null,conv:null,cols:'',busy:false,dias:45};
+const CMP_RX=/operaci[oó]n|comprobante|yape|plin|transferencia/i,OP_RX=/(?:operaci[oó]n|n[°º.]?\s*de\s*operaci[oó]n|c[oó]digo de operaci[oó]n)\D{0,14}(\d{5,14})/gi;
+const cmpTxt=(m,cols)=>cols.map(k=>m[k]==null?'':typeof m[k]==='string'?m[k]:JSON.stringify(m[k])).join(' \n ');
+async function cmpLoad(c0,t0){const c=c0||await client(),tid=t0||live.t.id,o=tzo();
+  const smp=(await c.from('wa_mensajes').select('*').order('id',{ascending:false}).limit(400)).data||[];
+  if(!smp.length)throw new Error('no pude leer los mensajes de WhatsApp de MIA');
+  const keys=Object.keys(smp[0]),dc=['created_at','creado_at','creada_at','fecha','enviado_at','timestamp'].find(k=>keys.includes(k));
+  let cols=keys.filter(k=>!/^(id|conversacion_id|tienda_id)$/.test(k)&&smp.some(m=>m[k]!=null&&typeof m[k]!=='number'&&typeof m[k]!=='boolean'&&CMP_RX.test(typeof m[k]==='string'?m[k]:JSON.stringify(m[k]))));
+  if(!cols.length)cols=keys.filter(k=>smp.some(m=>typeof m[k]==='string'&&m[k].length>12)&&!/_at$|^fecha|url|^id$|_id$/.test(k));
+  CMP.cols=cols.join(', ');const str=cols.every(k=>smp.every(m=>m[k]==null||typeof m[k]==='string'));
+  const sel=['id','conversacion_id',dc,...cols].filter(Boolean).join(', '),desde=new Date(Date.now()-CMP.dias*864e5).toISOString();
+  const rows=await all(()=>{let q=c.from('wa_mensajes').select(sel);if(str)q=q.or(cols.map(k=>`${k}.ilike.*operaci*`).join(','));if(dc)q=q.gte(dc,desde);return q.order('id')});
+  const conv=new Map((await all(()=>c.from('wa_conversaciones').select('id, nombre, telefono').eq('tienda_id',tid).order('id'))).map(w=>[w.id,w]));
+  const sd=x=>x?new Date(new Date(x).getTime()+o*36e5).toISOString().slice(0,16).replace('T',' '):'';
+  CMP.conv=conv;CMP.rows=rows.filter(m=>conv.has(m.conversacion_id)).map(m=>{const t=cmpTxt(m,cols),ops=[...t.matchAll(OP_RX)].map(x=>x[1]);return {cid:m.conversacion_id,f:dc?sd(m[dc]):'',t,ops:[...new Set(ops)]}})}
+const cmpChat=(cid,f,t)=>{const w=CMP.conv.get(cid)||{},i=t.search(/yape|plin|transferencia|operaci/i),sn=t.slice(Math.max(0,i),Math.max(0,i)+110).replace(/\s+/g,' ');return `<li><div><b>${esc(w.nombre||w.telefono||'Cliente')}</b> <small>${esc([w.telefono,f].filter(Boolean).join(' · '))}</small><small>${esc(sn)}</small></div><a class="b" href="https://mia-erp.pages.dev/whatsapp?chat=${encodeURIComponent(cid)}" target="_blank" rel="noreferrer">Ver chat</a></li>`};
+function cmpGroups(){const G=new Map();CMP.rows.forEach(m=>m.ops.forEach(op=>{const k=op.replace(/^0+/,'');if(!G.has(k))G.set(k,{op,chats:new Map()});const g=G.get(k);if(!g.chats.has(m.cid))g.chats.set(m.cid,m)}));return [...G.values()]}
+async function cmpRun(q){const O=$('cmpo');if(!live||!sb){O.innerHTML='<p>Para revisar tus chats reales, primero toca <b>Conectar con MIA</b> en Inicio. Esta revisión solo lee; no cambia nada en MIA.</p>';return}
+  if(CMP.busy)return;CMP.busy=true;O.innerHTML=`<p>Bruno está leyendo los chats de los últimos ${CMP.dias} días…</p>`;
+  try{if(!CMP.rows||CMP.tid!==live.t.id){await cmpLoad();CMP.tid=live.t.id}
+    const G=cmpGroups(),tot=G.length,foot=`<p class="sub" style="color:var(--soft);font-size:12.5px;margin-top:10px">Revisé ${CMP.rows.length} mensajes con comprobante de los últimos ${CMP.dias} días y encontré ${tot} números de operación distintos. Solo comparo el número de operación que aparece escrito en el chat o en la lectura de la IA; una foto sin lectura no se puede comparar.</p>`;
+    if(q){const k=q.replace(/\D/g,'').replace(/^0+/,''),g=k&&G.find(x=>x.op.replace(/^0+/,'')===k),ex=k?CMP.rows.filter(m=>m.t.replace(/\D/g,' ').split(' ').some(d=>d.replace(/^0+/,'')===k)):[];
+      const chats=new Map();(g?[...g.chats.values()]:[]).concat(ex).forEach(m=>{if(!chats.has(m.cid))chats.set(m.cid,m)});const n2=chats.size;
+      O.innerHTML=(n2===0?`<p class="bad">No encontré la operación ${esc(q)} en ningún chat.</p><p>Puede que la IA no la haya leído o que tenga más de ${CMP.dias} días.</p>`:n2===1?`<p class="ok">✓ La operación ${esc(q)} aparece en un solo chat. No está repetida.</p>`:`<p class="bad">⚠ La operación ${esc(q)} aparece en ${n2} chats distintos.</p>`)+(n2?`<div class="gr ${n2>1?'rep':''}"><ul>${[...chats.values()].map(m=>cmpChat(m.cid,m.f,m.t)).join('')}</ul></div>`:'')+foot;return}
+    const R=G.filter(g=>g.chats.size>1).sort((a,b)=>b.chats.size-a.chats.size);
+    O.innerHTML=(R.length?`<p class="bad">⚠ ${R.length} comprobante(s) aparecen en más de un chat.</p>`+R.map(g=>`<div class="gr rep"><b>Operación ${esc(g.op)}</b> · ${g.chats.size} chats<ul>${[...g.chats.values()].map(m=>cmpChat(m.cid,m.f,m.t)).join('')}</ul></div>`).join(''):tot?'<p class="ok">✓ Ningún número de operación se repite entre chats.</p>':`<p class="bad">No encontré ningún número de operación en los mensajes.</p><p>Puede que MIA guarde la lectura de la IA en un lugar que la oficina no puede leer. Columnas revisadas: ${esc(CMP.cols||'ninguna')}.</p>`)+foot;
+    if(R.length)log(`Bruno: ${R.length} comprobante(s) repetido(s) entre chats.`)}
+  catch(e){console.warn(e);O.innerHTML=`<p class="bad">No se pudo revisar: ${esc(String(e.message||e))}</p>`}finally{CMP.busy=false}}
+$('cmpgo').addEventListener('click',()=>{CMP.rows=null;cmpRun('')});
+$('cmpf').addEventListener('submit',e=>{e.preventDefault();cmpRun($('cmpq').value.trim())});
+window.unclickCmp={load:async(c,t)=>{await cmpLoad(c,t);return {cols:CMP.cols,n:CMP.rows.length,g:cmpGroups().map(g=>[g.op,g.chats.size])}},OP_RX,groups:rows=>{CMP.rows=rows;return cmpGroups().map(g=>[g.op,g.chats.size])}};
 setView(location.hash.slice(1),true);
 
 $('kcan').addEventListener('click',()=>$('kdlg').close());
