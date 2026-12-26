@@ -128,13 +128,18 @@ async function revisar(row: any) {
   ]);
   const pd = (p: any) => dayOf(PF[p.id] || p.fecha_confirmacion || p.fecha_creacion);
   const prog = P.filter(p => isProg(p) && pd(p) === dia).length, progA = P.filter(p => isProg(p) && pd(p) === ayer).length;
-  const meta = Math.max(GOAL.base, Math.ceil(progA * (1 + GOAL.crec)));
+  // Con meta del mes (pestaña Metas), la meta del día es meta del mes ÷ días del mes.
+  const MT = await sql`select valor from oficina_estado where mia_user = ${user} and tienda = ${tienda} and clave = 'unclick-metas'`;
+  let mt: any = MT[0]?.valor?.v; if (typeof mt === "string") { try { mt = JSON.parse(mt); } catch { mt = null; } }
+  const mmes = n(mt?.[dia.slice(0, 7)]?.prog), dmes = new Date(Date.UTC(+dia.slice(0, 4), +dia.slice(5, 7), 0)).getUTCDate();
+  const meta = mmes > 0 ? Math.ceil(mmes / dmes) : Math.max(GOAL.base, Math.ceil(progA * (1 + GOAL.crec)));
   if (hora >= 8 && hora < 10) A.push({ k: "buenos-dias", t: `Buenos días. Ayer: ${progA} programados. Meta de hoy: ${meta}. Abre la oficina para ver el plan de Martín.` });
   if (hora >= 13 && hora < 15 && prog < meta / 2) A.push({ k: "meta-13", t: `Mediodía: van ${prog} de ${meta} programados.` });
   if (hora >= 18 && prog < meta) A.push({ k: "meta-18", t: `Van ${prog} de ${meta} programados del día; faltan ${meta - prog}.` });
   const gasto = (GA as any[]).reduce((t, g) => t + n(g.monto), 0);
   const valor = P.filter(p => dayOf(p.fecha_creacion) === dia && !["cancelado", "duplicado"].includes(p.gestion)).reduce((t, p) => t + n(p.monto_cobrar) + n(p.adelanto), 0);
   const roasE = gasto ? valor * 0.8 / gasto : null;
+  if (hora >= 21) A.push({ k: "cierre", t: `Cierre del día: ${prog} de ${meta} programados${prog >= meta ? ". ¡Meta cumplida!" : `; faltaron ${meta - prog}.`}${roasE != null ? ` ROAS estimado ${roasE.toFixed(1)}.` : ""}` });
   if (hora >= 15 && roasE != null && gasto >= 30 && roasE < GOAL.roas) A.push({ k: "roas", t: `ROAS estimado de hoy en ${roasE.toFixed(1)}: debajo de ${GOAL.roas}. Gasto S/ ${Math.round(gasto)}.` });
   for (const x of INV as any[]) { const r = n(x.salidas_14d) / 14; if (r > 0) { const d = n(x.disponible) / r; if (d < 3) A.push({ k: "inv-" + (x.producto_id || x.nombre), t: d <= 0 ? `${x.nombre}: sin stock disponible. Revisa Reposición.` : `${x.nombre}: queda stock para ${Math.floor(d)} día(s). Revisa Reposición.` }); } }
   const nom = new Map((CAMP as any[]).map(c => [c.id, c.nombre]));
@@ -150,7 +155,7 @@ async function revisar(row: any) {
   for (const a of A) {
     const r = await sql`insert into oficina_avisos (mia_user, tienda, clave, dia) values (${user}, ${tienda}, ${a.k}, ${dia}) on conflict do nothing returning clave`;
     if (!r.length) continue;
-    const k = await pushTo(user, tienda, a.k === "buenos-dias" ? "Martín · resumen" : a.k === "pend" ? "Por aprobar" : "Oficina Unclick", a.t, a.k === "pend" || a.k === "buenos-dias" ? "aprobar" : "");
+    const k = await pushTo(user, tienda, a.k === "buenos-dias" ? "Martín · resumen" : a.k === "cierre" ? "Martín · cierre del día" : a.k === "pend" ? "Por aprobar" : "Oficina Unclick", a.t, a.k === "pend" || a.k === "buenos-dias" ? "aprobar" : "");
     if (k) enviados += k; else await sql`delete from oficina_avisos where mia_user = ${user} and tienda = ${tienda} and clave = ${a.k} and dia = ${dia}`; // se reintenta en la próxima revisión
   }
   return { tienda, alertas: A.length, enviados, prog, meta };

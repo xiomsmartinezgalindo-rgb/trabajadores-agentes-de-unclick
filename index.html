@@ -312,7 +312,8 @@ li[data-sw=d]::after{content:"✕ Descartar";left:100%;margin-left:10px;color:va
 .mt .up{color:light-dark(#047857,#4cc67a);font-weight:700}.mt .dn{color:light-dark(#b91c1c,#f87171);font-weight:700}
 .mt ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 .mt .cur td{background:light-dark(#eff6ff,#172033)}
-@media(max-width:900px){.sb button span{font-size:10.5px}.mt .pb{width:56px;margin-right:6px}.mt th,.mt td{padding:8px 5px;font-size:12.5px}.mt .hm{display:none}.mt th,.mt td{white-space:normal}}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sb button span{font-size:10.5px}.mt .pb{width:56px;margin-right:6px}.mt th,.mt td{padding:8px 5px;font-size:12.5px}.mt .hm{display:none}.mt th,.mt td{white-space:normal}}
+main>*{min-width:0}
 header[data-view]{padding-top:0}
 .ro{font-size:13px;font-weight:500;margin-top:0}
 .conn,.plan,.dash,.ord,.an,.botr,.card,.stage{border-radius:10px;box-shadow:none}
@@ -490,6 +491,9 @@ body[data-v=inicio] #dash .charts figure{background:var(--card);border:1px solid
 {
 /* Metas: mínimo de pedidos al día, crecimiento diario sobre los pedidos de ayer y ROAS mínimo. */
 const GOAL={base:20,crec:0.10,roas:3};
+// Si hay meta del mes (pestaña Metas), la meta de cada día sale de ahí: meta del mes ÷ días del mes.
+function mGoal(f){try{const o=JSON.parse(localStorage.getItem('unclick-metas')||'{}')[String(f).slice(0,7)];if(o&&o.prog>0){const [y,m]=String(f).split('-').map(Number);return Math.ceil(o.prog/new Date(Date.UTC(y,m,0)).getUTCDate())}}catch{}return null}
+const limaISO=k=>new Date(Date.now()-5*36e5+(k||0)*864e5).toISOString().slice(0,10);
 const RM={
   pedidos:{n:'Pedidos',c:'#e3ebf7',e:'#b9c8de',x:30,y:100},
   atencion:{n:'Atención y CRM',c:'#efe9f6',e:'#c9bcdb',x:320,y:100},
@@ -889,7 +893,7 @@ function calc(D){
   const cpp=cre.length&&gasto?gasto/cre.length:null,cpe=ent.length&&gasto?gasto/ent.length:null,roas=gasto?ventas/gasto:null;
   const rec30=cre.filter(p=>p.canal_origen==='recompra'),pend=sinResp+sinGest+faltan;
   const PF=D.PF||{},prgD=x=>sd(progDate(x,PF)),prg=P.filter(p=>isProg(p)&&prgD(p)===dia),prgA=P.filter(p=>isProg(p)&&prgD(p)===ayer);
-  const meta=Math.max(GOAL.base,Math.ceil(prgA.length*(1+GOAL.crec))),falta=Math.max(0,meta-prg.length);
+  const meta=mGoal(limaISO())??Math.max(GOAL.base,Math.ceil(prgA.length*(1+GOAL.crec))),falta=Math.max(0,meta-prg.length);
   const resueltos=ent.length+rec.length,tasaEnt=resueltos>=5?ent.length/resueltos:0.8;
   const valorHoy=sum(cre.filter(p=>!['cancelado','duplicado'].includes(p.gestion)),vta);
   const roasE=gasto?valorHoy*tasaEnt/gasto:null;
@@ -911,7 +915,7 @@ function calc(D){
    sup:R(falta?`Vamos ${prg.length} de ${meta} pedidos programados de la meta de hoy: faltan ${falta}.`:`Meta cumplida: ${prg.length} pedidos programados de ${meta}. ${ent.length} entregados y ${M(ventas)} en ventas entregadas.`,
      [['Meta de hoy',`${cre.length} de ${meta}`,pct(cre.length,meta)+(creA.length?` · ayer ${creA.length} + 10%`:' · mínimo 20')],['ROAS estimado',roasE!=null?roasE.toFixed(1):'—',`meta ${GOAL.roas} o más`],['Confirmados',String(conf.length),pct(conf.length,cre.length)+' de creados'],['Entregados',String(ent.length),diff(ent.length,entA.length)],['Ventas entregadas',M(ventas),ventasA?diff(Math.round(ventas),Math.round(ventasA)):'']],
      L([falta&&`Faltan ${falta} pedidos para la meta de ${meta}`,calientes.length&&`${calientes.length} clientes calientes en WhatsApp todavía no compran`,roasE!=null&&roasE<GOAL.roas&&`El ROAS estimado (${roasE.toFixed(1)}) está por debajo de ${GOAL.roas}`,pend&&`${pend} pedidos de hoy siguen sin confirmar`,tasaRec>.2&&`Rechazos altos: ${pct(rec.length,ent.length+rec.length)} de lo que se resolvió hoy`,gan<0&&`Hoy vamos en pérdida: ${M(gan)}`]),
-     L([falta&&roasE!=null&&roasE>=GOAL.roas&&`El ROAS aguanta: subir el presupuesto${extra?` unos ${M(extra)}`:''} para llegar a la meta`,falta&&roasE!=null&&roasE<GOAL.roas&&'No subir presupuesto todavía: primero mejorar el ROAS',`Meta de mañana: ${Math.max(GOAL.base,Math.ceil(cre.length*(1+GOAL.crec)))} pedidos`,pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
+     L([falta&&roasE!=null&&roasE>=GOAL.roas&&`El ROAS aguanta: subir el presupuesto${extra?` unos ${M(extra)}`:''} para llegar a la meta`,falta&&roasE!=null&&roasE<GOAL.roas&&'No subir presupuesto todavía: primero mejorar el ROAS',`Meta de mañana: ${mGoal(limaISO(1))??Math.max(GOAL.base,Math.ceil(cre.length*(1+GOAL.crec)))} pedidos`,pend&&`Que el equipo de confirmación contacte a los ${pend} pendientes`,worst&&worst!==best&&`Revisar la campaña «${worst.nombre}»: es la más cara por conversación`,agot.length&&`Reponer ${agot.length} producto(s) agotado(s)`])),
    cie:R(act.length?`Hoy hablaron ${act.length} clientes por WhatsApp y ${cerradas} terminaron en pedido (${pct(cerradas,act.length)}). Quedan ${calientes.length} calientes sin cerrar.`:'Todavía no hay conversaciones de WhatsApp hoy en MIA.',
      [['Conversaciones hoy',String(act.length),leads?`Meta trajo ${leads} conversaciones`:''],['Cerradas en pedido',String(cerradas),pct(cerradas,act.length)+' de cierre'],['Calientes sin cerrar',String(calientes.length),'intención alta'],['Pasadas a asesora',String(deriv.length),motivo?`más común: ${motivo[0]}`:''],['Cierre sobre leads de Meta',leads?pct(cre.length,leads):'—',leads?`${cre.length} pedidos / ${leads} conversaciones`:''],['Chats sin leer',String(sinLeer),confBot?`${confBot} confirmados por el bot`:'']],
      L([calientes.length&&`${calientes.length} clientes con intención alta no hicieron pedido`,deriv.length&&`El bot pasó ${deriv.length} chats a asesora${motivo?` (sobre todo: ${motivo[0]})`:''}`,sinLeer&&`${sinLeer} chats tienen mensajes sin leer`,act.length>=10&&cerradas/act.length<.3&&'El cierre está por debajo del 30%']),
@@ -1128,7 +1132,7 @@ $('bcopy').addEventListener('click',async()=>{
 /* ---------- Dashboard ---------- */
 let BOTDAYS=null,DD=null;
 function demoDays(){return demoBot().map(x=>({f:x.f,ped:x.ped+Math.round(x.ped*.5)+3,prog:x.ven+Math.round(x.ven*.3)+2,conf:x.ven+Math.round(x.ven*.4)+2,venta:(x.ven+Math.round(x.ven*.4)+2)*118,gasto:x.gasto+30}))}
-function withMeta(Dd){let prev=null;return Dd.map(d=>{const m=Math.max(GOAL.base,prev==null?GOAL.base:Math.ceil(prev*(1+GOAL.crec)));prev=d.prog;return {...d,meta:m,roas:d.gasto?d.venta/d.gasto:null}})}
+function withMeta(Dd){let prev=null;return Dd.map(d=>{const m=mGoal(d.f)??Math.max(GOAL.base,prev==null?GOAL.base:Math.ceil(prev*(1+GOAL.crec)));prev=d.prog;return {...d,meta:m,roas:d.gasto?d.venta/d.gasto:null}})}
 const dd=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}`};
 function renderDash(Dd,botR,real){
   DD=withMeta(Dd);const t=DD[DD.length-1],y=DD[DD.length-2]||{},T=btot(botR||[]);
@@ -1345,7 +1349,7 @@ setInterval(()=>{const now=Date.now();let ch=false;ORD.forEach(o=>{if(o.estado==
 renderOrd();
 
 /* ---------- Actualización automática (el celular guarda copias viejas) ---------- */
-const APPV='20261226045842';
+const APPV='20261226072538';
 async function checkUpdate(){
   if(inArtifact()||location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
@@ -1578,9 +1582,10 @@ function renderMetas(){const el=$('mt');if(!el)return;
   <div class="tiles">${tile('Programados',b.prog,dl(b.prog,pv.prog))}${tile('Pedidos creados',b.ped,dl(b.ped,pv.ped))}${tile('Confirmados',b.conf,b.ped?Math.round(cr*100)+'% de los creados':'')}${tile('Entregados',b.ent,b.conf?Math.round(er*100)+'% de lo confirmado':'')}${tile('Venta confirmada',S0(b.venta),dl(b.venta,pv.venta))}${tile('Gasto en Meta',S0(b.gasto),dl(b.gasto,pv.gasto))}${tile('ROAS',r1(b.roas),`meta ${GOAL.roas} o más`)}</div>
   ${bien.length?`<h3>Qué salió bien</h3><ul>${bien.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<h3>Qué mejorar</h3><ul>${mal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <h3>3. Crecimiento de los últimos 12 meses</h3><div class="tw"><table><thead><tr><th>Mes</th><th>Programados</th><th class="num">Venta confirmada</th><th class="num hm">ROAS</th><th>Cambio</th></tr></thead><tbody>${MS.map((x,i)=>{const pr=i?MS[i-1].prog:0,v=i?pct(x.prog,pr):null;return `<tr class="${x.ym===cur?'cur':''}"><td><span style="text-transform:capitalize">${mName(x.ym).slice(0,3)}</span> ${x.ym.slice(0,4)}${x.ym===cur?' · en curso':''}</td><td><span class="pb hm"><i style="width:${Math.round(x.prog/mx*100)}%"></i></span>${x.prog}</td><td class="num">${S0(x.venta)}</td><td class="num hm">${r1(x.roas)}</td><td>${v==null||x.ym===cur?'—':`<span class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${Math.abs(v)}%</span>`}</td></tr>`}).join('')}</tbody></table></div>
-  <p class="sub">«Programado» se cuenta en el día en que quedó programado; lo demás, por la fecha en que se creó el pedido. La meta se guarda y se ve igual en tu celular y tu laptop.</p>`}
-$('mt').addEventListener('click',e=>{const a=e.target.closest('[data-ms]'),g=e.target.closest('[data-sg]');if(a){MSEL=a.dataset.ms;renderMetas()}else if(g){METAS.set(MSEL,+g.dataset.sg);renderMetas()}});
-$('mt').addEventListener('submit',e=>{e.preventDefault();METAS.set(MSEL,+$('mti').value||0);renderMetas();log(`Meta de ${mName(MSEL)} guardada.`)});
+  <p class="sub">«Programado» se cuenta en el día en que quedó programado; lo demás, por la fecha en que se creó el pedido. La meta se guarda y se ve igual en tu celular y tu laptop. <b>Con meta del mes, la meta de cada día pasa a ser meta ÷ días del mes</b> (en Inicio, en los agentes y en los avisos); sin meta del mes sigue la regla de ${GOAL.base} al día +10%.</p>`}
+$('mt').addEventListener('click',e=>{const a=e.target.closest('[data-ms]'),g=e.target.closest('[data-sg]');if(a){MSEL=a.dataset.ms;renderMetas()}else if(g){METAS.set(MSEL,+g.dataset.sg);mApply()}});
+const mApply=()=>{renderMetas();if(live&&sb)refresh().catch(e=>console.warn(e));else{try{renderDash(DD.map(({meta,roas,...d})=>d),demoBot(),false)}catch(e){console.warn(e)}}};
+$('mt').addEventListener('submit',e=>{e.preventDefault();METAS.set(MSEL,+$('mti').value||0);mApply();log(`Meta de ${mName(MSEL)} guardada.`)});
 $('sb').addEventListener('click',e=>{const b=e.target.closest('[data-v=metas]');if(b)loadMetas()});
 $('conn').addEventListener('click',e=>{if(e.target.id==='crf'||e.target.id==='cout'){MM=null;if(document.body.dataset.v==='metas')setTimeout(()=>loadMetas(true),1500)}});
 if(location.hash==='#metas')setTimeout(()=>loadMetas(),800);
